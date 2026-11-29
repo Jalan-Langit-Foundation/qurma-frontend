@@ -19,7 +19,6 @@ function describeMonth(month: MonthBar): string {
   return `${month.fullLabel}: ${STATUS_TEXT[month.status]}${paid}`;
 }
 
-/** Satu batang per bulan cicilan: isian = porsi yang sudah dibayar. */
 function MonthlyBars({ months }: { months: MonthBar[] }) {
   return (
     <figure>
@@ -111,7 +110,7 @@ export function LastDepositCard({
       ) : (
         <p className="text-sm text-body">
           Belum ada setoran tercatat. Setoran pertama akan muncul di sini
-          setelah diverifikasi CS QURMA.
+          setelah diverifikasi tim Finance.
         </p>
       )}
     </BentoCard>

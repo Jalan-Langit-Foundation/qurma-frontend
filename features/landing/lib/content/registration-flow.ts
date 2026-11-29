@@ -18,7 +18,6 @@ function buildNote(registration: SavingRegistration): string | null {
   }
 }
 
-/** Alur pendaftaran; catatannya mengikuti status pendaftaran dari backend. */
 export function buildRegistrationFlowContent(registration: SavingRegistration) {
   return {
     label: "Alur pendaftaran",
@@ -52,7 +51,7 @@ export function buildRegistrationFlowContent(registration: SavingRegistration) {
       {
         title: "Verifikasi & info saldo",
         description:
-          "CS memverifikasi pembayaran, lalu menginformasikan saldo atau status melalui WhatsApp.",
+          "Tim Finance memverifikasi pembayaran, lalu CS menginformasikan saldo atau status melalui WhatsApp.",
       },
       {
         title: "Pelaksanaan & laporan",

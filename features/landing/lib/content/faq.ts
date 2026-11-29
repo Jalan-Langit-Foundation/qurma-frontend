@@ -69,7 +69,7 @@ const buildGroups = (
           id: "faq-tunaikan-bayar",
           question: "Bagaimana pembayaran dan konfirmasinya?",
           answer:
-            "Untuk tahap awal, calon mudhohi menghubungi CS QURMA melalui WhatsApp untuk konfirmasi paket, pendaftaran, instruksi pembayaran, dan verifikasi setoran. Pembayaran tidak dilakukan di website.",
+            "Untuk tahap awal, calon mudhohi menghubungi CS QURMA melalui WhatsApp untuk konfirmasi paket, pendaftaran, instruksi pembayaran, dan konfirmasi setoran. Pembayaran tidak dilakukan di website.",
         },
       ],
     },
@@ -106,7 +106,7 @@ const buildGroups = (
           id: "faq-tabungan-saldo",
           question: "Bagaimana cara mengecek saldo tabungan?",
           answer:
-            "Untuk tahap awal, informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp setelah setoran Anda diverifikasi. Cukup kirim pesan ke CS dengan nama sesuai pendaftaran.",
+            "Untuk tahap awal, informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp setelah setoran Anda diverifikasi tim Finance. Cukup kirim pesan ke CS dengan nama sesuai pendaftaran.",
         },
         {
           id: "faq-tabungan-ganti-paket",
@@ -158,10 +158,6 @@ const buildGroups = (
   ];
 };
 
-/**
- * Konten FAQ. Daftar paket & batas pelunasan mengikuti GET /program
- * (ditetapkan CS QURMA di panel admin).
- */
 export function buildFaqContent(
   packages: readonly QurbanPackage[],
   paymentDeadline: PaymentDeadline,

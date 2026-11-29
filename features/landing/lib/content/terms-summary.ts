@@ -4,7 +4,6 @@ import type { PaymentDeadline } from "@/features/program";
 import { SAVINGS_PROGRAM } from "@/features/savings";
 import { formatRupiah } from "@/lib/format";
 
-/** Ringkasan S&K di beranda; batas pelunasan mengikuti jadwal dari CS QURMA. */
 export function buildTermsSummaryContent(paymentDeadline: PaymentDeadline) {
   return {
     label: "Syarat & Ketentuan",
@@ -14,7 +13,7 @@ export function buildTermsSummaryContent(paymentDeadline: PaymentDeadline) {
       "Website ini sarana informasi dan simulasi. Pembayaran tidak dilakukan di website.",
       `Setoran tabungan fleksibel, minimal ${formatRupiah(SAVINGS_PROGRAM.minDepositAmount)} per setoran.`,
       `Pelunasan paling lambat ${paymentDeadline.label}.`,
-      "Informasi saldo disampaikan CS QURMA melalui WhatsApp setelah pembayaran diverifikasi.",
+      "Informasi saldo disampaikan CS QURMA melalui WhatsApp setelah pembayaran diverifikasi tim Finance.",
       "Ketentuan pembatalan dan pengalihan saldo mengikuti S&K yang telah disahkan.",
     ],
     link: { label: "Baca Syarat & Ketentuan lengkap", href: ROUTES.terms },
