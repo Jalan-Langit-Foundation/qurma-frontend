@@ -1,16 +1,11 @@
 const PERIOD = {
   /** Tahun Masehi pelaksanaan qurban */
   year: 2027,
-  /** Tahun Hijriah Idul Adha */
+  /** Tahun Hijriah Iduladha */
   hijriYear: 1448,
   /** Bulan pertama boleh mulai menabung (YYYY-MM) */
   openingMonth: "2026-10",
-  /**
-   * Tanggal Iduladha (10 Zulhijah) dalam format YYYY-MM-DD.
-   * Masih PERKIRAAN hisab. Ganti dengan tanggal hasil sidang isbat Kemenag,
-   * lalu ubah `eidAlAdhaConfirmed` menjadi true.
-   */
-  eidAlAdhaDate: "2027-05-16",
+  eidAlAdhaDate: "2027-05-17",
   /** true setelah tanggal Iduladha ditetapkan sidang isbat pemerintah */
   eidAlAdhaConfirmed: false,
   /** Pelunasan paling lambat H-n Iduladha (Brief V1.1 bagian H.2) */

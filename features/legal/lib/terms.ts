@@ -52,7 +52,7 @@ export const TERMS_META = {
   title: "Syarat & Ketentuan",
   updatedAt: "2026-11-21",
   isDraft: true,
-  draftNote: SAVINGS_POLICY.approved ? null : "Draf, menunggu pengesahan.",
+  draftNote: SAVINGS_POLICY.approved ? null : "Draf, menunggu pengesahan",
 } as const;
 
 /** S&K lengkap; tanggal mengikuti jadwal yang ditetapkan CS QURMA. */
@@ -178,7 +178,7 @@ export function buildTerms({
             text: "Setiap pembayaran dan setoran wajib dikonfirmasi ke CS QURMA melalui WhatsApp resmi beserta buktinya.",
           },
           {
-            text: "CS QURMA mencatat setoran setelah bukti diterima dan diperiksa. Informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp resmi setelah setoran diverifikasi.",
+            text: "Bukti setoran diterima CS QURMA, lalu diverifikasi tim Finance. Setoran baru dihitung sebagai saldo setelah terverifikasi. Informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp resmi.",
           },
           {
             text: "Nominal pada simulasi setoran di website hanya perkiraan perencanaan, bukan jadwal tagihan. Mudhohi boleh menyetor lebih besar atau melunasi lebih cepat.",

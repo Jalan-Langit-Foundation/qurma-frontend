@@ -28,15 +28,15 @@ interface TunaikanStep {
 const DOMBA_PHOTOS: Record<PackageId, { src: StaticImageData; alt: string }> = {
   standar: {
     src: dombaStandar,
-    alt: "Domba tanpa tanduk berdiri di kandang bambu",
+    alt: "Domba putih kategori bobot 20–25 kg berdiri di kandang peternak mitra",
   },
   medium: {
     src: dombaMedium,
-    alt: "Domba bertanduk melingkar dilihat dari samping",
+    alt: "Domba berbulu cokelat muda kategori bobot 26–29 kg di kandang peternak mitra",
   },
   premium: {
     src: dombaPremium,
-    alt: "Domba putih bertanduk besar di bawah tenda",
+    alt: "Domba berbulu tebal kategori bobot 30–35 kg di kandang peternak mitra",
   },
 };
 
@@ -73,10 +73,10 @@ export const TUNAIKAN_CONTENT = {
   ],
   optionsLabel: "Pilihan domba",
   priceUnit: "/ ekor",
-  photoNote: "Foto ilustrasi",
+  photoNote: "Contoh domba di kategori ini",
   ctaLabel: "Konsultasi",
   footnote:
-    "Foto merupakan ilustrasi dari dokumentasi JLF. Harga dan ketersediaan domba dikonfirmasi oleh CS QURMA sebelum pembayaran. Bobot merupakan target spesifikasi, bukan jaminan angka tepat.",
+    "Foto merupakan dokumentasi asli domba di peternak mitra sesuai kategori bobot, bukan hewan yang pasti diterima. Harga dan ketersediaan domba dikonfirmasi oleh CS QURMA sebelum pembayaran. Bobot merupakan target spesifikasi, bukan jaminan angka tepat.",
   aboutLabel: "Tentang Tunaikan Qurbanmu",
   stepsLabel: "Langkahnya",
   steps: [

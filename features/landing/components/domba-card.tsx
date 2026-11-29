@@ -37,14 +37,14 @@ export function DombaCard({
       </header>
 
       <figure className="my-6 sm:my-8">
-        <div className="relative aspect-square">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
           <Image
             src={option.photo.src}
             alt={option.photo.alt}
             fill
             placeholder="blur"
             sizes="(min-width: 1140px) 360px, (min-width: 768px) 33vw, 100vw"
-            className="object-contain transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
         </div>
         <figcaption className="mt-2 text-center font-body text-[11px] text-muted">

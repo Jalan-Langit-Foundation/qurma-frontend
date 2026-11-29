@@ -40,6 +40,7 @@ export const SECTION_IDS = {
   simulation: "simulasi",
   registrationFlow: "alur-pendaftaran",
   documentation: "dokumentasi",
+  partners: "mitra-kolaborasi",
   termsSummary: "ringkasan-ketentuan",
   faq: "faq",
   contact: "kontak",
@@ -69,7 +70,6 @@ export const NAVBAR_MEMBER_CTA: NavLink = {
   href: ROUTES.dashboard,
 };
 
-/** Anchor di dashboard saat belum punya tabungan (daftar paket). */
 export const MEMBER_SECTION_IDS = {
   packages: "paket",
 } as const;
@@ -77,7 +77,6 @@ export const MEMBER_SECTION_IDS = {
 export type MemberNavIcon =
   "home" | "calendar" | "package" | "track" | "report" | "receipt" | "chat";
 
-/** "saving": butuh tabungan; "report": terkunci sampai Shohibul Report terbit */
 export type MemberNavRequirement = "saving" | "report";
 
 export interface MemberNavItem {

@@ -12,14 +12,13 @@ test.describe("Area penabung", () => {
     ).toBeVisible();
     await expect(page.getByText("2 dari 6 tahap selesai")).toBeVisible();
 
-    // Jadwal setoran
     let menu = await openMenu(page, isMobile);
     await menu.getByRole("link", { name: /Jadwal setoran/ }).click();
     await expect(page).toHaveURL("/tabungan/jadwal");
     await expect(
       page.getByRole("heading", { name: "Jadwal Setoran", level: 1 }),
     ).toBeVisible();
-    // Tabel (desktop) dan daftar kartu (ponsel) sama-sama ada di DOM
+
     await expect(
       page.getByText("Bulan ke-7").filter({ visible: true }),
     ).toBeVisible();
@@ -27,7 +26,6 @@ test.describe("Area penabung", () => {
       page.getByText("5 November 2026").filter({ visible: true }),
     ).toBeVisible();
 
-    // Paket qurban
     menu = await openMenu(page, isMobile);
     await expect(
       menu.getByRole("link", { name: /Jadwal setoran/ }),
@@ -39,7 +37,6 @@ test.describe("Area penabung", () => {
     ).toBeVisible();
     await expect(page.getByText("Naik ke Domba Medium?")).toBeVisible();
 
-    // Keluar (dengan konfirmasi)
     menu = await openMenu(page, isMobile);
     if (isMobile) {
       await menu.getByRole("button", { name: "Keluar" }).click();
@@ -52,7 +49,6 @@ test.describe("Area penabung", () => {
     await confirm.getByRole("button", { name: "Ya, Keluar" }).click();
     await expect(page).toHaveURL(/\/login/);
 
-    // Sesi benar-benar berakhir
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
   });
@@ -88,7 +84,7 @@ test.describe("Banner upgrade", () => {
 
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("Naik ke Domba Medium");
-    // Tunggu server action selesai menyimpan cookie sebelum reload
+
     await Promise.all([
       page.waitForResponse(
         (response) => response.request().method() === "POST",
@@ -103,7 +99,6 @@ test.describe("Banner upgrade", () => {
     ).toBeVisible();
     await expect(banner).toBeHidden();
 
-    // Login ulang → token baru → banner tampil lagi
     await sidebar.getByRole("button", { name: /Menu akun/ }).click();
     await sidebar.getByRole("button", { name: "Keluar" }).click();
     await page

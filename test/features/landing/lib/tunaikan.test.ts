@@ -39,13 +39,24 @@ describe("jalur Tunaikan Qurbanmu (Brief V1.1 bagian D & G.1)", () => {
     }
   });
 
-  it("setiap domba punya foto ilustrasi beralt dan penanda dari katalog", () => {
+  it("setiap domba punya foto asli beralt dan penanda dari katalog (Brief F)", () => {
     for (const option of options) {
       expect(option.photo.src).toBeDefined();
       expect(option.photo.alt.length).toBeGreaterThan(10);
       expect(option.badge.length).toBeGreaterThan(0);
     }
-    expect(TUNAIKAN_CONTENT.footnote).toContain("ilustrasi");
+    expect(TUNAIKAN_CONTENT.photoNote).not.toMatch(/ilustrasi/i);
+    expect(TUNAIKAN_CONTENT.footnote).not.toMatch(/ilustrasi/i);
+    expect(TUNAIKAN_CONTENT.footnote).toContain("dokumentasi asli");
+  });
+
+  it("alt foto menyebut kategori bobot yang sama dengan katalog", () => {
+    for (const [index, option] of options.entries()) {
+      const pkg = FALLBACK_PACKAGES[index];
+      expect(option.photo.alt).toContain(
+        `${pkg?.weightMinKg}–${pkg?.weightMaxKg} kg`,
+      );
+    }
   });
 
   it("kode grade internal tidak tampil ke publik", () => {
