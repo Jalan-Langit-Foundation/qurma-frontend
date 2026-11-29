@@ -66,7 +66,6 @@ function NavItem({
         )}
       />
       {collapsed ? (
-        // Nama menu dibacakan lewat aria-label; tooltip hanya untuk mata
         <SidebarTooltip>
           {link.label}
           {link.lockedHint && ` · ${link.lockedHint.toLowerCase()}`}
@@ -222,7 +221,6 @@ export function MemberSidebar({
   const [, startTransition] = React.useTransition();
   const sidebarId = React.useId();
 
-  // Pindah halaman → drawer tertutup
   const [lastPathname, setLastPathname] = React.useState(pathname);
   if (pathname !== lastPathname) {
     setLastPathname(pathname);
@@ -242,7 +240,6 @@ export function MemberSidebar({
 
   const closeDrawer = () => setDrawerOpen(false);
   const showPromo = promo !== null && promoVisible;
-  // Di ponsel banner juga tampil di halaman Ringkasan, bukan hanya di drawer
   const showMobilePromo = showPromo && pathname === ROUTES.dashboard;
 
   return (

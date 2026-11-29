@@ -17,7 +17,7 @@ const TERMS_SUMMARY_CONTENT = buildTermsSummaryContent(
 );
 
 describe("beranda & navbar (Brief V1.1 bagian N)", () => {
-  it("urutan section mengikuti brief", () => {
+  it("urutan section mengikuti brief (+ Mitra Kolaborasi setelah dokumentasi)", () => {
     expect(Object.keys(SECTION_IDS)).toEqual([
       "hero",
       "programChoice",
@@ -27,6 +27,7 @@ describe("beranda & navbar (Brief V1.1 bagian N)", () => {
       "simulation",
       "registrationFlow",
       "documentation",
+      "partners",
       "termsSummary",
       "faq",
       "contact",

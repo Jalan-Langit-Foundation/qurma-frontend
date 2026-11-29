@@ -6,6 +6,7 @@ import { DocumentationSection } from "./sections/documentation-section";
 import { FaqSection } from "./sections/faq-section";
 import { FinalCtaSection } from "./sections/final-cta-section";
 import { HeroSection } from "./sections/hero-section";
+import { PartnersSection } from "./sections/partners-section";
 import { ProgramChoiceSection } from "./sections/program-choice-section";
 import { RegistrationFlowSection } from "./sections/registration-flow-section";
 import { TermsSummarySection } from "./sections/terms-summary-section";
@@ -25,6 +26,7 @@ export function LandingPage() {
       <SavingPlanner />
       <RegistrationFlowSection />
       <DocumentationSection />
+      <PartnersSection />
       <TermsSummarySection />
       <FaqSection />
       <FinalCtaSection />

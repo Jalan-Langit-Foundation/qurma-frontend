@@ -65,7 +65,6 @@ function PageLoaderContent() {
       const startedAt = routeKeyRef.current;
       timersRef.current.push(
         setTimeout(() => {
-          // Halaman sudah berganti → tidak perlu overlay
           if (routeKeyRef.current !== startedAt) return;
           setIsMounted(true);
           setIsVisible(true);

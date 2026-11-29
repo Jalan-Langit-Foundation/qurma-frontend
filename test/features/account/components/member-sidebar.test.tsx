@@ -130,7 +130,7 @@ describe("MemberSidebar", () => {
         name: /Penawaran: naik ke Domba Medium/,
       }),
     ).toBeInTheDocument();
-    // Menu tetap punya nama walau labelnya disembunyikan
+
     expect(
       within(aside()).getByRole("link", { name: "Ringkasan" }),
     ).toBeInTheDocument();
