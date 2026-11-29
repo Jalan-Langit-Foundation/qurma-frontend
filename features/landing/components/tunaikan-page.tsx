@@ -55,7 +55,7 @@ export async function TunaikanPage() {
         {/* Katalog domba */}
         <section aria-label={optionsLabel}>
           <h2 className="sr-only">{optionsLabel}</h2>
-          <ul className="grid grid-cols-1 border-b border-line md:grid-cols-3">
+          <ul className="reveal-stagger grid grid-cols-1 border-b border-line md:grid-cols-3">
             {options.map((option, index) => (
               <li key={option.id}>
                 <DombaCard option={option} index={index} />

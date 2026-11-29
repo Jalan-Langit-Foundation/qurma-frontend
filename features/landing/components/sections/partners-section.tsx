@@ -22,7 +22,7 @@ export function PartnersSection() {
         description={description}
       />
 
-      <div className="mt-10 rounded-[20px] border border-line bg-white px-5 py-8 shadow-card sm:mt-14 sm:rounded-[28px] sm:px-8 sm:py-10">
+      <div className="reveal mt-10 rounded-[20px] border border-line bg-white px-5 py-8 shadow-card sm:mt-14 sm:rounded-[28px] sm:px-8 sm:py-10">
         <ul className="flex flex-wrap justify-center gap-y-10">
           {partners.map((partner) => (
             <li

@@ -1,4 +1,6 @@
 import * as React from "react";
+import { Reveal } from "@/components/motion";
+import { splitWords } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /** Judul satu baris, atau dua baris dengan baris kedua berwarna brand. */
@@ -50,14 +52,55 @@ export function IndexNumber({ value, className }: IndexNumberProps) {
   );
 }
 
-function HeadlineText({ headline }: { headline: Headline }) {
+function headlineToText(headline: Headline): string {
   if (typeof headline === "string") return headline;
+  return [headline.line1, headline.line2].filter(Boolean).join(" ");
+}
+
+/** Kata-kata dibungkus span agar bisa muncul berurutan; --i = urutan jeda. */
+function RevealWords({ text, start }: { text: string; start: number }) {
+  const words = splitWords(text);
+  return words.map((word, index) => (
+    <React.Fragment key={`${word}-${index}`}>
+      <span
+        className="reveal-word"
+        style={{ "--i": start + index } as React.CSSProperties}
+      >
+        {word}
+      </span>
+      {index < words.length - 1 && " "}
+    </React.Fragment>
+  ));
+}
+
+/**
+ * Judul untuk pembaca layar dibaca utuh lewat teks sr-only; versi per kata
+ * hanya visual (aria-hidden). Mengembalikan jumlah kata untuk jeda berikutnya.
+ */
+function HeadlineText({ headline }: { headline: Headline }) {
+  const line1 = typeof headline === "string" ? headline : headline.line1;
+  const line2 = typeof headline === "string" ? undefined : headline.line2;
+  const line1Count = splitWords(line1).length;
+
   return (
     <>
-      <span className="block">{headline.line1}</span>
-      {headline.line2 && (
-        <span className="block text-brand">{headline.line2}</span>
-      )}
+      <span className="sr-only">{headlineToText(headline)}</span>
+      <span aria-hidden="true">
+        {typeof headline === "string" ? (
+          <RevealWords text={line1} start={1} />
+        ) : (
+          <>
+            <span className="block">
+              <RevealWords text={line1} start={1} />
+            </span>
+            {line2 && (
+              <span className="block text-brand">
+                <RevealWords text={line2} start={1 + line1Count} />
+              </span>
+            )}
+          </>
+        )}
+      </span>
     </>
   );
 }
@@ -86,9 +129,13 @@ export function SectionIntro({
   className,
   children,
 }: SectionIntroProps) {
+  const descriptionDelay = {
+    "--i": splitWords(headlineToText(headline)).length + 2,
+  } as React.CSSProperties;
+
   const heading = (
     <>
-      {label && <Eyebrow>{label}</Eyebrow>}
+      {label && <Eyebrow className="reveal-item">{label}</Eyebrow>}
       <h2
         id={headingId}
         className={cn(
@@ -105,20 +152,23 @@ export function SectionIntro({
 
   if (layout === "stacked") {
     return (
-      <div className={cn("flex flex-col items-start", className)}>
+      <Reveal className={cn("flex flex-col items-start", className)}>
         {heading}
         {description && (
-          <p className="mt-4 max-w-md font-body text-base leading-relaxed text-body">
+          <p
+            className="reveal-item mt-4 max-w-md font-body text-base leading-relaxed text-body"
+            style={descriptionDelay}
+          >
             {description}
           </p>
         )}
         {children}
-      </div>
+      </Reveal>
     );
   }
 
   return (
-    <div
+    <Reveal
       className={cn(
         "grid gap-5 lg:grid-cols-[1.6fr_1fr] lg:items-end lg:gap-16",
         className,
@@ -126,10 +176,13 @@ export function SectionIntro({
     >
       <div>{heading}</div>
       {description && (
-        <p className="max-w-md font-body text-base leading-relaxed text-body lg:pb-2">
+        <p
+          className="reveal-item max-w-md font-body text-base leading-relaxed text-body lg:pb-2"
+          style={descriptionDelay}
+        >
           {description}
         </p>
       )}
-    </div>
+    </Reveal>
   );
 }

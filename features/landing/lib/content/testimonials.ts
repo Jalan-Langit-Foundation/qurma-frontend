@@ -1,56 +1,43 @@
 import type { StaticImageData } from "next/image";
-import { PROGRAM } from "@/config/program";
 
 export interface Testimonial {
-  id: "penerima-manfaat" | "mudhohi";
-  /** Label peran yang tampil, mis. "Penerima Manfaat QURMA 2026" */
-  label: string;
-  /**
-   * Kutipan ASLI (±35–50 kata), tanpa disunting maknanya.
-   * null = belum ada, kartu tampil sebagai placeholder (hanya saat flag aktif).
-   */
-  quote: string | null;
-  /** Nama depan atau inisial sesuai izin */
-  name: string | null;
-  /** Lokasi umum (penerima manfaat) atau tahun partisipasi (mudhohi) */
-  detail: string | null;
-  /** Foto hanya bila benar-benar terkait dan diizinkan */
+  id: string;
+  quote: string;
+  name: string;
+  detail: string;
   photo: StaticImageData | null;
-  /**
-   * Catatan internal bukti izin publikasi (rekaman/formulir/pesan tertulis).
-   * Tidak ditampilkan; wajib terisi sebelum kutipan dipakai.
-   */
   consentRef: string | null;
 }
 
-/**
- * Testimoni (Brief Revisi V1.1, bagian M). Dua kartu statis, tanpa carousel.
- * Section hanya tampil bila NEXT_PUBLIC_SHOW_TESTIMONIALS=true.
- * DILARANG mengarang kutipan atau mengubah maknanya (Brief M.3).
- */
+export function isPublishable(item: Testimonial): boolean {
+  return Boolean(item.consentRef?.trim());
+}
+
 export const TESTIMONIALS_CONTENT = {
   label: "Testimoni",
-  headline: "Cerita Kebaikan yang Sampai",
-  description: `Pengalaman nyata dari penerima manfaat dan mudhohi ${PROGRAM.previousName}, disampaikan dengan izin mereka.`,
-  placeholder: "Menunggu kutipan asli dan izin publikasi.",
+  headline: { line1: "Ketika Qurban Belum", line2: "Rutin Sampai ke Desa." },
+  description:
+    "Kesaksian warga dari wilayah dengan akses pembagian daging qurban yang masih terbatas.",
   items: [
     {
-      id: "penerima-manfaat",
-      label: `Penerima Manfaat ${PROGRAM.previousName}`,
-      quote: null,
-      name: null,
-      detail: null,
+      id: "nugrah-priyana",
+      quote:
+        "2 tahun yang lalu di desa kami bahkan tidak ada sama sekali yang berqurban, kami hanya menerima kebaikan dari desa tetangga untuk dibagikan kepada warga yang membutuhkan.",
+      name: "Ustadz Nugrah Priyana",
+      detail: "Warga Desa Margaluyu, Pangalengan, Kab. Bandung",
       photo: null,
-      consentRef: null,
+      consentRef:
+        "Izin publikasi dikonfirmasi tim QURMA (sumber: LP Scalev QURMA 2027), 29 Nov 2026",
     },
     {
-      id: "mudhohi",
-      label: `Mudhohi ${PROGRAM.previousName}`,
-      quote: null,
-      name: null,
-      detail: null,
+      id: "daud",
+      quote:
+        "Selama saya disini sudah 15 tahun, yang menitipkan qurban untuk dibagikan hanya 2‑3 kali saja dari warga sini.",
+      name: "Ustadz Daud",
+      detail: "Warga Desa Cukanggenteng, Pasirjambu, Kab. Bandung",
       photo: null,
-      consentRef: null,
+      consentRef:
+        "Izin publikasi dikonfirmasi tim QURMA (sumber: LP Scalev QURMA 2027), 29 Nov 2026",
     },
   ] satisfies Testimonial[],
 } as const;

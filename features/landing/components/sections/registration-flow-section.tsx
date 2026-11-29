@@ -19,7 +19,7 @@ export async function RegistrationFlowSection() {
         description={description}
       />
 
-      <ol className="mt-10 grid gap-x-8 gap-y-8 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12">
+      <ol className="reveal-stagger mt-10 grid gap-x-8 gap-y-8 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12">
         {steps.map((step, index) => (
           <li key={step.title} className="border-t border-line pt-5">
             <span
