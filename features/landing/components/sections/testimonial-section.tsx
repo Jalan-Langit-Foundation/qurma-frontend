@@ -80,7 +80,7 @@ export function TestimonialSection() {
   if (items.length === 0) return null;
 
   return (
-    <LandingSection id={SECTION_IDS.testimonials} label={headline} tone="white">
+    <LandingSection id={SECTION_IDS.testimonials} label={label} tone="white">
       <SectionIntro
         label={label}
         headline={headline}
