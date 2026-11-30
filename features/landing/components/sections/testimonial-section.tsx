@@ -1,6 +1,5 @@
 import * as React from "react";
 import Image from "next/image";
-import { env } from "@/config/env";
 import { SECTION_IDS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import {
@@ -42,12 +41,7 @@ function TestimonialCard({
         </blockquote>
       </div>
 
-      <figcaption
-        className={cn(
-          "mt-10 flex items-center gap-4 border-t pt-6",
-          dark ? "border-white/15" : "border-line",
-        )}
-      >
+      <figcaption className="mt-10 flex items-center gap-4">
         {item.photo && (
           <Image
             src={item.photo}
@@ -73,8 +67,6 @@ function TestimonialCard({
 }
 
 export function TestimonialSection() {
-  if (!env.showTestimonials) return null;
-
   const { label, headline, description } = TESTIMONIALS_CONTENT;
   const items = TESTIMONIALS_CONTENT.items.filter(isPublishable);
   if (items.length === 0) return null;
