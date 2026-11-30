@@ -19,7 +19,6 @@ function ProgramPanel({ item, index }: { item: ProgramChoice; index: number }) {
       aria-labelledby={titleId}
       className="group relative flex w-full flex-col overflow-hidden rounded-[28px] bg-surface p-6 transition-colors duration-300 hover:bg-brand-soft sm:p-8 lg:p-10"
     >
-      {/* Nomor urut besar di pojok bawah, di samping tombol (bukan ikon dekoratif) */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -right-2 -bottom-10 hidden font-heading text-[120px] leading-none font-extrabold tracking-tighter text-white transition-colors duration-300 select-none group-hover:text-white/80 sm:block sm:text-[160px]"
@@ -77,7 +76,7 @@ function ProgramPanel({ item, index }: { item: ProgramChoice; index: number }) {
 /** Dua pilihan program yang setara: Tunaikan Qurbanmu & Rencanakan Qurbanmu. */
 export async function ProgramChoiceSection() {
   const { packages, schedule } = await getProgram();
-  const { headline, description, items } = buildProgramChoiceContent(
+  const { label, headline, description, items } = buildProgramChoiceContent(
     packages,
     getPaymentDeadline(schedule),
   );
@@ -88,7 +87,11 @@ export async function ProgramChoiceSection() {
       label="Pilih cara berqurban"
       tone="white"
     >
-      <SectionIntro headline={headline} description={description} />
+      <SectionIntro
+        label={label}
+        headline={headline}
+        description={description}
+      />
 
       <ul className="reveal-stagger mt-10 grid grid-cols-1 gap-4 sm:mt-14 md:grid-cols-2 lg:gap-6">
         {items.map((item, index) => (

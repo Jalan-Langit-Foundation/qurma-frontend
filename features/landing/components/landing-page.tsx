@@ -20,9 +20,9 @@ export function LandingPage() {
       <StructuredData />
       <HeroSection />
       <TrustBarSection />
-      <ProgramChoiceSection />
       <WhyQurmaSection />
       <TestimonialSection />
+      <ProgramChoiceSection />
       <SavingPlanner />
       <RegistrationFlowSection />
       <DocumentationSection />

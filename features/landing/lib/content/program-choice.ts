@@ -26,6 +26,7 @@ export function buildProgramChoiceContent(
   const lowestPackagePrice = Math.min(...packages.map((pkg) => pkg.target));
 
   return {
+    label: "Pilihan Program",
     headline: {
       line1: "Pilih Cara Berqurban",
       line2: "yang Sesuai Untukmu",
