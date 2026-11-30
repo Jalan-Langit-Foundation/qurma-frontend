@@ -90,7 +90,7 @@ export async function ProgramChoiceSection() {
     >
       <SectionIntro headline={headline} description={description} />
 
-      <ul className="mt-10 grid grid-cols-1 gap-4 sm:mt-14 md:grid-cols-2 lg:gap-6">
+      <ul className="reveal-stagger mt-10 grid grid-cols-1 gap-4 sm:mt-14 md:grid-cols-2 lg:gap-6">
         {items.map((item, index) => (
           <li key={item.id} className="flex">
             <ProgramPanel item={item} index={index} />

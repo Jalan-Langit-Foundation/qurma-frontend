@@ -27,7 +27,7 @@ export function DocumentationSection() {
       />
 
       <figure className="mt-10 sm:mt-14">
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[560px] lg:grid-cols-4 lg:grid-rows-2">
+        <ul className="reveal-stagger grid grid-cols-2 gap-3 sm:gap-4 lg:h-[560px] lg:grid-cols-4 lg:grid-rows-2">
           {photos.map((photo, index) => (
             <li
               key={photo.alt}

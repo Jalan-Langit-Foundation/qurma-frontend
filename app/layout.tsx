@@ -6,6 +6,7 @@ import { SITE_CONFIG } from "@/config/site";
 import { PackagesProvider } from "@/features/packages";
 import { ProgramProvider } from "@/features/program";
 import { getProgram, getSavingRegistration } from "@/features/program/server";
+import { MOTION_BOOT_SCRIPT } from "@/lib/motion";
 
 import "./globals.css";
 
@@ -92,6 +93,9 @@ export default async function RootLayout({
       className={jakarta.variable}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col" suppressHydrationWarning>
         <PageLoader />
         <ScrollToTopOnRefresh />

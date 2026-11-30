@@ -1,6 +1,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Plus } from "lucide-react";
+import { CountUp } from "@/components/motion";
 import { SECTION_IDS } from "@/config/navigation";
 import { WHY_QURMA_CONTENT } from "../../lib/content/why-qurma";
 import { LandingSection } from "../landing-section";
@@ -17,7 +18,8 @@ function ImpactPanel() {
     <div className="flex flex-col justify-between gap-10 rounded-[28px] bg-surface p-6 sm:p-8 lg:p-10">
       <div>
         <p className="font-heading text-[88px] leading-[0.85] font-extrabold tracking-tighter text-brand-hover tabular-nums sm:text-[120px] lg:text-[136px]">
-          {numberFormat.format(impact.value)}
+          <span className="sr-only">{numberFormat.format(impact.value)}</span>
+          <CountUp value={impact.value} />
         </p>
         <p className="mt-4 font-heading text-lg font-bold text-ink sm:text-xl">
           {impact.label}
@@ -97,7 +99,7 @@ export function WhyQurmaSection() {
         description={description}
       />
 
-      <div className="mt-10 grid gap-4 sm:mt-14 lg:grid-cols-[1.5fr_1fr] lg:gap-6">
+      <div className="reveal-stagger mt-10 grid gap-4 sm:mt-14 lg:grid-cols-[1.5fr_1fr] lg:gap-6">
         <figure>
           <div className="overflow-hidden rounded-[28px] bg-surface lg:aspect-[5/4]">
             <Image

@@ -40,7 +40,7 @@ export function PackagesSection({
       <div
         role="group"
         aria-label="Pilihan paket qurban"
-        className="mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        className="reveal-stagger mx-auto grid max-w-6xl grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         {packages.map((pkg) => (
           <PackageCard
