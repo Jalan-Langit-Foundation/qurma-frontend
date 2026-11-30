@@ -21,6 +21,7 @@ describe("testimoni (Brief V1.1 bagian M)", () => {
     for (const item of items) {
       expect(item.quote.trim().length).toBeGreaterThan(20);
       expect(item.detail).toMatch(/^Warga Desa .+, Kab\. Bandung$/);
+      expect(item.photo, `${item.name}: foto`).not.toBeNull();
     }
   });
 

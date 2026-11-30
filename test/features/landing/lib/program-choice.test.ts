@@ -10,6 +10,15 @@ describe("pilihan program (Brief V1.1 bagian B & C.2)", () => {
     getPaymentDeadline(FALLBACK_SCHEDULE),
   ).items;
 
+  it("punya label kecil di atas judul seperti section lain", () => {
+    expect(
+      buildProgramChoiceContent(
+        FALLBACK_PACKAGES,
+        getPaymentDeadline(FALLBACK_SCHEDULE),
+      ).label,
+    ).toBe("Pilihan Program");
+  });
+
   it("dua pilihan dengan nama tampilan sesuai brief", () => {
     expect(items.map((item) => [item.title, item.internalName])).toEqual([
       ["Tunaikan Qurbanmu", "Qurban Utuh"],

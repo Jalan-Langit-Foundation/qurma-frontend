@@ -1,4 +1,6 @@
 import type { StaticImageData } from "next/image";
+import daudPhoto from "@/public/images/testimonials/daud.webp";
+import nugrahPriyanaPhoto from "@/public/images/testimonials/nugrah-priyana.webp";
 
 export interface Testimonial {
   id: string;
@@ -25,7 +27,7 @@ export const TESTIMONIALS_CONTENT = {
         "2 tahun yang lalu di desa kami bahkan tidak ada sama sekali yang berqurban, kami hanya menerima kebaikan dari desa tetangga untuk dibagikan kepada warga yang membutuhkan.",
       name: "Ustadz Nugrah Priyana",
       detail: "Warga Desa Margaluyu, Pangalengan, Kab. Bandung",
-      photo: null,
+      photo: nugrahPriyanaPhoto,
       consentRef:
         "Izin publikasi dikonfirmasi tim QURMA (sumber: LP Scalev QURMA 2027), 29 Nov 2026",
     },
@@ -35,7 +37,7 @@ export const TESTIMONIALS_CONTENT = {
         "Selama saya disini sudah 15 tahun, yang menitipkan qurban untuk dibagikan hanya 2‑3 kali saja dari warga sini.",
       name: "Ustadz Daud",
       detail: "Warga Desa Cukanggenteng, Pasirjambu, Kab. Bandung",
-      photo: null,
+      photo: daudPhoto,
       consentRef:
         "Izin publikasi dikonfirmasi tim QURMA (sumber: LP Scalev QURMA 2027), 29 Nov 2026",
     },
