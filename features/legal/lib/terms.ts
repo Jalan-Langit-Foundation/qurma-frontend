@@ -1,4 +1,5 @@
 import { PROGRAM } from "@/config/program";
+import { formatWeightRange, type QurbanPackage } from "@/features/packages";
 import { SITE_CONFIG } from "@/config/site";
 import type { PaymentDeadline, ProgramSchedule } from "@/features/program";
 import {
@@ -11,20 +12,16 @@ import type { TermsDocument, TermsItem } from "./types";
 
 const MIN_DEPOSIT = formatRupiah(SAVINGS_PROGRAM.minDepositAmount);
 const { legalName, name, contact, legal } = SITE_CONFIG;
-const { refundPercent, refundWorkingDays, unpaidTransferProgram } =
+const { refundPercent, refundWorkingDays, cutoffTime, unpaidTransferProgram } =
   SAVINGS_POLICY;
 
 export interface TermsInput {
+  packages: readonly QurbanPackage[];
   paymentDeadline: PaymentDeadline;
   schedule: Pick<ProgramSchedule, "openingMonth">;
-  /** Akun & pendaftaran mandiri di website sudah dibuka (saklar .env) */
   websiteRegistration: boolean;
 }
 
-/**
- * Selama pendaftaran akun di website belum dibuka (Brief V1.1 G.2),
- * S&K tidak menyinggung akun & kata sandi.
- */
 const registrationItems = (websiteRegistration: boolean): TermsItem[] =>
   websiteRegistration
     ? [
@@ -47,22 +44,22 @@ const registrationItems = (websiteRegistration: boolean): TermsItem[] =>
         },
       ];
 
-/** Data S&K yang tidak bergantung pada jadwal program. */
 export const TERMS_META = {
   title: "Syarat & Ketentuan",
-  updatedAt: "2026-11-21",
+  updatedAt: "2026-12-01",
   isDraft: true,
-  draftNote: SAVINGS_POLICY.approved ? null : "Draf, menunggu pengesahan",
+  draftNote: "Beberapa ketentuan teknis masih difinalkan",
 } as const;
 
-/** S&K lengkap; tanggal mengikuti jadwal yang ditetapkan CS QURMA. */
 export function buildTerms({
+  packages,
   paymentDeadline,
   schedule,
   websiteRegistration,
 }: TermsInput): TermsDocument {
   const OPENING = formatYearMonth(schedule.openingMonth);
   const DEADLINE = paymentDeadline.label;
+  const DEADLINE_AT = `${DEADLINE} pukul ${cutoffTime}`;
 
   return {
     ...TERMS_META,
@@ -80,7 +77,7 @@ export function buildTerms({
           },
           {
             term: `QURMA (Qurban Untuk Sesama) ${PROGRAM.year}`,
-            text: `adalah program qurban Idul Adha ${PROGRAM.periodLabel} yang diselenggarakan oleh Penyelenggara.`,
+            text: `adalah program qurban Iduladha ${PROGRAM.periodLabel} yang diselenggarakan oleh Penyelenggara.`,
           },
           {
             text: "Program memiliki dua jalur dengan pilihan paket yang sama:",
@@ -113,14 +110,18 @@ export function buildTerms({
             text: "Pendaftaran terbuka bagi perorangan yang cakap hukum. Mudhohi di bawah 17 tahun didaftarkan oleh orang tua atau wali.",
           },
           {
-            text: "Mudhohi wajib memberikan nama lengkap sesuai KTP dan nomor WhatsApp aktif. Nama ini dipakai sebagai nama shohibul qurban dan pada laporan pelaksanaan.",
+            text: "Mudhohi memberikan data sederhana: nama, nomor WhatsApp aktif, paket yang dipilih, dan nama pihak yang akan berqurban. Nama tersebut dipakai sebagai nama shohibul qurban dan pada laporan pelaksanaan.",
           },
           {
             text: "Qurban atas nama orang lain (misalnya orang tua atau almarhum) dikonfirmasi ke CS QURMA sebelum pelunasan.",
           },
-          // PERLU PENGESAHAN: redaksi akad (Brief V1.1 H.3)
+          // Surat Perjanjian sudah disiapkan tim; pengesahan formal & prosedur
+          // penandatanganannya masih dipastikan (acuan tim 1 Des 2026).
           {
-            text: "Saat mendaftar, mudhohi menyetujui akad program secara tertulis melalui CS QURMA, termasuk ketentuan pembatalan dan pengalihan saldo pada bagian Pembatalan dan Pengalihan Saldo.",
+            text: "Sebelum setoran pertama, CS QURMA mengirim Syarat & Ketentuan versi yang berlaku beserta Surat Perjanjian Partisipasi Tabungan Qurban. Perjanjian memuat harga paket, batas pelunasan, mekanisme refund, dan persetujuan khusus pengalihan saldo menjadi Sedekah Daging Qurban bila belum lunas.",
+          },
+          {
+            text: "Setoran pertama baru diproses setelah perjanjian ditandatangani dan kelengkapan persetujuan diverifikasi. Penyelenggara menyimpan salinan perjanjian, versi ketentuan, serta tanggal dan bukti penerimaan dokumen dengan akses terbatas.",
           },
           ...registrationItems(websiteRegistration),
           {
@@ -136,22 +137,25 @@ export function buildTerms({
             text: "Hewan qurban program ini adalah domba. Hewan dipilih dari peternak mitra dan memenuhi syarat syariat: sehat, cukup umur, dan tidak cacat.",
           },
           {
-            text: "Pilihan paket, rentang bobot, dan harga yang berlaku adalah yang diumumkan resmi oleh Penyelenggara di website dan melalui CS QURMA. Harga yang belum diumumkan resmi tidak mengikat.",
+            text: "Pilihan paket yang berlaku:",
+            items: packages.map(
+              (pkg) =>
+                `${pkg.name}: ${formatRupiah(pkg.target)} (target bobot ${formatWeightRange(pkg)})`,
+            ),
           },
-          // PERLU KEPUTUSAN: apakah harga yang dikonfirmasi saat pendaftaran dikunci
           {
-            text: "Penyelenggara dapat memperbarui harga paket. Harga yang berlaku bagi mudhohi adalah harga yang dikonfirmasi CS QURMA saat pendaftaran.",
+            text: `Harga ketiga paket tetap dan tidak naik hingga Iduladha ${PROGRAM.year}.`,
           },
-          // PERLU KEPUTUSAN: toleransi selisih bobot
+          // PERLU KEPUTUSAN: toleransi selisih bobot (dikoordinasikan Tim Program)
           {
-            text: "Bobot yang tercantum adalah bobot target, bukan jaminan angka tepat. Selisih bobot sampai 1 kg di bawah rentang paket masih dianggap sesuai. Bila selisihnya lebih besar, Penyelenggara mengganti hewan dengan yang sesuai.",
+            text: "Bobot merupakan target spesifikasi, bukan jaminan angka tepat. Kelayakan hewan diperiksa oleh Tim Program dan mitra ternak.",
           },
           {
             text: "Hewan dipilihkan oleh Penyelenggara. Mudhohi tidak memilih ekor tertentu, kecuali ada layanan khusus yang diumumkan.",
           },
-          // PERLU KEPUTUSAN: penggantian hewan sakit/mati
+          // PERLU KEPUTUSAN: penggantian hewan sakit/mati (dikoordinasikan Tim Program)
           {
-            text: "Bila hewan sakit, cacat, atau mati sebelum hari penyembelihan, Penyelenggara mengganti dengan hewan setara tanpa biaya tambahan.",
+            text: "Ketentuan toleransi bobot dan penggantian hewan yang sakit atau mati sebelum penyembelihan sedang difinalkan bersama Tim Program dan akan dicantumkan pada versi berikutnya.",
           },
         ],
       },
@@ -165,20 +169,22 @@ export function buildTerms({
           },
           {
             term: "Rencanakan Qurbanmu:",
-            text: `tabungan dapat dimulai paling awal ${OPENING}. Batas akhir pelunasan adalah ${DEADLINE}.${paymentDeadline.note ? ` ${paymentDeadline.note}` : ""}`,
+            text: `tabungan dapat dimulai paling awal ${OPENING}. Batas akhir pelunasan adalah ${DEADLINE_AT}.${paymentDeadline.note ? ` ${paymentDeadline.note}` : ""} Bila tanggal keagamaan resmi berubah, Penyelenggara menginformasikan keputusan pelaksanaannya melalui CS QURMA.`,
           },
           {
-            text: `Nominal dan waktu setoran fleksibel, minimal ${MIN_DEPOSIT} per setoran. Setoran terakhir boleh kurang dari itu bila hanya untuk menutup sisa harga paket. Tidak ada kewajiban menyetor setiap bulan.`,
-          },
-          // PERLU KEPUTUSAN: cantumkan nomor rekening resmi setelah diverifikasi Finance
-          {
-            text: "Pembayaran dan setoran dilakukan ke rekening resmi yayasan yang diinformasikan CS QURMA. Penyelenggara tidak bertanggung jawab atas pembayaran ke rekening atau pihak lain.",
+            text: `Nominal dan waktu setoran fleksibel, minimal ${MIN_DEPOSIT} per setoran. Setoran terakhir boleh kurang dari itu bila hanya untuk menutup sisa harga paket. Tidak ada kewajiban menyetor setiap bulan, tetapi mudhohi tetap bertanggung jawab melunasi sampai batas pelunasan.`,
           },
           {
-            text: "Setiap pembayaran dan setoran wajib dikonfirmasi ke CS QURMA melalui WhatsApp resmi beserta buktinya.",
+            text: "Setoran yang belum mencapai harga paket adalah saldo persiapan qurban. Setoran sebagian tidak berarti satu domba tertentu sudah dibeli atas nama mudhohi.",
           },
           {
-            text: "Bukti setoran diterima CS QURMA, lalu diverifikasi tim Finance. Setoran baru dihitung sebagai saldo setelah terverifikasi. Informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp resmi.",
+            text: "Pembayaran dan setoran dilakukan hanya ke rekening atau QRIS resmi yang diberikan CS QURMA. Penyelenggara tidak bertanggung jawab atas pembayaran ke rekening atau pihak lain.",
+          },
+          {
+            text: "Bukti transfer atau QRIS dikirim melalui WhatsApp CS QURMA. Saldo dicatat setelah pembayaran diterima dan diverifikasi oleh tim Finance.",
+          },
+          {
+            text: "Mudhohi dapat meminta informasi total saldo terverifikasi dan kekurangan dana melalui CS QURMA.",
           },
           {
             text: "Nominal pada simulasi setoran di website hanya perkiraan perencanaan, bukan jadwal tagihan. Mudhohi boleh menyetor lebih besar atau melunasi lebih cepat.",
@@ -191,30 +197,34 @@ export function buildTerms({
           },
         ],
       },
-      // PERLU PENGESAHAN: seluruh bagian ini masih usulan (Brief V1.1 H.3).
-      // Angka diambil dari SAVINGS_POLICY agar sama dengan FAQ.
+      // Acuan tim 1 Des 2026; angka diambil dari SAVINGS_POLICY agar sama dengan FAQ.
       {
         id: "pembatalan",
         title: "Perubahan Paket, Pembatalan, dan Pengalihan Saldo",
         items: [
           {
-            term: "Perubahan paket",
-            text: "diajukan melalui CS QURMA sebelum batas pelunasan. CS QURMA menghitung ulang sisa setoran sesuai harga paket baru.",
+            term: "Pindah ke paket yang lebih tinggi",
+            text: "dapat diajukan melalui CS QURMA. CS menjelaskan harga paket baru dan tambahan setoran berdasarkan saldo terverifikasi. Perubahan dicatat setelah mudhohi mengonfirmasi pilihannya, dan batas pelunasan tetap berlaku.",
           },
           {
             term: "Pembatalan oleh mudhohi",
-            text: `diajukan melalui CS QURMA sebelum ${DEADLINE}. Pembatalan yang disetujui mendapat pengembalian ${refundPercent}% dari saldo terverifikasi, tanpa potongan, paling lambat ${refundWorkingDays} hari kerja setelah persetujuan, ke rekening atas nama mudhohi.`,
+            text: `diajukan ke CS QURMA paling lambat ${DEADLINE_AT}. Tanggal dan jam diterimanya permohonan oleh kanal CS menjadi dasar penentuan ketepatan waktu.`,
+          },
+          {
+            text: `Setelah memeriksa identitas, riwayat setoran, dan saldo, Penyelenggara dapat menyetujui permohonan yang memenuhi ketentuan. Saldo terverifikasi dikembalikan ${refundPercent}% tanpa potongan, paling lambat ${refundWorkingDays} hari kerja setelah tanggal persetujuan.`,
+          },
+          {
+            text: "Permohonan yang masuk sebelum batas tetap diproses meskipun pemeriksaan atau persetujuannya selesai setelah tanggal batas. Pengajuan pembatalan setelah batas tidak menerima refund. Kesalahan transaksi atau kewajiban hukum ditangani terpisah.",
           },
           {
             term: "Belum lunas saat batas pelunasan.",
-            text: `Bila total setoran belum mencapai harga paket pada ${DEADLINE} dan mudhohi tidak mengajukan pembatalan sebelumnya, saldo terverifikasi dialihkan menjadi ${unpaidTransferProgram} dan disalurkan bersama pelaksanaan qurban, tanpa pengembalian dana. Ketentuan ini hanya berlaku bagi mudhohi yang telah menyetujui akad saat mendaftar.`,
+            text: `Bila sampai ${DEADLINE_AT} saldo masih lebih kecil dari harga paket, mudhohi belum memenuhi syarat pembayaran untuk qurban satu domba melalui paket tersebut.`,
           },
           {
-            text: "Setelah batas pelunasan, dana sudah dialokasikan untuk pengadaan hewan atau penyaluran, sehingga pembatalan tidak dapat diajukan lagi.",
+            text: `Sesuai persetujuan khusus tertulis yang diberikan mudhohi saat pendaftaran, saldo terverifikasi yang belum lunas dialihkan menjadi ${unpaidTransferProgram}. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama mudhohi.`,
           },
           {
-            term: "Pembatalan oleh Penyelenggara.",
-            text: "Bila program tidak dapat dilaksanakan karena keadaan di luar kendali, Penyelenggara menawarkan pengembalian dana penuh atau pengalihan ke program berikutnya.",
+            text: "Pengalihan hanya dilakukan setelah tim Finance memverifikasi dana dan bukti persetujuan khusus tersedia. Bila bukti persetujuan tidak tersedia atau terdapat masalah data, saldo tidak langsung dialihkan dan diklarifikasi terlebih dahulu dengan mudhohi.",
           },
         ],
       },
@@ -223,7 +233,7 @@ export function buildTerms({
         title: "Pelaksanaan Qurban dan Laporan",
         items: [
           {
-            text: `Penyembelihan dilakukan pada hari raya Idul Adha ${PROGRAM.hijriLabel} atau hari tasyrik, sesuai syariat, di titik penyembelihan resmi Penyelenggara.`,
+            text: `Setelah dana paket lunas dan diverifikasi, Tim Program melanjutkan pengadaan, penyembelihan, dan penyaluran qurban bersama mitra. Penyembelihan dilakukan pada hari raya Iduladha ${PROGRAM.hijriLabel} atau hari tasyrik, sesuai syariat.`,
           },
           {
             text: "Mudhohi mewakilkan (taukil) penyembelihan dan pembagian daging kepada Penyelenggara. Penyelenggara mengucapkan nama shohibul qurban sesuai data pendaftaran.",
@@ -233,10 +243,10 @@ export function buildTerms({
             text: "Daging qurban disalurkan bersama mitra lokal kepada masyarakat yang membutuhkan di wilayah penyaluran Penyelenggara.",
           },
           {
-            text: "Penyelenggara menerbitkan Shohibul Report berisi foto hewan, proses penyembelihan, dan penyaluran. Laporan dikirim CS QURMA melalui WhatsApp setelah tersedia, bukan secara langsung saat kegiatan berlangsung.",
+            text: `Laporan pelaksanaan qurban (Shohibul Report) disampaikan CS QURMA melalui WhatsApp paling lambat H+3 setelah Iduladha ${PROGRAM.year}. Bentuk dokumentasi mengikuti bahan yang tersedia dan sudah diverifikasi Tim Program.`,
           },
           {
-            text: "Lokasi dan jadwal pasti penyembelihan diinformasikan melalui WhatsApp menjelang hari pelaksanaan.",
+            text: "Lokasi diprioritaskan menurut asesmen kebutuhan penerima manfaat. Titik final dan jadwal penyembelihan dikonfirmasi Tim Program dan diinformasikan melalui WhatsApp menjelang hari pelaksanaan.",
           },
         ],
       },
@@ -255,7 +265,7 @@ export function buildTerms({
             text: "Mudhohi dapat meminta salinan, perbaikan, atau penghapusan data melalui CS QURMA. Data transaksi tetap disimpan selama diwajibkan untuk pelaporan keuangan yayasan.",
           },
           {
-            text: `Komunikasi resmi hanya melalui website ${PROGRAM.name} dan nomor WhatsApp CS QURMA yang tercantum di website. Waspadai pihak yang mengatasnamakan QURMA dari nomor lain.`,
+            text: `Komunikasi resmi hanya melalui website ${PROGRAM.name} dan nomor WhatsApp CS QURMA yang tercantum di website. CS QURMA tidak pernah meminta PIN, kode OTP, atau data rahasia lainnya. Waspadai pihak yang mengatasnamakan QURMA dari nomor lain.`,
           },
           {
             term: "Keadaan di luar kendali",

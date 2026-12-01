@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildTerms } from "@/features/legal/lib/terms";
+import { buildTerms, TERMS_META } from "@/features/legal/lib/terms";
+import { FALLBACK_PACKAGES } from "@/features/packages";
 import { FALLBACK_SCHEDULE, getPaymentDeadline } from "@/features/program";
 import { SAVINGS_POLICY } from "@/features/savings";
 
 const build = (websiteRegistration: boolean) =>
   buildTerms({
+    packages: FALLBACK_PACKAGES,
     paymentDeadline: getPaymentDeadline(FALLBACK_SCHEDULE),
     schedule: FALLBACK_SCHEDULE,
     websiteRegistration,
@@ -13,28 +15,42 @@ const build = (websiteRegistration: boolean) =>
 const TERMS = build(false);
 const text = JSON.stringify(TERMS);
 
-describe("S&K sesuai Brief V1.1 (E.3, G.2, H.2, H.3)", () => {
+describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => {
   it("memakai istilah CS QURMA, bukan Admin", () => {
     expect(text).not.toMatch(/\bAdmin\b/);
     expect(text).toContain("CS QURMA");
   });
 
-  it("pembatalan mengikuti usulan H.3 (angka dari SAVINGS_POLICY)", () => {
+  it("pembatalan: paling lambat batas pukul 23.59 WIB, refund 100% maks. 7 hari kerja", () => {
+    expect(text).toContain(`pukul ${SAVINGS_POLICY.cutoffTime}`);
     expect(text).toContain(
-      `pengembalian ${SAVINGS_POLICY.refundPercent}% dari saldo terverifikasi, tanpa potongan`,
+      `dikembalikan ${SAVINGS_POLICY.refundPercent}% tanpa potongan`,
     );
     expect(text).toContain(`${SAVINGS_POLICY.refundWorkingDays} hari kerja`);
+    expect(text).toMatch(/setelah batas tidak menerima refund/);
     expect(text).not.toMatch(/14 hari kerja|biaya transfer/);
   });
 
-  it("saldo belum lunas dialihkan menjadi Sedekah Daging Qurban berdasarkan akad", () => {
+  it("saldo belum lunas dialihkan hanya dengan persetujuan khusus tertulis", () => {
     expect(text).toContain(SAVINGS_POLICY.unpaidTransferProgram);
-    expect(text).toMatch(/menyetujui akad/);
-    expect(text).not.toMatch(/program qurban tahun berikutnya/);
+    expect(text).toMatch(/persetujuan khusus tertulis/);
+    expect(text).toMatch(/bukan pelaksanaan qurban satu domba/);
+    expect(text).toMatch(/diklarifikasi terlebih dahulu/);
   });
 
-  it("tidak mengklaim harga tetap selama periode (E.3)", () => {
-    expect(text).not.toMatch(/tidak berubah selama periode/);
+  it("harga paket tetap hingga Iduladha 2027 dan sesuai katalog", () => {
+    expect(text).toMatch(/tetap dan tidak naik hingga Iduladha 2027/);
+    expect(text).not.toMatch(/dapat memperbarui harga paket/);
+    expect(text).toContain("Rp1.600.000");
+    expect(text).toContain("Rp2.990.000");
+  });
+
+  it("akad lewat Surat Perjanjian Partisipasi Tabungan Qurban", () => {
+    expect(text).toContain("Surat Perjanjian Partisipasi Tabungan Qurban");
+  });
+
+  it("tidak menjanjikan ketentuan teknis yang belum diputuskan", () => {
+    expect(text).not.toMatch(/1 kg|mengganti dengan hewan setara/);
   });
 
   it("menyebut minimum setoran & setoran fleksibel (H.2)", () => {
@@ -52,6 +68,7 @@ describe("S&K sesuai Brief V1.1 (E.3, G.2, H.2, H.3)", () => {
 
   it("batas pelunasan & bulan mulai mengikuti jadwal CS QURMA", () => {
     const custom = buildTerms({
+      packages: FALLBACK_PACKAGES,
       paymentDeadline: getPaymentDeadline({
         ...FALLBACK_SCHEDULE,
         payoffDeadline: "2027-05-03",
@@ -65,8 +82,8 @@ describe("S&K sesuai Brief V1.1 (E.3, G.2, H.2, H.3)", () => {
     expect(customText).toContain("Desember 2026");
   });
 
-  it("menampilkan catatan draf selama ketentuan belum disahkan", () => {
-    if (SAVINGS_POLICY.approved) return;
-    expect(TERMS.draftNote).toMatch(/menunggu pengesahan/);
+  it("menandai bahwa ketentuan teknis masih difinalkan", () => {
+    expect(TERMS_META.isDraft).toBe(true);
+    expect(TERMS.draftNote).toMatch(/masih difinalkan/);
   });
 });

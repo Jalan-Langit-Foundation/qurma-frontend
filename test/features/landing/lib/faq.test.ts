@@ -45,10 +45,17 @@ describe("FAQ (Brief V1.1 H.1 & H.3)", () => {
     expect(answers).toMatch(/fleksibel/);
   });
 
-  it("tidak menayangkan ketentuan H.3 sebelum disahkan", () => {
-    if (SAVINGS_POLICY.approved) return;
-    expect(answers).not.toMatch(/hari kerja|Sedekah Daging Qurban|100%/);
-    expect(answers).toMatch(/Syarat & Ketentuan yang telah disahkan/);
+  it("pembatalan & saldo belum lunas sesuai acuan tim (angka dari SAVINGS_POLICY)", () => {
+    expect(answers).toContain(
+      `${SAVINGS_POLICY.refundPercent}% tanpa potongan`,
+    );
+    expect(answers).toContain(`${SAVINGS_POLICY.refundWorkingDays} hari kerja`);
+    expect(answers).toContain(SAVINGS_POLICY.unpaidTransferProgram);
+    expect(answers).toMatch(/persetujuan khusus tertulis/);
+  });
+
+  it("menyebut harga paket tetap hingga Iduladha 2027", () => {
+    expect(answers).toMatch(/tetap dan tidak naik hingga Iduladha 2027/);
   });
 
   it('daftar paket memakai nama dari data, tanpa "Domba" dobel', () => {
