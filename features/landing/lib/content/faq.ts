@@ -28,14 +28,10 @@ const minDeposit = formatRupiah(SAVINGS_PROGRAM.minDepositAmount);
 const previousLocations = listId(WHY_QURMA_CONTENT.impact.locations);
 
 const cancellationAnswer = (deadline: string) =>
-  SAVINGS_POLICY.approved
-    ? `Bisa. Pembatalan yang diajukan melalui CS QURMA sebelum ${deadline} dan telah disetujui mendapat pengembalian ${SAVINGS_POLICY.refundPercent}% dari saldo terverifikasi, tanpa potongan, paling lambat ${SAVINGS_POLICY.refundWorkingDays} hari kerja setelah persetujuan.`
-    : "Pembatalan diajukan melalui CS QURMA. Ketentuan pengembalian dana sedang difinalkan dan akan mengikuti Syarat & Ketentuan yang telah disahkan. CS QURMA menjelaskan ketentuan yang berlaku sebelum Anda mulai menabung.";
+  `Bisa. Ajukan pembatalan ke CS QURMA paling lambat ${deadline} pukul ${SAVINGS_POLICY.cutoffTime}. Bila disetujui, saldo terverifikasi dikembalikan ${SAVINGS_POLICY.refundPercent}% tanpa potongan, paling lambat ${SAVINGS_POLICY.refundWorkingDays} hari kerja setelah persetujuan.`;
 
 const unpaidAnswer = (deadline: string) =>
-  SAVINGS_POLICY.approved
-    ? `Jika tabungan belum lunas pada ${deadline}, saldo dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} tanpa pengembalian dana, sesuai akad yang Anda setujui saat mendaftar. Agar tidak terjadi, CS QURMA dapat membantu menyusun ulang rencana setoran sebelum batas pelunasan.`
-    : "Ketentuan untuk tabungan yang belum lunas pada batas pelunasan sedang difinalkan dan akan mengikuti Syarat & Ketentuan yang telah disahkan, termasuk akad yang Anda setujui saat mendaftar. Bila setoran Anda tertinggal, segera hubungi CS QURMA agar rencana setoran dapat disusun ulang sebelum batas pelunasan.";
+  `Jika tabungan belum lunas pada ${deadline}, saldo terverifikasi dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} sesuai persetujuan khusus tertulis yang Anda berikan saat pendaftaran. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama Anda. Agar tidak terjadi, hubungi CS QURMA untuk menyusun ulang rencana setoran sebelum batas pelunasan.`;
 
 const buildGroups = (
   packages: readonly QurbanPackage[],
@@ -63,7 +59,7 @@ const buildGroups = (
           id: "faq-tunaikan-paket",
           question:
             "Apakah saya bisa memilih paket berdasarkan bobot dan harga?",
-          answer: `Ya. Tersedia tiga pilihan domba sesuai target bobot dan harga paket yang diumumkan resmi oleh JLF: ${packageList(packages)}. Bobot adalah target spesifikasi, bukan jaminan angka yang tepat.`,
+          answer: `Ya. Tersedia tiga pilihan domba sesuai target bobot dan harga paket yang diumumkan resmi oleh JLF: ${packageList(packages)}. Harganya tetap dan tidak naik hingga Iduladha ${PROGRAM.year}. Bobot adalah target spesifikasi, bukan jaminan angka yang tepat.`,
         },
         {
           id: "faq-tunaikan-bayar",

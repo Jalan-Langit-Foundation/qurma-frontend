@@ -7,11 +7,6 @@ import { TRUST_ITEMS } from "@/features/landing/lib/content/trust-bar";
 import { buildTerms } from "@/features/legal/lib/terms";
 import { FALLBACK_SCHEDULE, getPaymentDeadline } from "@/features/program";
 
-/**
- * Brief V1.1 bagian G.2: jangan menjanjikan fitur yang belum aktif.
- * Info saldo lewat WhatsApp CS; dashboard mandiri, upgrade mandiri,
- * dan pantauan real-time belum tersedia.
- */
 const INACTIVE_CLAIMS =
   /dashboard|upgrade|real[\s-]?time|kapan pun|setiap saat|reminder|notifikasi|terjamin/i;
 
@@ -31,6 +26,7 @@ const PUBLIC_CONTENT = {
   "ringkasan S&K": buildTermsSummaryContent(DEADLINE),
   "trust bar": TRUST_ITEMS.map(({ id, label }) => ({ id, label })),
   "syarat & ketentuan": buildTerms({
+    packages: FALLBACK_PACKAGES,
     paymentDeadline: DEADLINE,
     schedule: FALLBACK_SCHEDULE,
     websiteRegistration: false,

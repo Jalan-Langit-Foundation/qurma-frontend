@@ -13,8 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default async function TermsRoute() {
-  const { schedule } = await getProgram();
+  const { packages, schedule } = await getProgram();
   const terms = buildTerms({
+    packages,
     paymentDeadline: getPaymentDeadline(schedule),
     schedule,
     websiteRegistration: env.savingRegistrationOpen,
