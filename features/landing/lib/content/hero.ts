@@ -16,7 +16,7 @@ export const HERO_CONTENT = {
       "Belum siap membayar sekaligus? Kumpulkan dana sesuai kemampuan hingga mencapai harga paket pilihanmu.",
   },
 
-  footnote: `${formatRupiah(SAVINGS_PROGRAM.minDepositAmount)} adalah nominal setoran tabungan, bukan harga paket domba. Kalkulator menampilkan estimasi, bukan jadwal tagihan otomatis.`,
+  footnote: `Mulai menabung dari ${formatRupiah(SAVINGS_PROGRAM.minDepositAmount)} per setoran. Nominal dan waktunya fleksibel, sesuai kemampuanmu.`,
   primaryCta: {
     label: "Lihat Paket Qurban",
     href: sectionHref(SECTION_IDS.packages),

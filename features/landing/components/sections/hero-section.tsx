@@ -91,14 +91,15 @@ export function HeroSection() {
           </div>
         </div>
 
-        <figure className="w-full overflow-hidden rounded-2xl bg-white shadow-brand">
+        <figure className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white shadow-brand sm:aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[440px] lg:self-stretch">
           <Image
             src={photo.src}
             alt={photo.alt}
             preload
+            fill
             placeholder="blur"
             sizes="(min-width: 1140px) 540px, (min-width: 1024px) 45vw, calc(100vw - 32px)"
-            className="block h-auto w-full"
+            className="object-cover object-[50%_40%]"
           />
         </figure>
       </Container>
