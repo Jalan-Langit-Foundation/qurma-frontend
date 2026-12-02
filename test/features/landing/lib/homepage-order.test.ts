@@ -17,16 +17,15 @@ const TERMS_SUMMARY_CONTENT = buildTermsSummaryContent(
 );
 
 describe("beranda & navbar (Brief V1.1 bagian N)", () => {
-  it("urutan section mengikuti brief (+ Mitra Kolaborasi setelah dokumentasi)", () => {
+  it("urutan section beranda", () => {
     expect(Object.keys(SECTION_IDS)).toEqual([
       "hero",
-      "programChoice",
       "whyQurma",
-      "testimonials",
+      "stories",
+      "programChoice",
       "packages",
       "simulation",
       "registrationFlow",
-      "documentation",
       "partners",
       "termsSummary",
       "faq",

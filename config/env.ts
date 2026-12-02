@@ -60,7 +60,6 @@ function readFlag(
   );
 }
 
-// process.env.NEXT_PUBLIC_* harus ditulis lengkap agar diganti nilainya saat build
 const enableDesignSystemFlag = readFlag(
   "NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM",
   process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
@@ -70,10 +69,6 @@ const savingRegistrationOpenFlag = readFlag(
   process.env.NEXT_PUBLIC_SAVING_REGISTRATION_OPEN,
 );
 
-/**
- * Saklar fitur per endpoint backend. Fitur yang belum siap default mati: menu &
- * tombolnya tidak tampil (blueprint: jangan menjanjikan fitur yang belum aktif).
- */
 const features = {
   /** Halaman Profil Akun: PUT /user/profile, PUT /user/password */
   profile: readFlag(

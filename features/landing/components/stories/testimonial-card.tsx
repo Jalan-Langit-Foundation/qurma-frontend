@@ -1,16 +1,9 @@
 import * as React from "react";
 import Image from "next/image";
-import { SECTION_IDS } from "@/config/navigation";
 import { cn } from "@/lib/utils";
-import {
-  isPublishable,
-  TESTIMONIALS_CONTENT,
-  type Testimonial,
-} from "../../lib/content/testimonials";
-import { LandingSection } from "../landing-section";
-import { SectionIntro } from "../section-intro";
+import type { Testimonial } from "../../lib/content/testimonials";
 
-function TestimonialCard({
+export function TestimonialCard({
   item,
   tone,
 }: {
@@ -63,37 +56,5 @@ function TestimonialCard({
         </div>
       </figcaption>
     </figure>
-  );
-}
-
-export function TestimonialSection() {
-  const { label, headline, description } = TESTIMONIALS_CONTENT;
-  const items = TESTIMONIALS_CONTENT.items.filter(isPublishable);
-  if (items.length === 0) return null;
-
-  return (
-    <LandingSection id={SECTION_IDS.testimonials} label={label} tone="white">
-      <SectionIntro
-        label={label}
-        headline={headline}
-        description={description}
-      />
-
-      <ul
-        className={cn(
-          "reveal-stagger mt-10 grid grid-cols-1 gap-4 sm:mt-14 lg:gap-6",
-          items.length > 1 && "md:grid-cols-2",
-        )}
-      >
-        {items.map((item, index) => (
-          <li key={item.id} className="flex">
-            <TestimonialCard
-              item={item}
-              tone={index % 2 === 0 ? "light" : "dark"}
-            />
-          </li>
-        ))}
-      </ul>
-    </LandingSection>
   );
 }

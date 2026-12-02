@@ -1,4 +1,5 @@
 import { PROGRAM } from "@/config/program";
+import { DISTRIBUTION_REGENCIES, regencyDetail } from "./distribution";
 import whyQurmaPhoto from "@/public/images/programs/qurban/mengapa-qurma-2026.webp";
 
 interface StoryChapter {
@@ -14,7 +15,11 @@ export const WHY_QURMA_CONTENT = {
   impact: {
     value: 669,
     label: `penerima manfaat ${PROGRAM.previousName}`,
-    locations: ["Cimaung", "Pangalengan", "Ciwidey"],
+    /** Wilayah penyaluran QURMA 2026 (dikonfirmasi tim, 2 Des 2026) */
+    locations: DISTRIBUTION_REGENCIES.map((regency) => ({
+      name: regency.name,
+      detail: regencyDetail(regency),
+    })),
     locationsLabel: "Wilayah penyaluran",
     note: `Data capaian pelaksanaan ${PROGRAM.previousName}.`,
   },

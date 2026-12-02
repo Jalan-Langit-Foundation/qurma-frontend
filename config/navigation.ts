@@ -33,13 +33,12 @@ export const GUEST_ONLY_ROUTES = [ROUTES.login, ROUTES.register] as const;
 
 export const SECTION_IDS = {
   hero: "hero",
-  programChoice: "pilih-cara-berqurban",
   whyQurma: "mengapa-qurma",
-  testimonials: "testimoni",
+  stories: "jejak-kebaikan",
+  programChoice: "pilih-cara-berqurban",
   packages: "paket",
   simulation: "simulasi",
   registrationFlow: "alur-pendaftaran",
-  documentation: "dokumentasi",
   partners: "mitra-kolaborasi",
   termsSummary: "ringkasan-ketentuan",
   faq: "faq",

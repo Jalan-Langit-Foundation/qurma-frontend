@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatBulanTahun,
+  formatDaftar,
   formatPersen,
   formatRupiah,
   formatRupiahSingkat,
@@ -42,5 +43,14 @@ describe("format", () => {
     expect(formatTanggal("2026-12-15")).toBe("15 Desember 2026");
     expect(formatBulanTahun("2026-10")).toBe("Oktober 2026");
     expect(formatBulanTahun("2027-01-01")).toBe("Januari 2027");
+  });
+});
+
+describe("formatDaftar", () => {
+  it("menyusun daftar dalam kalimat", () => {
+    expect(formatDaftar([])).toBe("");
+    expect(formatDaftar(["Tuban"])).toBe("Tuban");
+    expect(formatDaftar(["Boyolali", "Tuban"])).toBe("Boyolali dan Tuban");
+    expect(formatDaftar(["A", "B", "C"])).toBe("A, B, dan C");
   });
 });
