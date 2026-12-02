@@ -82,8 +82,28 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
     expect(customText).toContain("Desember 2026");
   });
 
-  it("menandai bahwa ketentuan teknis masih difinalkan", () => {
+  it("toleransi bobot: mekanisme klaim ke mitra ternak", () => {
+    expect(text).toMatch(/mekanisme pengajuan klaim kepada mitra ternak/);
+    expect(text).toMatch(/bobot lebih/);
+    expect(text).not.toMatch(/sedang difinalkan/);
+  });
+
+  it("hewan sakit/mati diganti sesuai spesifikasi & syariah", () => {
+    expect(text).toMatch(
+      /sakit atau mati sebelum pelaksanaan diganti dengan hewan yang memenuhi spesifikasi paket dan ketentuan syariah/,
+    );
+    expect(text).toMatch(/lebih dekat dengan peternakan/);
+  });
+
+  it("bagian daging hanya untuk titik pelaksanaan di wilayah Bandung", () => {
+    expect(text).toMatch(
+      /meminta bagian daging qurban apabila titik pelaksanaan berada di wilayah Bandung/,
+    );
+  });
+
+  it("tinggal prosedur perjanjian yang masih difinalkan", () => {
     expect(TERMS_META.isDraft).toBe(true);
-    expect(TERMS.draftNote).toMatch(/masih difinalkan/);
+    expect(TERMS_META.updatedAt).toBe("2026-12-02");
+    expect(TERMS.draftNote).toMatch(/perjanjian masih difinalkan/);
   });
 });

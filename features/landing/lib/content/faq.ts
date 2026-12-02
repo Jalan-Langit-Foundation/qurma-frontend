@@ -130,12 +130,18 @@ const buildGroups = (
           id: "faq-hewan-syarat",
           question: "Bagaimana QURMA memastikan hewan qurban memenuhi syarat?",
           answer:
-            "Hewan disiapkan oleh peternak mitra dan dipilih sesuai syariat: sehat, cukup umur, dan tidak cacat. Bobot diperiksa sebelum hari penyembelihan.",
+            "Hewan disiapkan oleh peternak mitra dan dipilih sesuai syariat: sehat, cukup umur, dan tidak cacat. Bobot diperiksa sebelum hari penyembelihan. Bila bobot yang diterima tidak sesuai spesifikasi paket, tersedia mekanisme klaim kepada mitra ternak. Hewan yang sakit atau mati sebelum pelaksanaan diganti dengan hewan yang memenuhi spesifikasi dan ketentuan syariah.",
         },
         {
           id: "faq-lokasi",
           question: "Di mana lokasi pelaksanaan qurban?",
           answer: `Lokasi pelaksanaan QURMA ${PROGRAM.year} masih dalam tahap pemetaan bersama mitra lokal. Pada ${PROGRAM.previousName}, qurban disalurkan di ${previousLocations}. Lokasi dan jadwal pasti penyembelihan diinformasikan melalui WhatsApp menjelang hari pelaksanaan.`,
+        },
+        {
+          id: "faq-bagian-daging",
+          question: "Apakah saya bisa meminta bagian daging qurban?",
+          answer:
+            "Bisa, apabila titik pelaksanaan qurban berada di wilayah Bandung yang ditetapkan Penyelenggara. Ketersediaan titik tersebut dikonfirmasi melalui CS QURMA.",
         },
         {
           id: "faq-penerima",

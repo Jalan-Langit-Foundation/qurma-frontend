@@ -46,9 +46,9 @@ const registrationItems = (websiteRegistration: boolean): TermsItem[] =>
 
 export const TERMS_META = {
   title: "Syarat & Ketentuan",
-  updatedAt: "2026-12-01",
+  updatedAt: "2026-12-02",
   isDraft: true,
-  draftNote: "Beberapa ketentuan teknis masih difinalkan",
+  draftNote: "Prosedur penandatanganan perjanjian masih difinalkan",
 } as const;
 
 export function buildTerms({
@@ -115,8 +115,6 @@ export function buildTerms({
           {
             text: "Qurban atas nama orang lain (misalnya orang tua atau almarhum) dikonfirmasi ke CS QURMA sebelum pelunasan.",
           },
-          // Surat Perjanjian sudah disiapkan tim; pengesahan formal & prosedur
-          // penandatanganannya masih dipastikan (acuan tim 1 Des 2026).
           {
             text: "Sebelum setoran pertama, CS QURMA mengirim Syarat & Ketentuan versi yang berlaku beserta Surat Perjanjian Partisipasi Tabungan Qurban. Perjanjian memuat harga paket, batas pelunasan, mekanisme refund, dan persetujuan khusus pengalihan saldo menjadi Sedekah Daging Qurban bila belum lunas.",
           },
@@ -146,16 +144,17 @@ export function buildTerms({
           {
             text: `Harga ketiga paket tetap dan tidak naik hingga Iduladha ${PROGRAM.year}.`,
           },
-          // PERLU KEPUTUSAN: toleransi selisih bobot (dikoordinasikan Tim Program)
           {
             text: "Bobot merupakan target spesifikasi, bukan jaminan angka tepat. Kelayakan hewan diperiksa oleh Tim Program dan mitra ternak.",
           },
           {
             text: "Hewan dipilihkan oleh Penyelenggara. Mudhohi tidak memilih ekor tertentu, kecuali ada layanan khusus yang diumumkan.",
           },
-          // PERLU KEPUTUSAN: penggantian hewan sakit/mati (dikoordinasikan Tim Program)
           {
-            text: "Ketentuan toleransi bobot dan penggantian hewan yang sakit atau mati sebelum penyembelihan sedang difinalkan bersama Tim Program dan akan dicantumkan pada versi berikutnya.",
+            text: "Apabila bobot hewan yang diterima tidak sesuai spesifikasi paket, tersedia mekanisme pengajuan klaim kepada mitra ternak. Mitra ternak juga berupaya mengirim hewan dengan bobot lebih untuk mengantisipasi perubahan bobot selama pengiriman.",
+          },
+          {
+            text: "Hewan yang sakit atau mati sebelum pelaksanaan diganti dengan hewan yang memenuhi spesifikasi paket dan ketentuan syariah. Penggantian diprioritaskan melalui peternak atau lokasi yang lebih dekat dengan peternakan.",
           },
         ],
       },
@@ -197,7 +196,7 @@ export function buildTerms({
           },
         ],
       },
-      // Acuan tim 1 Des 2026; angka diambil dari SAVINGS_POLICY agar sama dengan FAQ.
+
       {
         id: "pembatalan",
         title: "Perubahan Paket, Pembatalan, dan Pengalihan Saldo",
@@ -238,7 +237,9 @@ export function buildTerms({
           {
             text: "Mudhohi mewakilkan (taukil) penyembelihan dan pembagian daging kepada Penyelenggara. Penyelenggara mengucapkan nama shohibul qurban sesuai data pendaftaran.",
           },
-          // PERLU KEPUTUSAN: apakah mudhohi boleh meminta bagian daging
+          {
+            text: "Mudhohi dapat meminta bagian daging qurban apabila titik pelaksanaan berada di wilayah Bandung yang ditetapkan Penyelenggara. Ketersediaan titik tersebut dikonfirmasi melalui CS QURMA.",
+          },
           {
             text: "Daging qurban disalurkan bersama mitra lokal kepada masyarakat yang membutuhkan di wilayah penyaluran Penyelenggara.",
           },

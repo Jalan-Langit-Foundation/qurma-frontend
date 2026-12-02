@@ -83,4 +83,11 @@ describe("FAQ (Brief V1.1 H.1 & H.3)", () => {
   it("lokasi 2027 belum diklaim final", () => {
     expect(answers).toMatch(/tahap pemetaan/);
   });
+
+  it("menjelaskan klaim bobot, penggantian hewan, dan bagian daging", () => {
+    expect(answers).toMatch(/mekanisme klaim kepada mitra ternak/);
+    expect(answers).toMatch(/sakit atau mati sebelum pelaksanaan diganti/);
+    expect(questions).toMatch(/meminta bagian daging qurban/);
+    expect(answers).toMatch(/wilayah Bandung yang ditetapkan/);
+  });
 });
