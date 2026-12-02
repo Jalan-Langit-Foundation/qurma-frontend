@@ -1,8 +1,14 @@
 import { env } from "./env";
 import { SITE_CONFIG } from "./site";
 
-const GREETING = "Assalamualaikum CS QURMA,";
-const PROGRAM = `program ${SITE_CONFIG.programFullName}`;
+export const CS_CONTACT = {
+  salutation: "Teh Ayu",
+} as const;
+
+const GREETING = `Assalamu'alaikum ${CS_CONTACT.salutation},`;
+const PROGRAM_NAME = SITE_CONFIG.programName;
+const SAVING_PROGRAM = SITE_CONFIG.programFullName;
+const THANKS = "Terima kasih.";
 
 export interface SavingPlanMessageDetails {
   packageName: string;
@@ -31,7 +37,6 @@ export interface MemberMessageDetails {
   saving?: { id: number; packageName: string };
 }
 
-/** Identitas member untuk pesan WhatsApp; tabungan ikut bila ada. */
 export function toMemberMessageDetails(
   user: { name: string; email: string },
   saving?: { id: number; packageName: string } | null,
@@ -53,35 +58,50 @@ function memberIdentity({ name, email, saving }: MemberMessageDetails) {
   return lines;
 }
 
+function formatDepositSchedule(
+  depositCount: number,
+  depositAmount: string,
+  lastAmount: string,
+): string {
+  if (depositCount === 1) return `1 kali setoran ${depositAmount}`;
+  const schedule =
+    depositAmount === lastAmount
+      ? `${depositCount} × ${depositAmount}`
+      : `${depositCount - 1} × ${depositAmount} + ${lastAmount}`;
+  return `${depositCount} kali setoran (${schedule})`;
+}
+
 export const WHATSAPP_MESSAGES = {
-  general: `${GREETING} saya ingin bertanya seputar ${PROGRAM}.`,
-  consultation: `${GREETING} saya ingin berkonsultasi seputar ${PROGRAM}.`,
-  forgotPassword: `${GREETING} saya lupa kata sandi akun ${SITE_CONFIG.programFullName}. Mohon bantuannya untuk mengatur ulang.`,
+  general: `${GREETING} saya ingin bertanya seputar ${PROGRAM_NAME}. Boleh dibantu?`,
+  consultation: `${GREETING} saya ingin menunaikan qurban melalui ${PROGRAM_NAME}. Boleh minta informasi paket dan cara pendaftarannya?`,
+  forgotPassword: `${GREETING} saya lupa kata sandi akun ${SAVING_PROGRAM} saya. Boleh dibantu untuk mengatur ulang?`,
 
   depositConfirmation: (details: MemberMessageDetails) =>
     [
-      `${GREETING} saya ingin mengonfirmasi setoran ${SITE_CONFIG.programFullName}.`,
+      `${GREETING} saya ingin mengonfirmasi setoran ${SAVING_PROGRAM}.`,
       "",
       ...memberIdentity(details),
       "Nominal setoran: ",
       "Tanggal setoran: ",
       "",
-      "Bukti setoran saya lampirkan. Terima kasih.",
+      `Bukti setorannya saya lampirkan ya. ${THANKS}`,
     ].join("\n"),
 
   profileChange: (details: MemberMessageDetails) =>
     [
-      `${GREETING} saya ingin mengubah data pribadi akun ${SITE_CONFIG.programFullName}.`,
+      `${GREETING} saya ingin mengubah data akun ${SAVING_PROGRAM} saya.`,
       "",
       ...memberIdentity(details),
       "",
       "Data yang ingin diubah: ",
       "Data baru: ",
+      "",
+      THANKS,
     ].join("\n"),
 
   memberQuestion: (details: MemberMessageDetails) =>
     [
-      `${GREETING} saya penabung ${SITE_CONFIG.programFullName} ingin bertanya.`,
+      `${GREETING} saya peserta ${SAVING_PROGRAM} dan ingin bertanya.`,
       "",
       ...memberIdentity(details),
       "",
@@ -93,24 +113,24 @@ export const WHATSAPP_MESSAGES = {
     { fromPackage, toPackage, additionalAmount }: UpgradeMessageDetails,
   ) =>
     [
-      `${GREETING} saya ingin naik paket tabungan ${SITE_CONFIG.programFullName}.`,
+      `${GREETING} saya ingin pindah ke paket yang lebih tinggi di ${SAVING_PROGRAM}.`,
       "",
       ...memberIdentity(details),
-      `Dari: ${fromPackage}`,
-      `Ke: ${toPackage} (tambahan ${additionalAmount})`,
+      `Paket sekarang: ${fromPackage}`,
+      `Paket tujuan: ${toPackage} (tambahan ${additionalAmount})`,
       "",
-      "Mohon bantuannya untuk menghitung ulang setoran saya. Terima kasih.",
+      `Boleh dibantu hitung ulang setoran saya? ${THANKS}`,
     ].join("\n"),
 
   fullPayment: ({ packageName, weight, price }: FullPaymentMessageDetails) =>
     [
-      `${GREETING} saya ingin menunaikan qurban melalui program ${SITE_CONFIG.programName} dengan pembayaran penuh.`,
+      `${GREETING} saya ingin menunaikan qurban melalui ${PROGRAM_NAME} dengan pembayaran penuh.`,
       "",
       `Pilihan domba: ${packageName}`,
       `Target bobot: ${weight}`,
       `Harga paket: ${price}`,
       "",
-      "Mohon info ketersediaan domba dan langkah pembayarannya. Terima kasih.",
+      `Boleh minta informasi ketersediaan domba dan cara pembayarannya? ${THANKS}`,
     ].join("\n"),
 
   savingPlan: ({
@@ -120,21 +140,20 @@ export const WHATSAPP_MESSAGES = {
     depositAmount,
     lastAmount,
   }: SavingPlanMessageDetails) => {
+    const hasPlan = Boolean(depositCount && depositAmount && lastAmount);
     const lines = [
-      `${GREETING} saya ingin mendaftar ${SITE_CONFIG.programFullName}.`,
+      `${GREETING} saya ingin merencanakan qurban melalui ${SAVING_PROGRAM}.`,
       "",
-      `Paket: ${packageName} (${target})`,
+      hasPlan ? "Hasil simulasi saya:" : "Paket pilihan saya:",
+      `Paket: ${packageName}`,
+      `Harga paket: ${target}`,
     ];
     if (depositCount && depositAmount && lastAmount) {
-      const schedule =
-        depositAmount === lastAmount
-          ? `${depositCount} × ${depositAmount}`
-          : `${depositCount - 1} × ${depositAmount} + ${lastAmount}`;
       lines.push(
-        `Rencana setoran (simulasi): ${depositCount} kali, ${schedule}`,
+        `Rencana setoran: ${formatDepositSchedule(depositCount, depositAmount, lastAmount)}`,
       );
     }
-    lines.push("", "Mohon info langkah pendaftarannya. Terima kasih.");
+    lines.push("", `Boleh minta informasi cara pendaftarannya? ${THANKS}`);
     return lines.join("\n");
   },
 } as const;

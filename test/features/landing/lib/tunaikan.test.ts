@@ -32,7 +32,9 @@ describe("jalur Tunaikan Qurbanmu (Brief V1.1 bagian D & G.1)", () => {
     for (const option of options) {
       expect(option.whatsappUrl).toMatch(/^https:\/\/wa\.me\/\d*\?text=/);
       const message = decodedMessage(option.whatsappUrl);
+      expect(message).toMatch(/^Assalamu'alaikum Teh Ayu, /);
       expect(message).toContain("pembayaran penuh");
+      expect(message).not.toContain("CS QURMA");
       expect(message).not.toContain("Tabungan");
       expect(message).toContain(`Pilihan domba: ${option.name}`);
       expect(message).toContain(`Harga paket: ${option.priceLabel}`);
