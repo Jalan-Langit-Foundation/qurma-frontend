@@ -10,7 +10,12 @@ import {
   type ButtonVariant,
 } from "./button-styles";
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "onClick"
+> {
+  /** Dipanggil untuk <button> maupun <a> (saat `href` diisi). */
+  onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLAnchorElement>;
   variant?: ButtonVariant;
   size?: ButtonSize;
   isLoading?: boolean;
@@ -84,7 +89,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           event.preventDefault();
           return;
         }
-        onClick?.(event as unknown as React.MouseEvent<HTMLButtonElement>);
+        onClick?.(event);
       };
 
       const linkProps = {

@@ -4,7 +4,8 @@ import { buttonClassName } from "@/components/ui/button-styles";
 import { Container } from "@/components/ui/container";
 import { WHATSAPP_MESSAGES } from "@/config/contact";
 import { formatTanggal } from "@/lib/format";
-import type { TermsDocument, TermsItem } from "../lib/types";
+import type { TermsDocument } from "../lib/types";
+import { TermsBody } from "./terms-body";
 
 function SplitTitle({ title }: { title: string }) {
   const words = title.split(" ");
@@ -14,26 +15,6 @@ function SplitTitle({ title }: { title: string }) {
       {words.join(" ")}
       <span className="block text-muted/80">{last}</span>
     </h1>
-  );
-}
-
-function TermsItemContent({ item }: { item: TermsItem }) {
-  return (
-    <>
-      {item.term && (
-        <strong className="font-semibold text-ink">{item.term} </strong>
-      )}
-      {item.text}
-      {item.items && (
-        <ol className="mt-3 list-[lower-alpha] space-y-2 pl-6">
-          {item.items.map((sub) => (
-            <li key={sub} className="pl-1">
-              {sub}
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
   );
 }
 
@@ -58,42 +39,7 @@ export function TermsPage({ terms }: { terms: TermsDocument }) {
         </header>
 
         <div className="mx-auto mt-14 max-w-3xl space-y-14 sm:mt-16 sm:space-y-16">
-          <p className="text-lg leading-relaxed text-muted sm:text-xl">
-            {terms.intro}
-          </p>
-
-          {terms.sections.map((section) => (
-            <section
-              key={section.id}
-              id={section.id}
-              aria-labelledby={`${section.id}-judul`}
-              className="scroll-mt-24 space-y-5"
-            >
-              <h2
-                id={`${section.id}-judul`}
-                className="font-heading text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
-              >
-                {section.title}
-              </h2>
-              {section.intro && (
-                <p className="text-base leading-relaxed text-muted sm:text-lg">
-                  {section.intro}
-                </p>
-              )}
-              <ol className="list-decimal space-y-3 pl-6 text-base leading-relaxed text-muted marker:font-heading marker:text-sm marker:font-semibold marker:text-slate-500 sm:text-lg">
-                {section.items.map((item) => (
-                  <li key={item.text} className="pl-1">
-                    <TermsItemContent item={item} />
-                  </li>
-                ))}
-              </ol>
-              {section.outro && (
-                <p className="text-base leading-relaxed text-muted sm:text-lg">
-                  {section.outro}
-                </p>
-              )}
-            </section>
-          ))}
+          <TermsBody terms={terms} />
 
           <div className="flex flex-col items-start gap-4 border-t border-slate-200 pt-10 sm:flex-row sm:items-center sm:justify-between">
             <p className="font-heading text-lg font-medium text-ink">

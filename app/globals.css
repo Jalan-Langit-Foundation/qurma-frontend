@@ -74,8 +74,6 @@
   --text-fluid-3xl: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
 
   /* ---------- Animasi (animate-*) ---------- */
-  --animate-slide-down: slide-down-fade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-slide-up: slide-up-fade 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-marquee: marquee 35s linear infinite;
   --animate-pop-in: pop-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
   /* Drawer sidebar ponsel masuk dari kiri */
@@ -109,28 +107,6 @@
     to {
       opacity: 1;
       transform: translateY(0) scale(1);
-    }
-  }
-
-  @keyframes slide-down-fade {
-    from {
-      opacity: 0;
-      transform: translateY(-24px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes slide-up-fade {
-    from {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(-24px);
     }
   }
 

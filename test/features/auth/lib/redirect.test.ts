@@ -27,6 +27,8 @@ describe("getSafeRedirectPath", () => {
   it("tidak kembali ke halaman auth (mencegah putaran redirect)", () => {
     expect(getSafeRedirectPath("/login?next=/dashboard")).toBe("/dashboard");
     expect(getSafeRedirectPath("/register")).toBe("/dashboard");
+    expect(getSafeRedirectPath("/register/persetujuan")).toBe("/dashboard");
+    expect(getSafeRedirectPath("/register/rekap")).toBe("/dashboard");
     expect(getSafeRedirectPath("/session/expired")).toBe("/dashboard");
   });
 

@@ -2,9 +2,10 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { backendRequest } from "@/lib/api/backend-client";
+import { parseResponse } from "@/lib/api/response-schema";
 import { FALLBACK_PROGRAM } from "../lib/fallback";
 import type { ProgramInfo } from "../lib/types";
-import type { ProgramDto } from "./program.dto";
+import { programDtoSchema } from "./program.dto";
 import { toProgramInfo } from "./program.mapper";
 
 const PROGRAM_CACHE_TAG = "program";
@@ -15,9 +16,10 @@ export async function getProgram(): Promise<ProgramInfo> {
   cacheLife("minutes");
 
   try {
-    return toProgramInfo(
-      await backendRequest<ProgramDto>("/program", { timeoutMs: 5_000 }),
-    );
+    const data = await backendRequest<unknown>("/program", {
+      timeoutMs: 5_000,
+    });
+    return toProgramInfo(parseResponse(programDtoSchema, data, "GET /program"));
   } catch (error) {
     unstable_rethrow(error);
     console.error(

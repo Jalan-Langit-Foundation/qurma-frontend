@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
-import type { ProgramDto } from "@/features/program/api/program.dto";
-import { toProgramInfo } from "@/features/program/api/program.mapper";
+import {
+  programDtoSchema,
+  type ProgramDtoInput,
+} from "@/features/program/api/program.dto";
+import { toProgramInfo as mapProgram } from "@/features/program/api/program.mapper";
 import { FALLBACK_SCHEDULE } from "@/features/program/lib/fallback";
 
-const dto = (patch: Partial<ProgramDto["program"]> = {}): ProgramDto => ({
+const toProgramInfo = (raw: ProgramDtoInput) =>
+  mapProgram(programDtoSchema.parse(raw));
+
+const dto = (
+  patch: Partial<ProgramDtoInput["program"]> = {},
+): ProgramDtoInput => ({
   program: {
     year: 2027,
     default_tenor: 7,
@@ -80,5 +88,28 @@ describe("toProgramInfo", () => {
     expect(
       toProgramInfo(dto({ packages: [] })).packages.length,
     ).toBeGreaterThan(0);
+  });
+
+  it("paket rusak dibuang satu per satu, angka string diterima", () => {
+    const { packages } = toProgramInfo(
+      dto({
+        packages: [
+          {
+            code: "medium",
+            name: "Domba Medium",
+            price: "2200000",
+            weight_min: 26,
+            weight_max: 29,
+          },
+          { code: "premium" } as never,
+        ],
+      }),
+    );
+    expect(packages.map((pkg) => pkg.id)).toEqual(["medium"]);
+    expect(packages[0]?.target).toBe(2_200_000);
+  });
+
+  it("bentuk respons salah total (tanpa `program`) ditolak", () => {
+    expect(programDtoSchema.safeParse({ data: {} }).success).toBe(false);
   });
 });

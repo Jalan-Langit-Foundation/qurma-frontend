@@ -1,6 +1,7 @@
 import "server-only";
 import { ApiError } from "@/lib/api/api-error";
 import { authedRequest, nullIfNotFound } from "@/lib/api/authed-request";
+import { backendRequest } from "@/lib/api/backend-client";
 import { parseResponse } from "@/lib/api/response-schema";
 import type { CreateSavingInput, Saving, SavingLedger } from "../lib/types";
 import {
@@ -42,12 +43,16 @@ export type CreateSavingResult =
 
 export async function createSaving(
   input: CreateSavingInput,
+  token?: string,
 ): Promise<CreateSavingResult> {
+  const options = {
+    method: "POST" as const,
+    body: toCreateSavingRequest(input),
+  };
   try {
-    const data = await authedRequest<unknown>("/savings", {
-      method: "POST",
-      body: toCreateSavingRequest(input),
-    });
+    const data = token
+      ? await backendRequest<unknown>("/savings", { ...options, token })
+      : await authedRequest<unknown>("/savings", options);
     const { saving } = parseResponse(
       savingResponseDtoSchema,
       data,

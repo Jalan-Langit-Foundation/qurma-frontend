@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { loginSchema, registerSchema } from "@/features/auth/lib/schemas";
+import {
+  loginSchema,
+  registerConsentSchema,
+  registerOrderSchema,
+  registerSchema,
+} from "@/features/auth/lib/schemas";
 import { zodFieldErrors } from "@/lib/validation";
 
 const validRegister = {
@@ -8,7 +13,13 @@ const validRegister = {
   phone: "081234567890",
   password: "rahasia123",
   password_confirmation: "rahasia123",
-  agreeTerms: true,
+};
+
+const validConsent = {
+  termsVersion: "2026-12-02",
+  acceptedAt: "2026-12-02T15:10:00.000Z",
+  terms: true,
+  sedekahTransfer: true,
 };
 
 describe("registerSchema", () => {
@@ -62,5 +73,54 @@ describe("loginSchema", () => {
     expect(zodFieldErrors(invalid.error!).email).toBe(
       "Format alamat email tidak valid",
     );
+  });
+});
+
+describe("persetujuan langkah 2", () => {
+  it("dua persetujuan wajib, tidak bisa salah satu saja", () => {
+    expect(registerConsentSchema.safeParse(validConsent).success).toBe(true);
+    expect(
+      registerConsentSchema.safeParse({ ...validConsent, terms: false })
+        .success,
+    ).toBe(false);
+    const noTransfer = registerConsentSchema.safeParse({
+      ...validConsent,
+      sedekahTransfer: false,
+    });
+    expect(noTransfer.success).toBe(false);
+    expect(zodFieldErrors(noTransfer.error!).sedekahTransfer).toMatch(
+      /pengalihan saldo/,
+    );
+  });
+
+  it("waktu persetujuan harus ISO", () => {
+    expect(
+      registerConsentSchema.safeParse({
+        ...validConsent,
+        acceptedAt: "kemarin",
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe("konfirmasi akhir (Rekap Order)", () => {
+  const order = {
+    account: validRegister,
+    consent: validConsent,
+    packageId: "medium",
+    depositCount: 6,
+  };
+
+  it("menerima rencana 2–6 kali setoran", () => {
+    expect(registerOrderSchema.safeParse(order).success).toBe(true);
+    expect(
+      registerOrderSchema.safeParse({ ...order, depositCount: 2 }).success,
+    ).toBe(true);
+  });
+
+  it.each([1, 7, 2.5])("menolak jumlah setoran %s", (depositCount) => {
+    expect(
+      registerOrderSchema.safeParse({ ...order, depositCount }).success,
+    ).toBe(false);
   });
 });

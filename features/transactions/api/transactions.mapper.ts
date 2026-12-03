@@ -1,4 +1,4 @@
-import type { PaginationMetaDto } from "@/lib/api/types";
+import type { PaginationMetaDto } from "@/lib/api/pagination";
 import { toPaginated } from "@/lib/api/pagination";
 import type {
   Transaction,

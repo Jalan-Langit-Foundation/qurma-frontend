@@ -4,19 +4,37 @@ import nugrahPriyanaPhoto from "@/public/images/testimonials/nugrah-priyana.webp
 
 export interface Testimonial {
   id: string;
+  /** Kutipan ASLI, tanpa disunting maknanya (Brief M.3) */
   quote: string;
+  /** Nama sesuai izin */
   name: string;
+  /** Asal narasumber (desa, kecamatan, kabupaten) */
   detail: string;
+  /** Foto hanya bila benar-benar terkait dan diizinkan */
   photo: StaticImageData | null;
+  /**
+   * Catatan internal bukti izin publikasi (rekaman/formulir/pesan tertulis,
+   * siapa & kapan). Tidak ditampilkan. Selama null, kartu TIDAK tampil
+   * walau flag testimoni dinyalakan.
+   */
   consentRef: string | null;
 }
 
+/** Kartu hanya boleh tampil bila bukti izin publikasinya tercatat. */
 export function isPublishable(item: Testimonial): boolean {
   return Boolean(item.consentRef?.trim());
 }
 
+/**
+ * Testimoni (Brief Revisi V1.1, bagian M). Kartu statis, tanpa carousel.
+ * Sumber: LP Scalev QURMA 2027 (arahan tim, 29 Nov 2026). Kutipan ditulis
+ * apa adanya; "2‑3" memakai tanda hubung tak terputus (U+2011) agar tidak
+ * terpecah di dua baris.
+ * Section tampil otomatis bila minimal satu kartu sudah punya consentRef
+ * (tanpa flag env). DILARANG mengarang atau mengubah makna kutipan.
+ */
 export const TESTIMONIALS_CONTENT = {
-  label: "Testimoni",
+  label: "Testimoni dari lapangan",
   headline: { line1: "Ketika Qurban Belum", line2: "Rutin Sampai ke Desa." },
   description:
     "Kesaksian warga dari wilayah dengan akses pembagian daging qurban yang masih terbatas.",

@@ -1,8 +1,3 @@
-/**
- * Format respons standar backend QURMA (lihat API Contract: "Aturan umum").
- * Sukses: { success: true, message, data }
- * Gagal : { success: false, message, errors? }
- */
 export interface ApiSuccessBody<T> {
   success: true;
   message: string;
@@ -18,13 +13,4 @@ export interface ApiErrorBody {
 
 export type ApiBody<T> = ApiSuccessBody<T> | ApiErrorBody;
 
-/** Error per field dari validasi backend (422), sudah diambil pesan pertamanya. */
 export type FieldErrors = Record<string, string>;
-
-/** `meta` pagination, sejajar dengan `data` (API Contract bagian 9). */
-export interface PaginationMetaDto {
-  current_page: number;
-  per_page: number;
-  total: number;
-  last_page: number;
-}

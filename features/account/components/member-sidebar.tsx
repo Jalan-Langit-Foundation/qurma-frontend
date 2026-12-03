@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, PanelLeft, Sparkles, X } from "lucide-react";
 import { BrandLogo } from "@/components/layout";
 import { ExternalLink } from "@/components/ui/external-link";
+import { IconButton } from "@/components/ui/icon-button";
 import { ROUTES } from "@/config/navigation";
 import { closeOnBackdropClick, useModalDialog } from "@/hooks/use-modal-dialog";
 import { cn } from "@/lib/utils";
@@ -66,6 +67,7 @@ function NavItem({
         )}
       />
       {collapsed ? (
+        // Nama menu dibacakan lewat aria-label; tooltip hanya untuk mata
         <SidebarTooltip>
           {link.label}
           {link.lockedHint && ` · ${link.lockedHint.toLowerCase()}`}
@@ -221,6 +223,7 @@ export function MemberSidebar({
   const [, startTransition] = React.useTransition();
   const sidebarId = React.useId();
 
+  // Pindah halaman → drawer tertutup
   const [lastPathname, setLastPathname] = React.useState(pathname);
   if (pathname !== lastPathname) {
     setLastPathname(pathname);
@@ -240,21 +243,21 @@ export function MemberSidebar({
 
   const closeDrawer = () => setDrawerOpen(false);
   const showPromo = promo !== null && promoVisible;
+  // Di ponsel banner juga tampil di halaman Ringkasan, bukan hanya di drawer
   const showMobilePromo = showPromo && pathname === ROUTES.dashboard;
 
   return (
     <>
       {/* Ponsel & tablet: bar atas + drawer */}
       <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-white pr-3 pl-2 lg:hidden">
-        <button
-          type="button"
+        <IconButton
+          label="Buka menu"
+          icon={<Menu className="h-6 w-6" />}
+          variant="ghost"
+          size="xl"
           onClick={() => setDrawerOpen(true)}
-          aria-label="Buka menu"
           aria-expanded={drawerOpen}
-          className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-night hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-        >
-          <Menu className="h-6 w-6" aria-hidden="true" />
-        </button>
+        />
         <Link
           href={ROUTES.dashboard}
           aria-label="Ringkasan tabungan QURMA"
@@ -282,14 +285,13 @@ export function MemberSidebar({
         <div className="flex h-full flex-col gap-5 px-4 pt-4 pb-7">
           <div className="flex items-center justify-between">
             <BrandLogo className="h-7" />
-            <button
-              type="button"
+            <IconButton
+              label="Tutup menu"
+              icon={<X className="h-5 w-5" />}
+              variant="surface"
+              size="xl"
               onClick={closeDrawer}
-              aria-label="Tutup menu"
-              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-surface text-night focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
+            />
           </div>
           <NavSections
             sections={sections}
@@ -335,16 +337,15 @@ export function MemberSidebar({
           >
             {collapsed ? <BrandMark /> : <BrandLogo eager className="h-8" />}
           </Link>
-          <button
-            type="button"
+          <IconButton
+            label={collapsed ? "Buka sidebar" : "Ciutkan sidebar"}
+            icon={<PanelLeft className="h-5 w-5" />}
+            variant="surface"
+            size="lg"
             onClick={toggleCollapsed}
             aria-expanded={!collapsed}
             aria-controls={sidebarId}
-            aria-label={collapsed ? "Buka sidebar" : "Ciutkan sidebar"}
-            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-surface text-night transition-colors hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-          >
-            <PanelLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
+          />
         </div>
 
         <div

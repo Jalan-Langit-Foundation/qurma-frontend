@@ -31,11 +31,18 @@ function ImpactPanel() {
         <ul className="mt-3 divide-y divide-line border-y border-line">
           {impact.locations.map((location, index) => (
             <li
-              key={location}
-              className="flex items-baseline justify-between py-3"
+              key={location.name}
+              className="flex items-baseline justify-between gap-4 py-3"
             >
-              <span className="font-heading text-base font-semibold text-ink">
-                {location}
+              <span>
+                <span className="block font-heading text-base font-semibold text-ink">
+                  {location.name}
+                </span>
+                {location.detail && (
+                  <span className="mt-0.5 block font-body text-sm text-muted">
+                    {location.detail}
+                  </span>
+                )}
               </span>
               <span
                 aria-hidden="true"

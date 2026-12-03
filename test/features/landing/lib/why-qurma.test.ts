@@ -15,7 +15,11 @@ describe("Mengapa QURMA Hadir? (Brief V1.1 bagian L)", () => {
     const { impact } = WHY_QURMA_CONTENT;
     expect(impact.value).toBe(669);
     expect(impact.label).toBe("penerima manfaat QURMA 2026");
-    expect(impact.locations).toEqual(["Cimaung", "Pangalengan", "Ciwidey"]);
+    expect(impact.locations).toEqual([
+      { name: "Kab. Bandung", detail: "Pangalengan, Ciwidey, Cimaung" },
+      { name: "Kab. Boyolali", detail: null },
+      { name: "Kab. Tuban", detail: null },
+    ]);
     expect(impact.note).toContain("QURMA 2026");
   });
 

@@ -4,8 +4,8 @@ import { PROGRAM } from "@/config/program";
 import { formatWeightRange, type QurbanPackage } from "@/features/packages";
 import type { PaymentDeadline } from "@/features/program";
 import { SAVINGS_POLICY, SAVINGS_PROGRAM } from "@/features/savings";
-import { formatRupiah } from "@/lib/format";
-import { WHY_QURMA_CONTENT } from "./why-qurma";
+import { formatDaftar, formatRupiah } from "@/lib/format";
+import { describeDistributionAreas } from "./distribution";
 
 interface FaqGroup {
   id: string;
@@ -16,16 +16,13 @@ interface FaqGroup {
 const sentences = (...parts: (string | null | false)[]) =>
   parts.filter(Boolean).join(" ");
 
-const listId = (words: readonly string[]) =>
-  words.length < 2
-    ? words.join("")
-    : `${words.slice(0, -1).join(", ")}, dan ${words.at(-1)}`;
-
 const packageList = (packages: readonly QurbanPackage[]) =>
-  listId(packages.map((pkg) => `${pkg.name} (${formatWeightRange(pkg)})`));
+  formatDaftar(
+    packages.map((pkg) => `${pkg.name} (${formatWeightRange(pkg)})`),
+  );
 
 const minDeposit = formatRupiah(SAVINGS_PROGRAM.minDepositAmount);
-const previousLocations = listId(WHY_QURMA_CONTENT.impact.locations);
+const previousLocations = describeDistributionAreas();
 
 const cancellationAnswer = (deadline: string) =>
   `Bisa. Ajukan pembatalan ke CS QURMA paling lambat ${deadline} pukul ${SAVINGS_POLICY.cutoffTime}. Bila disetujui, saldo terverifikasi dikembalikan ${SAVINGS_POLICY.refundPercent}% tanpa potongan, paling lambat ${SAVINGS_POLICY.refundWorkingDays} hari kerja setelah persetujuan.`;
@@ -130,12 +127,18 @@ const buildGroups = (
           id: "faq-hewan-syarat",
           question: "Bagaimana QURMA memastikan hewan qurban memenuhi syarat?",
           answer:
-            "Hewan disiapkan oleh peternak mitra dan dipilih sesuai syariat: sehat, cukup umur, dan tidak cacat. Bobot diperiksa sebelum hari penyembelihan.",
+            "Hewan disiapkan oleh peternak mitra dan dipilih sesuai syariat: sehat, cukup umur, dan tidak cacat. Bobot diperiksa sebelum hari penyembelihan. Bila bobot yang diterima tidak sesuai spesifikasi paket, tersedia mekanisme klaim kepada mitra ternak. Hewan yang sakit atau mati sebelum pelaksanaan diganti dengan hewan yang memenuhi spesifikasi dan ketentuan syariah.",
         },
         {
           id: "faq-lokasi",
           question: "Di mana lokasi pelaksanaan qurban?",
           answer: `Lokasi pelaksanaan QURMA ${PROGRAM.year} masih dalam tahap pemetaan bersama mitra lokal. Pada ${PROGRAM.previousName}, qurban disalurkan di ${previousLocations}. Lokasi dan jadwal pasti penyembelihan diinformasikan melalui WhatsApp menjelang hari pelaksanaan.`,
+        },
+        {
+          id: "faq-bagian-daging",
+          question: "Apakah saya bisa meminta bagian daging qurban?",
+          answer:
+            "Bisa, apabila titik pelaksanaan qurban berada di wilayah Bandung yang ditetapkan Penyelenggara. Ketersediaan titik tersebut dikonfirmasi melalui CS QURMA.",
         },
         {
           id: "faq-penerima",

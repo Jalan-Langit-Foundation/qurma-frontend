@@ -3,6 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { ChevronUp, LogOut, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/button-styles";
 import { ROUTES } from "@/config/navigation";
 import { LogoutDialog } from "@/features/auth";
 import { cn } from "@/lib/utils";
@@ -175,17 +177,17 @@ export function DrawerAccountPanel({
         <Link
           href={ROUTES.account}
           onClick={onNavigate}
-          className="flex min-h-11 items-center justify-center rounded-full border border-line font-heading text-[13px] font-semibold text-night transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className={buttonClassName({ variant: "line", size: "pill-sm" })}
         >
           Pengaturan akun
         </Link>
-        <button
-          type="button"
+        <Button
+          variant="destructive-soft"
+          size="pill-sm"
           onClick={() => setConfirmLogout(true)}
-          className="min-h-11 cursor-pointer rounded-full border border-red-200 bg-red-50 font-heading text-[13px] font-semibold text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
         >
           Keluar
-        </button>
+        </Button>
       </div>
       <LogoutDialog
         open={confirmLogout}

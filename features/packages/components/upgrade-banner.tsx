@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { formatWeightRange } from "../lib/package-features";
@@ -63,14 +64,14 @@ export function UpgradeBanner({
       />
 
       {dismissible && (
-        <button
-          type="button"
+        <IconButton
+          label="Tutup rekomendasi upgrade"
+          icon={<X className="h-4 w-4" />}
+          variant="muted"
+          size="sm"
           onClick={handleDismiss}
-          aria-label="Tutup rekomendasi upgrade"
-          className="absolute top-4 right-4 cursor-pointer rounded-full p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-ring"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+          className="absolute top-4 right-4"
+        />
       )}
 
       <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-center">

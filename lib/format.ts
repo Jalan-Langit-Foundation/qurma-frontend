@@ -84,3 +84,9 @@ export function formatBulanTahun(date: Date | string | number): string {
 export function formatKilogram(weight: number): string {
   return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 }).format(weight)} kg`;
 }
+
+export function formatDaftar(items: readonly string[]): string {
+  if (items.length < 2) return items.join("");
+  if (items.length === 2) return `${items[0]} dan ${items[1]}`;
+  return `${items.slice(0, -1).join(", ")}, dan ${items.at(-1)}`;
+}

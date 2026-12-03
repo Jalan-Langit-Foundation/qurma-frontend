@@ -23,9 +23,9 @@ describe("toUpgradePromo", () => {
     });
   });
 
-  it("tombol membuka WhatsApp CS dengan pesan upgrade", () => {
+  it("tombol membuka WhatsApp dengan pesan pindah paket", () => {
     const text = new URL(promo.whatsappHref).searchParams.get("text") ?? "";
-    expect(text).toContain("Dari: Domba Standar");
-    expect(text).toContain("Ke: Domba Medium (tambahan Rp600.000)");
+    expect(text).toContain("Paket sekarang: Domba Standar");
+    expect(text).toContain("Paket tujuan: Domba Medium (tambahan Rp600.000)");
   });
 });
