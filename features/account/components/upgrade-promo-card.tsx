@@ -3,6 +3,7 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { ExternalLink } from "@/components/ui/external-link";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   formatWeightRange,
   getPackageById,
@@ -38,14 +39,14 @@ export function UpgradePromoCard({
         compact ? "px-4 py-3.5" : "p-4",
       )}
     >
-      <button
-        type="button"
+      <IconButton
+        label="Tutup penawaran"
+        icon={<X className="h-4 w-4" />}
+        variant="on-dark"
+        size="md"
         onClick={onDismiss}
-        aria-label="Tutup penawaran"
-        className="absolute top-2 right-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-sky"
-      >
-        <X className="h-4 w-4" aria-hidden="true" />
-      </button>
+        className="absolute top-2 right-2"
+      />
 
       {!compact && (
         <span className="inline-block rounded-full bg-white/15 px-2 py-0.5 font-heading text-[10px] font-bold tracking-[0.08em] text-brand-line uppercase">

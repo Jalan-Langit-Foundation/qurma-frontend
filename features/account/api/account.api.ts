@@ -1,30 +1,31 @@
 import "server-only";
 import {
   toAuthUser,
+  userResponseDtoSchema,
   type AuthUser,
-  type UserDto,
 } from "@/features/auth/server";
 import { authedRequest } from "@/lib/api/authed-request";
+import { parseResponse } from "@/lib/api/response-schema";
 import type {
   ChangePasswordRequestDto,
   UpdateProfileRequestDto,
 } from "./account.dto";
 
-/** PUT /user/profile → { user } */
 export async function updateProfile(
   input: UpdateProfileRequestDto,
 ): Promise<AuthUser> {
-  const data = await authedRequest<{ user: UserDto }>("/user/profile", {
+  const data = await authedRequest<unknown>("/user/profile", {
     method: "PUT",
     body: input,
   });
-  return toAuthUser(data.user);
+  const { user } = parseResponse(
+    userResponseDtoSchema,
+    data,
+    "PUT /user/profile",
+  );
+  return toAuthUser(user);
 }
 
-/**
- * PUT /user/password → tanpa data.
- * Usulan: backend mencabut token di perangkat LAIN, token saat ini tetap berlaku.
- */
 export async function changePassword(
   input: ChangePasswordRequestDto,
 ): Promise<void> {

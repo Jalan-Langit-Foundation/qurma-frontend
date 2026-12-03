@@ -10,6 +10,8 @@ const USER = {
   role: "user",
 };
 const PASSWORD = "rahasia123";
+let lastRegistration = null;
+let lastSavingRequest = null;
 
 const months = [
   "2026-11",
@@ -131,6 +133,31 @@ const routes = {
     tokens.add(token);
     return [200, ok({ token, user: USER }, "Login berhasil")];
   },
+  "POST /api/auth/register": async (req) => {
+    const body = await readJson(req);
+    if (body.email === "sudah@mail.com") {
+      return [
+        422,
+        {
+          success: false,
+          message: "Data tidak valid",
+          errors: { email: ["Email sudah terdaftar"] },
+        },
+      ];
+    }
+    lastRegistration = body;
+    const token = `${USER.id}|e2e-token-${++loginCount}`;
+    tokens.add(token);
+    return [201, ok({ token, user: { ...USER, name: body.name } })];
+  },
+  "POST /api/savings": async (req) => {
+    lastSavingRequest = await readJson(req);
+    return [201, ok({ saving }, "Tabungan berhasil dibuat")];
+  },
+  "GET /api/_test/last-registration": () => [
+    200,
+    ok({ registration: lastRegistration, saving: lastSavingRequest }),
+  ],
   "POST /api/auth/logout": (req, token) => {
     tokens.delete(token);
     return [200, ok(null, "Logout berhasil")];
@@ -160,7 +187,7 @@ const routes = {
           amount_behind: 0,
           months_ahead: 0,
         },
-
+        // null: frontend tetap menawarkan paket berikutnya dari katalog
         upgrade_suggestion: null,
       },
     }),
@@ -197,7 +224,12 @@ const routes = {
   ],
 };
 
-const PUBLIC = new Set(["GET /api/program", "POST /api/auth/login"]);
+const PUBLIC = new Set([
+  "GET /api/program",
+  "POST /api/auth/login",
+  "POST /api/auth/register",
+  "GET /api/_test/last-registration",
+]);
 
 http
   .createServer(async (req, res) => {

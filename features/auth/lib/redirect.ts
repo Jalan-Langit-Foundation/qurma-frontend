@@ -5,6 +5,8 @@ const PARSE_BASE = "http://qurma.invalid";
 const BLOCKED_PATHS: readonly string[] = [
   ROUTES.login,
   ROUTES.register,
+  ROUTES.registerTerms,
+  ROUTES.registerReview,
   ROUTES.sessionExpired,
 ];
 

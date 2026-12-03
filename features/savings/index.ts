@@ -37,8 +37,15 @@ export type {
   SavingLedger,
 } from "./lib/types";
 
+// Jadwal mulai menabung
+export {
+  getStartMonthOptions,
+  type StartMonthOption,
+} from "./lib/start-months";
+
 // Hooks
 export { useSavingWindow } from "./hooks/use-saving-window";
+export { useCurrentYearMonth } from "./hooks/use-current-year-month";
 
 // Komponen
 export { DepositTable } from "./components/deposit-table";

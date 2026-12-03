@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toFullPhone, toLocalPhone } from "@/lib/phone";
+import { formatPhoneDisplay, toFullPhone, toLocalPhone } from "@/lib/phone";
 
 describe("toLocalPhone", () => {
   it.each([
@@ -26,5 +26,13 @@ describe("toFullPhone", () => {
   it("kosong tetap kosong (validasi 'wajib diisi' yang menangani)", () => {
     expect(toFullPhone("")).toBe("");
     expect(toFullPhone("0")).toBe("");
+  });
+});
+
+describe("formatPhoneDisplay", () => {
+  it("menampilkan nomor dengan kode negara dan jeda", () => {
+    expect(formatPhoneDisplay("081234567890")).toBe("+62 812 3456 7890");
+    expect(formatPhoneDisplay("6281234567890")).toBe("+62 812 3456 7890");
+    expect(formatPhoneDisplay("")).toBe("");
   });
 });

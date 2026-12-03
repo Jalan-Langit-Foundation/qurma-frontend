@@ -19,8 +19,8 @@ export function toTracking(dto: TrackingDto): Tracking {
   };
 }
 
-function toPhotos(photos: ReportPhotoDto[] | undefined): ReportPhoto[] {
-  return (photos ?? [])
+function toPhotos(photos: readonly ReportPhotoDto[]): ReportPhoto[] {
+  return photos
     .map((photo) => ({ id: photo.id, url: photo.url.trim() }))
     .filter((photo) => photo.url.length > 0);
 }

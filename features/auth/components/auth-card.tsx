@@ -11,6 +11,7 @@ interface AuthCardProps {
   description: string;
   next: string | null;
   size?: "sm" | "md";
+  steps?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -20,6 +21,7 @@ export function AuthCard({
   description,
   next,
   size = "sm",
+  steps,
   children,
 }: AuthCardProps) {
   return (
@@ -38,6 +40,7 @@ export function AuthCard({
           )}
         >
           <AuthTabs mode={mode} next={next} />
+          {steps}
 
           <div className="space-y-1.5">
             <h1 className="font-heading text-2xl font-semibold text-ink sm:text-[26px]">

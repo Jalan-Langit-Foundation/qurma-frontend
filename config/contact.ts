@@ -37,6 +37,7 @@ export interface MemberMessageDetails {
   saving?: { id: number; packageName: string };
 }
 
+/** Identitas member untuk pesan WhatsApp; tabungan ikut bila ada. */
 export function toMemberMessageDetails(
   user: { name: string; email: string },
   saving?: { id: number; packageName: string } | null,
@@ -74,6 +75,7 @@ function formatDepositSchedule(
 export const WHATSAPP_MESSAGES = {
   general: `${GREETING} saya ingin bertanya seputar ${PROGRAM_NAME}. Boleh dibantu?`,
   consultation: `${GREETING} saya ingin menunaikan qurban melalui ${PROGRAM_NAME}. Boleh minta informasi paket dan cara pendaftarannya?`,
+  sedekahConsultation: `${GREETING} saya ingin konsultasi sebelum mendaftar ${SAVING_PROGRAM}, terutama soal ketentuan pengalihan saldo yang belum lunas menjadi Sedekah Daging Qurban. Boleh dibantu?`,
   forgotPassword: `${GREETING} saya lupa kata sandi akun ${SAVING_PROGRAM} saya. Boleh dibantu untuk mengatur ulang?`,
 
   depositConfirmation: (details: MemberMessageDetails) =>

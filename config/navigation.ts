@@ -7,6 +7,8 @@ export const ROUTES = {
   home: "/",
   login: "/login",
   register: "/register",
+  registerTerms: "/register/persetujuan",
+  registerReview: "/register/rekap",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
   savingSchedule: "/tabungan/jadwal",
@@ -29,7 +31,12 @@ export const PROTECTED_ROUTE_PREFIXES = [
   ROUTES.transactions,
 ] as const;
 
-export const GUEST_ONLY_ROUTES = [ROUTES.login, ROUTES.register] as const;
+export const GUEST_ONLY_ROUTES = [
+  ROUTES.login,
+  ROUTES.register,
+  ROUTES.registerTerms,
+  ROUTES.registerReview,
+] as const;
 
 export const SECTION_IDS = {
   hero: "hero",

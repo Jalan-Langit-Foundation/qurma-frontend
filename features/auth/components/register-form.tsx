@@ -1,34 +1,41 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, Mail, User } from "lucide-react";
+import { ArrowRight, Lock, Mail, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ExternalLink } from "@/components/ui/external-link";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PhoneInput } from "@/components/ui/phone-input";
-import { ROUTES } from "@/config/navigation";
-import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { applyFieldErrors } from "@/lib/forms/apply-field-errors";
 import { FIELD_LIMITS, PASSWORD_MIN_LENGTH } from "@/lib/validation";
-import { registerAction } from "../actions";
 import { useAuthParams } from "../hooks/use-auth-params";
-import { registerSchema, type RegisterFormData } from "../lib/schemas";
+import { registerStepHref } from "../lib/register-flow";
+import {
+  REGISTER_FIELDS,
+  registerSchema,
+  type RegisterFormData,
+} from "../lib/schemas";
 import { AuthCard } from "./auth-card";
 import { AuthFieldset } from "./auth-fieldset";
+import { useRegisterFlow } from "./register-flow/register-flow-provider";
+import { RegisterSteps } from "./register-flow/register-steps";
 
-const FIELDS = [
-  "name",
-  "email",
-  "phone",
-  "password",
-  "password_confirmation",
-] as const;
+const EMPTY_ACCOUNT: RegisterFormData = {
+  name: "",
+  email: "",
+  phone: "",
+  password: "",
+  password_confirmation: "",
+};
 
+/** Langkah 1 dari 3: isi data akun. Akun baru dibuat di langkah Rekap Order. */
 function RegisterFormView({ next }: { next: string | null }) {
+  const router = useRouter();
+  const { account, accountErrors, saveAccount } = useRegisterFlow();
   const {
     register,
     control,
@@ -37,37 +44,32 @@ function RegisterFormView({ next }: { next: string | null }) {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      password: "",
-      password_confirmation: "",
-      agreeTerms: false,
-    },
+    defaultValues: account ?? EMPTY_ACCOUNT,
   });
 
-  const { feedback, clearFeedback, run } = useActionFeedback({
-    setError,
-    fields: FIELDS,
-  });
+  React.useEffect(() => {
+    if (accountErrors)
+      applyFieldErrors(accountErrors, REGISTER_FIELDS, setError);
+  }, [accountErrors, setError]);
 
-  const onSubmit = (data: RegisterFormData) =>
-    run(() => registerAction(data, next));
+  const onSubmit = (data: RegisterFormData) => {
+    saveAccount(data);
+    router.push(registerStepHref("persetujuan", next));
+  };
 
   return (
     <AuthCard
       mode="register"
       next={next}
       size="md"
+      steps={<RegisterSteps current="data" />}
       title="Buat akun mudhohi"
       description="Hanya butuh satu menit. Data Anda dipakai CS QURMA untuk mencatat setoran."
     >
-      {feedback && (
+      {accountErrors && (
         <FormAlert
-          variant={feedback.variant}
-          message={feedback.message}
-          onDismiss={clearFeedback}
+          variant="error"
+          message="Ada data yang perlu diperbaiki sebelum akun dibuat. Silakan periksa kolom yang ditandai."
         />
       )}
 
@@ -157,42 +159,15 @@ function RegisterFormView({ next }: { next: string | null }) {
           </div>
         </AuthFieldset>
 
-        <Controller
-          name="agreeTerms"
-          control={control}
-          render={({ field }) => (
-            <Checkbox
-              id="agree-terms"
-              checked={field.value}
-              onChange={(event) => field.onChange(event.target.checked)}
-              onBlur={field.onBlur}
-              ref={field.ref}
-              label={
-                <span>
-                  Saya menyetujui{" "}
-                  <ExternalLink
-                    href={ROUTES.terms}
-                    className="rounded font-semibold text-brand-strong underline-offset-2 hover:underline focus-ring"
-                  >
-                    Syarat &amp; Ketentuan
-                  </ExternalLink>{" "}
-                  program tabungan QURMA.
-                </span>
-              }
-              disabled={isSubmitting}
-              error={errors.agreeTerms?.message}
-            />
-          )}
-        />
-
         <Button
           type="submit"
           variant="primary"
           size="lg"
           className="w-full"
           isLoading={isSubmitting}
+          rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
         >
-          Buat Akun
+          Lanjut: Baca &amp; Setujui S&amp;K
         </Button>
       </form>
     </AuthCard>

@@ -31,6 +31,9 @@ describe("proxy", () => {
     expect(location(proxy(request("/register", true)))).toBe(
       "http://localhost:3000/dashboard",
     );
+    expect(location(proxy(request("/register/rekap", true)))).toBe(
+      "http://localhost:3000/dashboard",
+    );
   });
 
   it("register/login saat sudah masuk dengan ?next → ikuti next", () => {

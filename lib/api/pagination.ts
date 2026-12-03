@@ -1,4 +1,12 @@
-import type { PaginationMetaDto } from "./types";
+import { z } from "zod";
+
+export const paginationMetaDtoSchema = z.object({
+  current_page: z.number().int(),
+  per_page: z.number().int(),
+  total: z.number().int(),
+  last_page: z.number().int(),
+});
+export type PaginationMetaDto = z.infer<typeof paginationMetaDtoSchema>;
 
 export interface Paginated<T> {
   items: T[];

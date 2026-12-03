@@ -42,6 +42,7 @@ export default defineConfig({
         API_BASE_URL: `http://127.0.0.1:${MOCK_PORT}/api`,
         NEXT_PUBLIC_SITE_URL: baseURL,
         NEXT_PUBLIC_FEATURE_DASHBOARD_SUMMARY: "true",
+        NEXT_PUBLIC_SAVING_REGISTRATION_OPEN: "true",
       },
     },
   ],
