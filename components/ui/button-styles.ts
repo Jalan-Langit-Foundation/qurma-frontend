@@ -16,7 +16,7 @@ export type ButtonSize =
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "border border-transparent bg-brand text-white shadow-sm hover:bg-brand-hover hover:shadow active:bg-brand-active",
+    "border border-transparent bg-brand-solid text-white shadow-sm hover:bg-brand-solid-hover hover:shadow active:bg-brand-solid-active",
   outline:
     "border-2 border-brand bg-transparent text-brand-strong hover:bg-brand-soft active:bg-brand-soft-hover",
   ghost:
@@ -31,6 +31,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   soft: "border border-transparent bg-white text-night hover:bg-brand-soft hover:text-brand-strong",
   subtle:
     "border border-transparent bg-surface text-night hover:bg-brand-soft hover:text-brand-strong",
+  /** Garis tipis netral, mis. Pengaturan akun di menu akun */
   line: "border border-line bg-transparent text-night hover:bg-surface",
 };
 
@@ -39,8 +40,11 @@ const sizeStyles: Record<ButtonSize, string> = {
   md: "min-h-[42px] gap-2 rounded-full px-5 py-2.5 text-sm font-bold",
   lg: "min-h-[50px] gap-2.5 rounded-full px-7 py-3.5 text-base font-bold",
   icon: "h-10 w-10 items-center justify-center rounded-full p-0",
+  /** Tombol pil area penabung (tinggi 44px, teks 14px medium) */
   pill: "min-h-11 gap-2 rounded-full px-5 text-sm font-medium",
+  /** Pil ringkas untuk ruang sempit (tinggi 44px, teks 13px semibold) */
   "pill-sm": "min-h-11 gap-2 rounded-full px-3 text-[13px] font-semibold",
+  /** Tombol pil utama (tinggi 48px, teks semibold) */
   "pill-lg": "min-h-12 gap-2 rounded-full px-6 text-[15px] font-semibold",
 };
 
@@ -50,6 +54,10 @@ export interface ButtonClassOptions {
   className?: string;
 }
 
+/**
+ * Kelas tombol tanpa komponennya: untuk elemen lain yang harus tampil
+ * seperti tombol (mis. tautan WhatsApp, Link dengan isi khusus).
+ */
 export function buttonClassName({
   variant = "primary",
   size = "md",
@@ -71,10 +79,14 @@ export type IconButtonVariant = "ghost" | "surface" | "muted" | "on-dark";
 export type IconButtonSize = "sm" | "md" | "lg" | "xl";
 
 const iconVariantStyles: Record<IconButtonVariant, string> = {
+  /** Tanpa latar, latar muncul saat hover */
   ghost: "bg-transparent text-night hover:bg-surface",
+  /** Latar abu-abu muda */
   surface: "bg-surface text-night hover:bg-slate-200",
+  /** Ikon abu-abu, mis. tombol tutup di kartu terang */
   muted:
     "bg-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-700",
+  /** Di atas latar gelap */
   "on-dark":
     "bg-white/10 text-white hover:bg-white/20 focus-visible:ring-brand-sky",
 };
@@ -92,6 +104,7 @@ export interface IconButtonClassOptions {
   className?: string;
 }
 
+/** Kelas tombol berisi ikon saja (tutup, menu, ciutkan sidebar). */
 export function iconButtonClassName({
   variant = "ghost",
   size = "xl",

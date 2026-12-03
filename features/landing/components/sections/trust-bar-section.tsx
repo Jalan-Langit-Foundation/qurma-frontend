@@ -15,9 +15,9 @@ function TrustTrackItem({ item }: { item: TrustItem }) {
 
 function TrustTrack() {
   return (
-    <div className="flex shrink-0 animate-marquee items-center will-change-transform group-hover:[animation-play-state:paused]">
-      {[...TRUST_ITEMS, ...TRUST_ITEMS].map((item, index) => (
-        <TrustTrackItem key={`${item.id}-${index}`} item={item} />
+    <div className="flex min-w-full shrink-0 animate-marquee items-center justify-around will-change-transform group-hover:[animation-play-state:paused]">
+      {TRUST_ITEMS.map((item) => (
+        <TrustTrackItem key={item.id} item={item} />
       ))}
     </div>
   );

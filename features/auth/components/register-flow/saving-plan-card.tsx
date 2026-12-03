@@ -14,7 +14,6 @@ interface SavingPlanCardProps {
   onSelectCount: (count: number) => void;
 }
 
-/** "Rencana Tabunganmu": saran setoran 2–6 kali, bukan tagihan tetap. */
 export function SavingPlanCard({
   counts,
   plannedCount,
@@ -54,7 +53,7 @@ export function SavingPlanCard({
                 className={cn(
                   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border px-2 font-heading text-sm font-semibold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand",
                   active
-                    ? "border-brand bg-brand text-white"
+                    ? "border-brand-solid bg-brand-solid text-white"
                     : "border-brand-line bg-white text-brand-ink hover:border-brand",
                 )}
               >

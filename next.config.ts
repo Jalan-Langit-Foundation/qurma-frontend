@@ -10,7 +10,7 @@ const securityHeaders = buildSecurityHeaders({
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  partialPrefetching: true,
+  partialPrefetching: false,
   poweredByHeader: false,
 
   logging: {
@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
 
   experimental: {
     agentUpgrade: "security",
+  },
+
+  images: {
+    qualities: [60, 75],
   },
 
   turbopack: {

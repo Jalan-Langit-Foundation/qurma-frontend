@@ -39,7 +39,7 @@ export function PackagePicker({
             className={cn(
               "min-w-0 cursor-pointer rounded-xl border px-2.5 py-3 text-left transition-all focus-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:p-3",
               isSelected
-                ? "border-brand bg-brand text-white shadow-sm"
+                ? "border-brand-solid bg-brand-solid text-white shadow-sm"
                 : "border-slate-200/80 bg-white hover:border-slate-300",
             )}
           >

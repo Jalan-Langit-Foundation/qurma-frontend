@@ -27,7 +27,7 @@ const variantStyles: Record<Exclude<BadgeVariant, "rope">, string> = {
   primary: "border border-brand/30 bg-brand-soft text-brand-strong",
   secondary: "border border-brand-sky/40 bg-brand-mist text-brand-strong",
   outline: "border-2 border-brand bg-transparent text-brand-strong",
-  brand: "border border-transparent bg-brand font-bold text-white",
+  brand: "border border-transparent bg-brand-solid font-bold text-white",
   white: "border border-white/25 bg-white/15 text-white backdrop-blur-md",
   success: "border border-emerald-200 bg-emerald-50 text-emerald-700",
   warning: "border border-amber-200 bg-amber-50 text-amber-800",
