@@ -1,25 +1,15 @@
 import { z } from "zod";
-import { apiNumber, apiYearMonth } from "@/lib/api/response-schema";
+import { apiDate, apiNumber, apiYearMonth } from "@/lib/api/response-schema";
 
 const lenient = <Schema extends z.ZodType>(schema: Schema) =>
   schema.optional().catch(undefined);
 
-/** "YYYY-MM-DD" */
-const apiDate = z
-  .string()
-  .regex(
-    /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/,
-    "format tanggal harus YYYY-MM-DD",
-  );
-
-/** "YYYY-MM" dengan tipe `${number}-${string}` (MonthString) */
 const apiMonth = apiYearMonth.pipe(
   z.templateLiteral([z.number(), "-", z.string()]),
 );
 
 const positiveInt = z.number().int().positive();
 
-/** Paket dari GET /program (bentuk mentah API) */
 const apiPackageDtoSchema = z.object({
   code: z.string(),
   name: z.string(),

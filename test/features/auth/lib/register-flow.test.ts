@@ -7,9 +7,13 @@ import {
 } from "@/features/auth/lib/register-flow";
 import {
   availableDepositCounts,
+  buildRegisterReview,
   formatConsentTime,
+  pickAccountErrors,
   resolvePlannedCount,
 } from "@/features/auth/lib/register-review";
+import { FALLBACK_PACKAGES } from "@/features/packages";
+import { FALLBACK_SCHEDULE } from "@/features/program";
 
 describe("alur daftar 3 langkah", () => {
   it("urutan & label langkah", () => {
@@ -66,5 +70,44 @@ describe("Rencana Tabunganmu", () => {
     expect(formatConsentTime("2026-12-02T15:10:00.000Z")).toBe(
       "2 Des 2026, 22.10",
     );
+  });
+});
+
+describe("buildRegisterReview (Rekap Order)", () => {
+  const base = {
+    packages: FALLBACK_PACKAGES,
+    schedule: FALLBACK_SCHEDULE,
+    currentMonth: null,
+    packageId: "medium",
+    depositCount: 6,
+  };
+
+  it("paket, harga, dan rencana mengikuti pilihan", () => {
+    const view = buildRegisterReview(base);
+    expect(view.selected.id).toBe("medium");
+    expect(view.packageOptions.map((option) => option.value)).toEqual([
+      "standar",
+      "medium",
+      "premium",
+    ]);
+    expect(view.packageOptions[1]?.description).toContain("Rp2.200.000");
+    expect(view.plan?.depositCount).toBe(6);
+    expect(view.deadlineAt).toMatch(/pukul 23\.59 WIB$/);
+  });
+
+  it("ganti paket → nominal rencana ikut berubah", () => {
+    const premium = buildRegisterReview({ ...base, packageId: "premium" });
+    const medium = buildRegisterReview(base);
+    expect(premium.plan?.depositAmount).toBeGreaterThan(
+      medium.plan?.depositAmount ?? 0,
+    );
+  });
+
+  it("galat backend untuk field langkah 1 dipisahkan", () => {
+    expect(
+      pickAccountErrors({ email: "Email sudah terdaftar", package_code: "x" }),
+    ).toEqual({ email: "Email sudah terdaftar" });
+    expect(pickAccountErrors({ package_code: "x" })).toBeNull();
+    expect(pickAccountErrors(undefined)).toBeNull();
   });
 });

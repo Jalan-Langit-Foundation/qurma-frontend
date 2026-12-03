@@ -7,6 +7,7 @@ export {
   formatMonthShort,
   formatYearMonth,
   formatYearMonthShort,
+  type YearMonth,
 } from "./lib/year-month";
 
 // Perhitungan

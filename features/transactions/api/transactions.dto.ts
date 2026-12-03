@@ -1,10 +1,5 @@
 import { z } from "zod";
-import { apiNumber } from "@/lib/api/response-schema";
-
-/** "YYYY-MM-DD" */
-const apiDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "format tanggal harus YYYY-MM-DD");
+import { apiDate, apiNumber } from "@/lib/api/response-schema";
 
 export const transactionDtoSchema = z.object({
   id: z.number().int(),
