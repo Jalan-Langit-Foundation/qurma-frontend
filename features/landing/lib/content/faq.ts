@@ -28,7 +28,7 @@ const cancellationAnswer = (deadline: string) =>
   `Bisa. Ajukan pembatalan ke CS QURMA paling lambat ${deadline} pukul ${SAVINGS_POLICY.cutoffTime}. Bila disetujui, saldo terverifikasi dikembalikan ${SAVINGS_POLICY.refundPercent}% tanpa potongan, paling lambat ${SAVINGS_POLICY.refundWorkingDays} hari kerja setelah persetujuan.`;
 
 const unpaidAnswer = (deadline: string) =>
-  `Jika tabungan belum lunas pada ${deadline}, saldo terverifikasi dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} sesuai persetujuan khusus tertulis yang Anda berikan saat pendaftaran. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama Anda. Agar tidak terjadi, hubungi CS QURMA untuk menyusun ulang rencana setoran sebelum batas pelunasan.`;
+  `Jika tabungan belum lunas pada ${deadline}, saldo terverifikasi dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} sesuai persetujuan khusus yang Anda centang saat pendaftaran. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama Anda. Agar tidak terjadi, hubungi CS QURMA untuk menyusun ulang rencana setoran sebelum batas pelunasan.`;
 
 const buildGroups = (
   packages: readonly QurbanPackage[],

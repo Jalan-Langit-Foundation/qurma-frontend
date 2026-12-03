@@ -46,6 +46,7 @@ describe("alur daftar 3 langkah", () => {
   it("persetujuan khusus menyebut batas waktu & bukan qurban atas nama mudhohi", () => {
     const labels = buildConsentLabels("7 Mei 2027 pukul 23.59 WIB");
     expect(labels.terms).toMatch(/Syarat & Ketentuan Tabungan QURMA/);
+    expect(labels.terms).toMatch(/berlaku sebagai perjanjian partisipasi/);
     expect(labels.sedekahTransfer).toContain("7 Mei 2027 pukul 23.59 WIB");
     expect(labels.sedekahTransfer).toContain("Sedekah Daging Qurban");
     expect(labels.sedekahTransfer).toMatch(/bukan qurban satu domba/);

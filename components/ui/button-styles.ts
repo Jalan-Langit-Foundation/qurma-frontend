@@ -16,7 +16,7 @@ export type ButtonSize =
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    "border border-transparent bg-brand-solid text-white shadow-sm hover:bg-brand-solid-hover hover:shadow active:bg-brand-solid-active",
+    "border border-transparent bg-brand text-white shadow-sm hover:bg-brand-hover hover:shadow active:bg-brand-active",
   outline:
     "border-2 border-brand bg-transparent text-brand-strong hover:bg-brand-soft active:bg-brand-soft-hover",
   ghost:

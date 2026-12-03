@@ -51,7 +51,7 @@ describe("FAQ (Brief V1.1 H.1 & H.3)", () => {
     );
     expect(answers).toContain(`${SAVINGS_POLICY.refundWorkingDays} hari kerja`);
     expect(answers).toContain(SAVINGS_POLICY.unpaidTransferProgram);
-    expect(answers).toMatch(/persetujuan khusus tertulis/);
+    expect(answers).toMatch(/persetujuan khusus yang Anda centang/);
   });
 
   it("menyebut harga paket tetap hingga Iduladha 2027", () => {
