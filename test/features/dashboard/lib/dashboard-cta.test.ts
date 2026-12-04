@@ -6,7 +6,7 @@ import {
 } from "@/features/dashboard/lib/dashboard-cta";
 
 const member = { name: "Budi Santoso", email: "budi@mail.com" };
-const saving = { id: 7, code: "QURMA27-0007", packageName: "Start" } as const;
+const saving = { id: 7, packageName: "Start" } as const;
 
 describe("buildSavingCta", () => {
   it.each(["active", "overdue"] as const)(
@@ -19,9 +19,7 @@ describe("buildSavingCta", () => {
         icon: "deposit",
       });
       expect(cta.href).toMatch(/^https:\/\/wa\.me\//);
-      expect(decodeURIComponent(cta.href)).toContain(
-        "ID peserta: QURMA27-0007",
-      );
+      expect(decodeURIComponent(cta.href)).toContain("ID tabungan #7");
     },
   );
 

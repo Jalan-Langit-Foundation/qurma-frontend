@@ -3,6 +3,7 @@ import {
   buildDashboardView,
   buildPackageView,
   toGaugeArcs,
+  formatSavingId,
   getFirstName,
 } from "@/features/dashboard/lib/dashboard-view";
 import { FALLBACK_PACKAGES } from "@/features/packages";
@@ -14,7 +15,6 @@ const member = { name: "Budi Santoso", email: "budi@mail.com" };
 function makeSaving(overrides: Partial<Saving> = {}): Saving {
   return {
     id: 1,
-    code: null,
     packageId: "standar",
     packageName: "Standar",
     programYear: 2027,
@@ -63,9 +63,11 @@ const ledger: SavingLedger = {
 };
 
 describe("helper kecil", () => {
-  it("getFirstName", () => {
+  it("getFirstName & formatSavingId", () => {
     expect(getFirstName("  Budi Santoso")).toBe("Budi");
     expect(getFirstName("")).toBe("Sahabat");
+    expect(formatSavingId(1)).toBe("#0001");
+    expect(formatSavingId(12345)).toBe("#12345");
   });
 });
 

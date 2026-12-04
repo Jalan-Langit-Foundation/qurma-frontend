@@ -11,7 +11,6 @@ export const ROUTES = {
   registerReview: "/register/rekap",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
-  savingCreated: "/tabungan/berhasil",
   savingSchedule: "/tabungan/jadwal",
   savingPackages: "/tabungan/paket",
   sessionExpired: "/session/expired",
@@ -90,9 +89,12 @@ export interface MemberNavItem {
   id: string;
   label: string;
   icon: MemberNavIcon;
+  /** Fungsi untuk halaman per tabungan, mis. /qurban/[id] */
   href: string | ((savingId: number) => string);
   requires?: MemberNavRequirement;
+  /** Teks kecil saat menu terkunci */
   lockedHint?: string;
+  /** Badge bulan setoran berikutnya */
   showNextMonth?: boolean;
   feature?: FeatureName;
   activePrefixes?: readonly string[];

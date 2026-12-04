@@ -23,19 +23,19 @@ describe("katalog lokal (cadangan bila GET /program gagal)", () => {
   });
 
   it("tiga paket sesuai API Contract: Domba Standar, Medium, Premium", () => {
+    expect(packages.some((pkg) => "grade" in pkg)).toBe(false);
     expect(
       packages.map((pkg) => [
         pkg.name,
         pkg.shortName,
-        pkg.grade,
         pkg.target,
         pkg.weightMinKg,
         pkg.weightMaxKg,
       ]),
     ).toEqual([
-      ["Domba Standar", "Standar", "A", 1_600_000, 20, 25],
-      ["Domba Medium", "Medium", "B", 2_200_000, 26, 29],
-      ["Domba Premium", "Premium", "C", 2_990_000, 30, 35],
+      ["Domba Standar", "Standar", 1_600_000, 20, 25],
+      ["Domba Medium", "Medium", 2_200_000, 26, 29],
+      ["Domba Premium", "Premium", 2_990_000, 30, 35],
     ]);
   });
 

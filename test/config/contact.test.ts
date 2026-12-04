@@ -13,37 +13,24 @@ describe("toMemberMessageDetails", () => {
     expect(toMemberMessageDetails(user)).toEqual(user);
   });
 
-  it("dengan tabungan → ID peserta & nama paket ikut, field lain diabaikan", () => {
+  it("dengan tabungan → id & nama paket ikut, field lain diabaikan", () => {
     const authUser = { ...user, phone: "081234567890" };
     const saving = {
       id: 7,
-      code: "QURMA27-0007",
       packageName: "Domba Medium",
       targetAmount: 2_200_000,
     };
     expect(toMemberMessageDetails(authUser, saving)).toEqual({
       ...user,
-      saving: { participantId: "QURMA27-0007", packageName: "Domba Medium" },
+      saving: { id: 7, packageName: "Domba Medium" },
     });
   });
 
-  it("tanpa kode dari backend → ID peserta memakai nomor tabungan", () => {
-    expect(
-      toMemberMessageDetails(user, { id: 7, packageName: "Domba Medium" })
-        .saving?.participantId,
-    ).toBe("#0007");
-  });
-
-  it("pesan WhatsApp menyebut ID peserta & paket", () => {
+  it("pesan WhatsApp menyebut paket & ID tabungan", () => {
     const text = WHATSAPP_MESSAGES.memberQuestion(
-      toMemberMessageDetails(user, {
-        id: 7,
-        code: "QURMA27-0007",
-        packageName: "Domba Medium",
-      }),
+      toMemberMessageDetails(user, { id: 7, packageName: "Domba Medium" }),
     );
-    expect(text).toContain("ID peserta: QURMA27-0007");
-    expect(text).toContain("Paket: Domba Medium");
+    expect(text).toContain("Paket: Domba Medium (ID tabungan #7)");
   });
 });
 

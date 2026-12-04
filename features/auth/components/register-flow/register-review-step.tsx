@@ -51,14 +51,6 @@ export function RegisterReviewStep() {
               value: <span className="break-all">{account.email}</span>,
             },
             { label: "WhatsApp", value: formatPhoneDisplay(account.phone) },
-            {
-              label: "ID Peserta",
-              value: (
-                <span className="font-body font-normal text-muted">
-                  Dibuat otomatis setelah konfirmasi
-                </span>
-              ),
-            },
           ]}
         />
         <Button

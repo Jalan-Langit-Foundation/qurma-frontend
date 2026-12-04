@@ -7,7 +7,6 @@ import { buildJourneyStepsFromStage } from "@/features/savings/lib/journey";
 
 const saving = (patch: Partial<Saving> = {}): Saving => ({
   id: 1,
-  code: null,
   packageId: "standar",
   packageName: "Domba Standar",
   programYear: 2027,

@@ -61,7 +61,7 @@ describe("jalur Tunaikan Qurbanmu (Brief V1.1 bagian D & G.1)", () => {
     }
   });
 
-  it("kode grade internal tidak tampil ke publik", () => {
+  it("istilah Grade A/B/C tidak dipakai lagi di publik", () => {
     for (const option of options) {
       const publicText = [
         option.name,

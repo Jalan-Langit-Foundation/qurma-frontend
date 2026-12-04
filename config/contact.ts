@@ -1,4 +1,3 @@
-import { formatParticipantId } from "@/lib/format";
 import { env } from "./env";
 import { SITE_CONFIG } from "./site";
 
@@ -35,23 +34,18 @@ export interface MemberMessageDetails {
   name: string;
   email: string;
 
-  saving?: { participantId: string; packageName: string };
+  saving?: { id: number; packageName: string };
 }
 
 export function toMemberMessageDetails(
   user: { name: string; email: string },
-  saving?: { id: number; code?: string | null; packageName: string } | null,
+  saving?: { id: number; packageName: string } | null,
 ): MemberMessageDetails {
   return {
     name: user.name,
     email: user.email,
     ...(saving
-      ? {
-          saving: {
-            participantId: formatParticipantId(saving.code ?? null, saving.id),
-            packageName: saving.packageName,
-          },
-        }
+      ? { saving: { id: saving.id, packageName: saving.packageName } }
       : {}),
   };
 }
@@ -59,15 +53,12 @@ export function toMemberMessageDetails(
 function memberIdentity({ name, email, saving }: MemberMessageDetails) {
   const lines = [`Nama: ${name}`, `Email akun: ${email}`];
   if (saving) {
-    lines.push(
-      `ID peserta: ${saving.participantId}`,
-      `Paket: ${saving.packageName}`,
-    );
+    lines.push(`Paket: ${saving.packageName} (ID tabungan #${saving.id})`);
   }
   return lines;
 }
 
-export function formatDepositSchedule(
+function formatDepositSchedule(
   depositCount: number,
   depositAmount: string,
   lastAmount: string,

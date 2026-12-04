@@ -17,7 +17,7 @@ import {
   type SavingLedger,
   type SavingStatusTone,
 } from "@/features/savings";
-import { formatParticipantId, formatRupiah, formatTanggal } from "@/lib/format";
+import { formatRupiah, formatTanggal } from "@/lib/format";
 import {
   buildSavingCta,
   type DashboardCta,
@@ -95,6 +95,11 @@ export interface DashboardView {
 
 const ratio = (part: number, whole: number) =>
   whole > 0 ? Math.min(1, Math.max(0, part / whole)) : 0;
+
+/** "#0001": ID tabungan sebagai nomor kartu. */
+export function formatSavingId(id: number): string {
+  return `#${String(id).padStart(4, "0")}`;
+}
 
 export function getFirstName(name: string): string {
   return name.trim().split(/\s+/)[0] || "Sahabat";
@@ -266,7 +271,7 @@ export function buildPackageView(
   return {
     name: saving.packageName,
     weightLabel: pkg ? `Target bobot ${formatWeightRange(pkg)}` : null,
-    idLabel: formatParticipantId(saving.code, saving.id),
+    idLabel: formatSavingId(saving.id),
     target: saving.targetAmount,
     collected: saving.totalPaid,
     remaining: saving.remainingAmount,

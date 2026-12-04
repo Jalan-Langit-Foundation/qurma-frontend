@@ -31,7 +31,6 @@ export function toSaving(dto: SavingSummaryDto): Saving {
 
   return {
     id: dto.id,
-    code: dto.code ?? null,
     packageId: isPackageId(dto.package.code) ? dto.package.code : null,
     packageName: dto.package.name,
     programYear: dto.program_year,
@@ -40,7 +39,6 @@ export function toSaving(dto: SavingSummaryDto): Saving {
     totalPaid: dto.total_paid,
     paidThisMonth: dto.paid_this_month,
     remainingAmount: dto.remaining_amount,
-    // Dihitung ulang agar aturan pembulatan sama di seluruh aplikasi
     progressPercent: progress.percent,
     tenorMonths: dto.tenor_months,
     startMonth: toYearMonth(dto.start_month, "start_month"),

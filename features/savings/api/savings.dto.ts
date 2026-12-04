@@ -27,7 +27,6 @@ const journeyMilestonesDtoSchema = z.object({
 
 export const savingSummaryDtoSchema = z.object({
   id: z.number(),
-  code: z.string().min(1).nullish().catch(null),
   package: z.object({ code: z.string(), name: z.string() }),
   program_year: z.number(),
   status: savingStatusDtoSchema,

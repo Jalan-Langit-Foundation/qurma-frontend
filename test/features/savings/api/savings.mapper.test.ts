@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  savingSummaryDtoSchema,
-  type SavingSummaryDto,
-} from "@/features/savings/api/savings.dto";
+import type { SavingSummaryDto } from "@/features/savings/api/savings.dto";
 import {
   toCreateSavingRequest,
   toInstallment,
@@ -49,16 +46,6 @@ describe("toSaving", () => {
     expect(saving.journey.find((step) => step.current)?.key).toBe(
       "half_reached",
     );
-  });
-
-  it("ID peserta: dipetakan dari `code`, kosong/rusak → null", () => {
-    expect(toSaving({ ...baseDto, code: "QURMA27-0007" }).code).toBe(
-      "QURMA27-0007",
-    );
-    expect(toSaving(baseDto).code).toBeNull();
-    expect(
-      toSaving(savingSummaryDtoSchema.parse({ ...baseDto, code: 123 })).code,
-    ).toBeNull();
   });
 
   it("belum ada setoran → tahap 'Mulai menabung' belum selesai", () => {

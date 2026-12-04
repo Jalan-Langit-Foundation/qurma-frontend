@@ -90,21 +90,7 @@ test.describe("Daftar 3 langkah", () => {
     await agreeBoth(page);
     await expect(page.getByText("Rp2.990.000").first()).toBeVisible();
 
-    await expect(
-      page.getByText("Dibuat otomatis setelah konfirmasi"),
-    ).toBeVisible();
     await page.getByRole("button", { name: "Konfirmasi & Buat Akun" }).click();
-
-    // Pendaftaran Berhasil: ID peserta + langkah setoran
-    await expect(page).toHaveURL(/\/tabungan\/berhasil/);
-    await expect(
-      page.getByRole("heading", { name: "Tabungan qurban Anda sudah dibuat" }),
-    ).toBeVisible();
-    await expect(page.getByText("QURMA27-0001").first()).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: /Konfirmasi Setoran via WhatsApp/ }),
-    ).toHaveAttribute("href", /QURMA27-0001/);
-    await page.getByRole("link", { name: "Ke Dashboard" }).click();
     await expect(page).toHaveURL(/\/dashboard/);
 
     const res = await page.request.get(`${MOCK_API}/_test/last-registration`);

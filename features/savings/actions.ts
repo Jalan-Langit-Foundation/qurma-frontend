@@ -67,5 +67,5 @@ export async function createSavingAction(input: {
     return { ok: false, message: fieldMessage ?? toUserMessage(error) };
   }
 
-  redirect(ROUTES.savingCreated);
+  redirect(ROUTES.dashboard);
 }
