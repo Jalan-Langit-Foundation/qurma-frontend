@@ -163,7 +163,7 @@ export async function registerOrderAction(
 
   redirect(
     savingCreated
-      ? ROUTES.dashboard
+      ? ROUTES.savingCreated
       : `${ROUTES.newSaving}?paket=${encodeURIComponent(packageId)}`,
   );
 }

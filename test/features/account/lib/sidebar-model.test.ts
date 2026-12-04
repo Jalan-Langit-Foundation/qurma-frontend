@@ -14,6 +14,7 @@ const features = {
 
 const saving = (patch: Partial<Saving> = {}): Saving => ({
   id: 7,
+  code: null,
   packageId: "standar",
   packageName: "Domba Standar",
   programYear: 2027,
@@ -70,7 +71,7 @@ describe("buildSidebarModel", () => {
     const href = link(build(), "chat")?.href ?? "";
     const text = new URL(href).searchParams.get("text") ?? "";
     expect(text).toContain("Nama: Budi Santoso");
-    expect(text).toContain("ID tabungan #7");
+    expect(text).toContain("ID peserta: #0007");
   });
 
   it("banner upgrade tampil, hilang bila sudah ditutup di sesi ini", () => {

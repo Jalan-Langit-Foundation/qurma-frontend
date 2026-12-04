@@ -7,7 +7,7 @@ export type SavingStatus = "active" | "overdue" | "completed" | "cancelled";
 
 export interface Saving {
   id: number;
-
+  code: string | null;
   packageId: PackageId | null;
   packageName: string;
   programYear: number;

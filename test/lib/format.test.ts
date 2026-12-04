@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatBulanTahun,
   formatDaftar,
+  formatParticipantId,
   formatPersen,
   formatRupiah,
   formatRupiahSingkat,
@@ -52,5 +53,11 @@ describe("formatDaftar", () => {
     expect(formatDaftar(["Tuban"])).toBe("Tuban");
     expect(formatDaftar(["Boyolali", "Tuban"])).toBe("Boyolali dan Tuban");
     expect(formatDaftar(["A", "B", "C"])).toBe("A, B, dan C");
+  });
+
+  it("formatParticipantId: kode backend, atau nomor tabungan 4 digit", () => {
+    expect(formatParticipantId("QURMA27-0001", 1)).toBe("QURMA27-0001");
+    expect(formatParticipantId(null, 1)).toBe("#0001");
+    expect(formatParticipantId(null, 12345)).toBe("#12345");
   });
 });

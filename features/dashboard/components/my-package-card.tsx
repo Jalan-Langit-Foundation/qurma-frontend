@@ -64,7 +64,7 @@ export function MyPackageCard({
                 {data.weightLabel}
               </p>
             )}
-            <p className="text-xs text-white/80">ID Tabungan {data.idLabel}</p>
+            <p className="text-xs text-white/80">ID Peserta {data.idLabel}</p>
           </div>
         </div>
       </div>

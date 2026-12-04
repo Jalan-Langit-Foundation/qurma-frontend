@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildDashboardView,
   buildPackageView,
-  formatSavingId,
   toGaugeArcs,
   getFirstName,
 } from "@/features/dashboard/lib/dashboard-view";
@@ -15,6 +14,7 @@ const member = { name: "Budi Santoso", email: "budi@mail.com" };
 function makeSaving(overrides: Partial<Saving> = {}): Saving {
   return {
     id: 1,
+    code: null,
     packageId: "standar",
     packageName: "Standar",
     programYear: 2027,
@@ -63,11 +63,9 @@ const ledger: SavingLedger = {
 };
 
 describe("helper kecil", () => {
-  it("getFirstName & formatSavingId", () => {
+  it("getFirstName", () => {
     expect(getFirstName("  Budi Santoso")).toBe("Budi");
     expect(getFirstName("")).toBe("Sahabat");
-    expect(formatSavingId(1)).toBe("#0001");
-    expect(formatSavingId(12345)).toBe("#12345");
   });
 });
 

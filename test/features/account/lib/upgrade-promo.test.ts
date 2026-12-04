@@ -11,7 +11,7 @@ describe("toUpgradePromo", () => {
     {
       name: "Budi Santoso",
       email: "budi@mail.com",
-      saving: { id: 1, packageName: "Domba Standar" },
+      saving: { participantId: "QURMA27-0001", packageName: "Domba Standar" },
     },
   );
 

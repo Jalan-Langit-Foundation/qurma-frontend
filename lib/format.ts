@@ -90,3 +90,7 @@ export function formatDaftar(items: readonly string[]): string {
   if (items.length === 2) return `${items[0]} dan ${items[1]}`;
   return `${items.slice(0, -1).join(", ")}, dan ${items.at(-1)}`;
 }
+
+export function formatParticipantId(code: string | null, id: number): string {
+  return code ?? `#${String(id).padStart(4, "0")}`;
+}

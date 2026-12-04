@@ -1,3 +1,4 @@
+import { formatParticipantId } from "@/lib/format";
 import { env } from "./env";
 import { SITE_CONFIG } from "./site";
 
@@ -34,19 +35,23 @@ export interface MemberMessageDetails {
   name: string;
   email: string;
 
-  saving?: { id: number; packageName: string };
+  saving?: { participantId: string; packageName: string };
 }
 
-/** Identitas member untuk pesan WhatsApp; tabungan ikut bila ada. */
 export function toMemberMessageDetails(
   user: { name: string; email: string },
-  saving?: { id: number; packageName: string } | null,
+  saving?: { id: number; code?: string | null; packageName: string } | null,
 ): MemberMessageDetails {
   return {
     name: user.name,
     email: user.email,
     ...(saving
-      ? { saving: { id: saving.id, packageName: saving.packageName } }
+      ? {
+          saving: {
+            participantId: formatParticipantId(saving.code ?? null, saving.id),
+            packageName: saving.packageName,
+          },
+        }
       : {}),
   };
 }
@@ -54,12 +59,15 @@ export function toMemberMessageDetails(
 function memberIdentity({ name, email, saving }: MemberMessageDetails) {
   const lines = [`Nama: ${name}`, `Email akun: ${email}`];
   if (saving) {
-    lines.push(`Paket: ${saving.packageName} (ID tabungan #${saving.id})`);
+    lines.push(
+      `ID peserta: ${saving.participantId}`,
+      `Paket: ${saving.packageName}`,
+    );
   }
   return lines;
 }
 
-function formatDepositSchedule(
+export function formatDepositSchedule(
   depositCount: number,
   depositAmount: string,
   lastAmount: string,
