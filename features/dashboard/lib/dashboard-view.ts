@@ -245,12 +245,16 @@ function buildLastDeposit(ledger: SavingLedger | null) {
   };
 }
 
-function buildJourney(saving: Saving): DashboardView["journey"] {
+function buildJourney(
+  saving: Saving,
+  executionNote: string | null,
+): DashboardView["journey"] {
   const steps = buildJourneyTimeline({
     journey: saving.journey,
     targetAmount: saving.targetAmount,
     totalPaid: saving.totalPaid,
     startMonth: saving.startMonth,
+    executionNote,
   });
   return {
     completed: steps.filter((step) => step.state === "done").length,
@@ -289,6 +293,8 @@ export function buildDashboardView(
   ledger: SavingLedger | null,
   member: DashboardMember,
   packages: readonly QurbanPackage[],
+  /** Status persiapan dari admin (lihat getExecutionNote) */
+  executionNote: string | null = null,
 ): DashboardView {
   const status = getSavingStatus(saving.status);
 
@@ -308,6 +314,6 @@ export function buildDashboardView(
     plan: buildPlan(saving, ledger),
     gauge: buildGauge(saving),
     lastDeposit: buildLastDeposit(ledger),
-    journey: buildJourney(saving),
+    journey: buildJourney(saving, executionNote),
   };
 }

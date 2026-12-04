@@ -95,11 +95,16 @@ export interface JourneyTimelineInput {
   targetAmount: number;
   totalPaid: number;
   startMonth: YearMonth | null;
+  /**
+   * Keterangan tahap "Verifikasi & pelaksanaan" dari status persiapan admin
+   * (mis. "Menunggu hari pelaksanaan"). Kosong → "Iduladha 1448 H".
+   */
+  executionNote?: string | null;
 }
 
 function noteFor(
   step: JourneyStep,
-  { targetAmount, totalPaid, startMonth }: JourneyTimelineInput,
+  { targetAmount, totalPaid, startMonth, executionNote }: JourneyTimelineInput,
 ): string {
   const half = Math.ceil(targetAmount / 2);
   const shortfall = (goal: number) =>
@@ -121,7 +126,7 @@ function noteFor(
           ? "Sedang disiapkan peternak mitra"
           : "Setelah lunas";
     case "qurban_done":
-      return `Iduladha ${PROGRAM.hijriLabel}`;
+      return executionNote ?? `Iduladha ${PROGRAM.hijriLabel}`;
     case "report_received":
       return "Foto & dokumentasi";
   }

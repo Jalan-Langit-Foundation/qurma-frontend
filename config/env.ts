@@ -15,7 +15,7 @@ function readSiteUrl(): string {
     url = new URL(raw);
   } catch {
     throw new Error(
-      `NEXT_PUBLIC_SITE_URL wajib berupa URL lengkap, contoh: https://qurma.jalanlangitfoundation.id. ${ENV_EXAMPLE_HINT}`,
+      `NEXT_PUBLIC_SITE_URL wajib berupa URL lengkap, contoh: https://qurma-jalan-langit-foundation.vercel.app. ${ENV_EXAMPLE_HINT}`,
     );
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
@@ -60,6 +60,7 @@ function readFlag(
   );
 }
 
+// process.env.NEXT_PUBLIC_* harus ditulis lengkap agar diganti nilainya saat build
 const enableDesignSystemFlag = readFlag(
   "NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM",
   process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
@@ -70,20 +71,16 @@ const savingRegistrationOpenFlag = readFlag(
 );
 
 const features = {
-  /** Halaman Profil Akun: PUT /user/profile, PUT /user/password */
   profile: readFlag(
     "NEXT_PUBLIC_FEATURE_PROFILE",
     process.env.NEXT_PUBLIC_FEATURE_PROFILE,
   ),
-  /** Halaman Riwayat Transaksi: GET /transactions */
+
   transactions: readFlag(
     "NEXT_PUBLIC_FEATURE_TRANSACTIONS",
     process.env.NEXT_PUBLIC_FEATURE_TRANSACTIONS,
   ),
-  /**
-   * Dashboard memakai satu request GET /user/dashboard (endpoint sudah ada di
-   * backend). Default menyala; isi "false" untuk kembali ke GET /savings/current.
-   */
+
   dashboardSummary: readFlag(
     "NEXT_PUBLIC_FEATURE_DASHBOARD_SUMMARY",
     process.env.NEXT_PUBLIC_FEATURE_DASHBOARD_SUMMARY,
@@ -98,11 +95,7 @@ export const env = {
   siteUrl: readSiteUrl(),
 
   whatsappNumber: readWhatsappNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
-
-  /** Halaman /design-system: selalu aktif di dev, opsional di production */
   enableDesignSystem: !isProduction || enableDesignSystemFlag,
-
-  /** Pendaftaran tabungan online (default tertutup sesuai blueprint) */
   savingRegistrationOpen: savingRegistrationOpenFlag,
 
   features,

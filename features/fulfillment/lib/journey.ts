@@ -5,7 +5,29 @@ import {
   type JourneyTimelineStep,
   type Saving,
 } from "@/features/savings";
+import { formatTanggal } from "@/lib/format";
 import type { Tracking, TrackingStepKey } from "./types";
+
+export function describeExecution(
+  tracking: Pick<Tracking, "status" | "slaughterDate">,
+): string | null {
+  const date = tracking.slaughterDate
+    ? formatTanggal(tracking.slaughterDate)
+    : null;
+
+  switch (tracking.status) {
+    case "verifying":
+      return "Verifikasi spesifikasi domba";
+    case "waiting_execution":
+      return date
+        ? `Menunggu pelaksanaan, ${date}`
+        : "Menunggu hari pelaksanaan";
+    case "executed":
+      return date ? `Dilaksanakan ${date}` : "Qurban sudah dilaksanakan";
+    default:
+      return null;
+  }
+}
 
 export function trackingToMilestones(
   tracking: Tracking,
@@ -36,6 +58,7 @@ export function buildTrackingJourney(
       targetAmount: saving.targetAmount,
       totalPaid: saving.totalPaid,
       startMonth: saving.startMonth,
+      executionNote: describeExecution(tracking),
     });
   }
 
@@ -44,6 +67,7 @@ export function buildTrackingJourney(
     targetAmount: 0,
     totalPaid: 0,
     startMonth: null,
+    executionNote: describeExecution(tracking),
   }).map((step) =>
     step.key === "half_reached" || step.key === "target_reached"
       ? { ...step, note: step.state === "done" ? "Tercapai" : "Belum tercapai" }

@@ -15,7 +15,7 @@ const DEV_DEFAULTS = {
 const serverEnvSchema = z.object({
   API_BASE_URL: z.url({
     error:
-      "API_BASE_URL wajib berupa URL lengkap backend Laravel, contoh: https://api.jalanlangitfoundation.id/api",
+      "API_BASE_URL wajib berupa URL lengkap backend Laravel, contoh: https://qurma.jalanlangitfoundation.id/api",
   }),
   API_TIMEOUT_MS: z.coerce.number().int().positive().optional(),
   ADMIN_PANEL_URL: z.url().optional(),
