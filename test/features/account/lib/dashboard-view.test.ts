@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildDashboardView,
   buildPackageView,
-  formatSavingId,
   toGaugeArcs,
+  formatSavingId,
   getFirstName,
 } from "@/features/dashboard/lib/dashboard-view";
 import { FALLBACK_PACKAGES } from "@/features/packages";

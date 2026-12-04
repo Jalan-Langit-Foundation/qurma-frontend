@@ -13,14 +13,11 @@
   --color-brand-active: #2e78a2;
   --color-brand-strong: #2c6f96;
   --color-brand-sky: #6eb6d6;
-  /* Ikon/aksen terang di atas latar night (sidebar aktif, tombol promo) */
   --color-brand-frost: #9fd3ee;
   --color-brand-soft: #eaf5fb;
   --color-brand-soft-hover: #d5ecf8;
   --color-brand-mist: #f0f9fd;
-  /* Garis/border lembut bernuansa biru (pita badge) */
   --color-brand-line: #c5e2f3;
-  /* Teks di atas latar brand-soft (judul & isi alert info) */
   --color-brand-ink: #1f4d66;
   --color-brand-ink-soft: #2f6585;
 
@@ -74,7 +71,7 @@
   --text-fluid-3xl: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
 
   /* ---------- Animasi (animate-*) ---------- */
-  --animate-marquee: marquee 35s linear infinite;
+  --animate-marquee: marquee 17.5s linear infinite;
   --animate-pop-in: pop-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
   /* Drawer sidebar ponsel masuk dari kiri */
   --animate-drawer-in: drawer-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;

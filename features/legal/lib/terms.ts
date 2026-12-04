@@ -26,7 +26,13 @@ const registrationItems = (websiteRegistration: boolean): TermsItem[] =>
   websiteRegistration
     ? [
         {
-          text: "Pendaftaran dapat dilakukan melalui CS QURMA atau dengan membuat akun di website. Satu akun digunakan untuk satu orang mudhohi.",
+          text: "Pendaftaran Rencanakan Qurbanmu (Tabungan Qurban) dilakukan dengan membuat akun di website. Satu akun digunakan untuk satu orang mudhohi. Pendaftaran Tunaikan Qurbanmu dilakukan melalui CS QURMA di WhatsApp resmi.",
+        },
+        {
+          text: `Sebelum akun dibuat, mudhohi membaca Syarat & Ketentuan versi yang berlaku, lalu mencentang sendiri dua persetujuan: persetujuan atas Syarat & Ketentuan, dan persetujuan khusus pengalihan saldo menjadi ${unpaidTransferProgram} bila tabungan belum lunas. Kedua persetujuan tidak pernah tercentang otomatis.`,
+        },
+        {
+          text: "Persetujuan elektronik tersebut berlaku sebagai perjanjian partisipasi Tabungan Qurban antara mudhohi dan Penyelenggara, tanpa surat perjanjian terpisah. Penyelenggara menyimpan data akun, versi ketentuan yang disetujui, serta tanggal dan jam persetujuan sebagai bukti, dengan akses terbatas.",
         },
         {
           text: "Mudhohi bertanggung jawab menjaga kerahasiaan kata sandi. Penyelenggara tidak pernah meminta kata sandi melalui WhatsApp, telepon, atau email.",
@@ -37,20 +43,27 @@ const registrationItems = (websiteRegistration: boolean): TermsItem[] =>
       ]
     : [
         {
-          text: "Pendaftaran dilakukan melalui CS QURMA di WhatsApp resmi. Pendaftaran mandiri melalui website belum dibuka.",
+          text: "Pendaftaran Rencanakan Qurbanmu (Tabungan Qurban) melalui website belum dibuka. Selama itu, informasi dan konsultasi tersedia melalui CS QURMA di WhatsApp resmi.",
+        },
+        {
+          text: `Saat pendaftaran dibuka, mudhohi memberikan persetujuan atas Syarat & Ketentuan dan persetujuan khusus pengalihan saldo menjadi ${unpaidTransferProgram} secara elektronik dengan mencentang persetujuan di website. Persetujuan ini berlaku sebagai perjanjian partisipasi, tanpa surat perjanjian terpisah.`,
         },
         {
           text: "Perubahan data pribadi diajukan melalui CS QURMA.",
         },
       ];
 
-export const TERMS_META = {
+export const TERMS_META: Pick<
+  TermsDocument,
+  "title" | "updatedAt" | "isDraft" | "draftNote"
+> = {
   title: "Syarat & Ketentuan",
-  updatedAt: "2026-12-02",
-  isDraft: true,
-  draftNote: "Prosedur penandatanganan perjanjian masih difinalkan",
-} as const;
+  updatedAt: "2026-12-03",
+  isDraft: false,
+  draftNote: null,
+};
 
+/** S&K lengkap; tanggal mengikuti jadwal yang ditetapkan CS QURMA. */
 export function buildTerms({
   packages,
   paymentDeadline,
@@ -115,12 +128,6 @@ export function buildTerms({
           {
             text: "Qurban atas nama orang lain (misalnya orang tua atau almarhum) dikonfirmasi ke CS QURMA sebelum pelunasan.",
           },
-          {
-            text: "Sebelum setoran pertama, CS QURMA mengirim Syarat & Ketentuan versi yang berlaku beserta Surat Perjanjian Partisipasi Tabungan Qurban. Perjanjian memuat harga paket, batas pelunasan, mekanisme refund, dan persetujuan khusus pengalihan saldo menjadi Sedekah Daging Qurban bila belum lunas.",
-          },
-          {
-            text: "Setoran pertama baru diproses setelah perjanjian ditandatangani dan kelengkapan persetujuan diverifikasi. Penyelenggara menyimpan salinan perjanjian, versi ketentuan, serta tanggal dan bukti penerimaan dokumen dengan akses terbatas.",
-          },
           ...registrationItems(websiteRegistration),
           {
             text: "Penyelenggara dapat menolak atau membatalkan pendaftaran yang terbukti memakai data palsu atau menyalahgunakan layanan, setelah lebih dulu menghubungi mudhohi.",
@@ -150,6 +157,7 @@ export function buildTerms({
           {
             text: "Hewan dipilihkan oleh Penyelenggara. Mudhohi tidak memilih ekor tertentu, kecuali ada layanan khusus yang diumumkan.",
           },
+
           {
             text: "Apabila bobot hewan yang diterima tidak sesuai spesifikasi paket, tersedia mekanisme pengajuan klaim kepada mitra ternak. Mitra ternak juga berupaya mengirim hewan dengan bobot lebih untuk mengantisipasi perubahan bobot selama pengiriman.",
           },
@@ -196,7 +204,7 @@ export function buildTerms({
           },
         ],
       },
-
+      // Acuan tim 1 Des 2026; angka diambil dari SAVINGS_POLICY agar sama dengan FAQ.
       {
         id: "pembatalan",
         title: "Perubahan Paket, Pembatalan, dan Pengalihan Saldo",
@@ -220,7 +228,7 @@ export function buildTerms({
             text: `Bila sampai ${DEADLINE_AT} saldo masih lebih kecil dari harga paket, mudhohi belum memenuhi syarat pembayaran untuk qurban satu domba melalui paket tersebut.`,
           },
           {
-            text: `Sesuai persetujuan khusus tertulis yang diberikan mudhohi saat pendaftaran, saldo terverifikasi yang belum lunas dialihkan menjadi ${unpaidTransferProgram}. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama mudhohi.`,
+            text: `Sesuai persetujuan khusus yang dicentang mudhohi saat pendaftaran, saldo terverifikasi yang belum lunas dialihkan menjadi ${unpaidTransferProgram}. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama mudhohi.`,
           },
           {
             text: "Pengalihan hanya dilakukan setelah tim Finance memverifikasi dana dan bukti persetujuan khusus tersedia. Bila bukti persetujuan tidak tersedia atau terdapat masalah data, saldo tidak langsung dialihkan dan diklarifikasi terlebih dahulu dengan mudhohi.",
@@ -237,6 +245,7 @@ export function buildTerms({
           {
             text: "Mudhohi mewakilkan (taukil) penyembelihan dan pembagian daging kepada Penyelenggara. Penyelenggara mengucapkan nama shohibul qurban sesuai data pendaftaran.",
           },
+          // Arahan awal Tim Program (disampaikan Direktur 2 Des 2026)
           {
             text: "Mudhohi dapat meminta bagian daging qurban apabila titik pelaksanaan berada di wilayah Bandung yang ditetapkan Penyelenggara. Ketersediaan titik tersebut dikonfirmasi melalui CS QURMA.",
           },

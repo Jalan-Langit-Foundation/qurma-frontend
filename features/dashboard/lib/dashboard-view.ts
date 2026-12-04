@@ -96,13 +96,13 @@ export interface DashboardView {
 const ratio = (part: number, whole: number) =>
   whole > 0 ? Math.min(1, Math.max(0, part / whole)) : 0;
 
-export function getFirstName(name: string): string {
-  return name.trim().split(/\s+/)[0] || "Sahabat";
-}
-
 /** "#0001": ID tabungan sebagai nomor kartu. */
 export function formatSavingId(id: number): string {
   return `#${String(id).padStart(4, "0")}`;
+}
+
+export function getFirstName(name: string): string {
+  return name.trim().split(/\s+/)[0] || "Sahabat";
 }
 
 function buildSubtitle(saving: Saving): string {

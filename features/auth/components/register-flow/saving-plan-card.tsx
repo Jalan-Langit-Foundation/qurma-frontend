@@ -14,7 +14,6 @@ interface SavingPlanCardProps {
   onSelectCount: (count: number) => void;
 }
 
-/** "Rencana Tabunganmu": saran setoran 2–6 kali, bukan tagihan tetap. */
 export function SavingPlanCard({
   counts,
   plannedCount,

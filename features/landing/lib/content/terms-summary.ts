@@ -15,7 +15,7 @@ export function buildTermsSummaryContent(paymentDeadline: PaymentDeadline) {
       "Harga paket tetap dan tidak naik hingga Iduladha 2027.",
       `Pelunasan paling lambat ${paymentDeadline.label} pukul ${SAVINGS_POLICY.cutoffTime}.`,
       "Informasi saldo disampaikan CS QURMA melalui WhatsApp setelah pembayaran diverifikasi tim Finance.",
-      `Pembatalan yang disetujui: saldo terverifikasi kembali ${SAVINGS_POLICY.refundPercent}% tanpa potongan. Bila belum lunas, saldo dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} sesuai persetujuan tertulis.`,
+      `Pembatalan yang disetujui: saldo terverifikasi kembali ${SAVINGS_POLICY.refundPercent}% tanpa potongan. Bila belum lunas, saldo dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} sesuai persetujuan yang dicentang saat pendaftaran.`,
     ],
     link: { label: "Baca Syarat & Ketentuan lengkap", href: ROUTES.terms },
   } as const;

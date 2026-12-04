@@ -37,7 +37,6 @@ export interface MemberMessageDetails {
   saving?: { id: number; packageName: string };
 }
 
-/** Identitas member untuk pesan WhatsApp; tabungan ikut bila ada. */
 export function toMemberMessageDetails(
   user: { name: string; email: string },
   saving?: { id: number; packageName: string } | null,

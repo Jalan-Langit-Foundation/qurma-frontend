@@ -31,9 +31,9 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
     expect(text).not.toMatch(/14 hari kerja|biaya transfer/);
   });
 
-  it("saldo belum lunas dialihkan hanya dengan persetujuan khusus tertulis", () => {
+  it("saldo belum lunas dialihkan hanya dengan persetujuan khusus", () => {
     expect(text).toContain(SAVINGS_POLICY.unpaidTransferProgram);
-    expect(text).toMatch(/persetujuan khusus tertulis/);
+    expect(text).toMatch(/persetujuan khusus yang dicentang mudhohi/);
     expect(text).toMatch(/bukan pelaksanaan qurban satu domba/);
     expect(text).toMatch(/diklarifikasi terlebih dahulu/);
   });
@@ -45,8 +45,23 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
     expect(text).toContain("Rp2.990.000");
   });
 
-  it("akad lewat Surat Perjanjian Partisipasi Tabungan Qurban", () => {
-    expect(text).toContain("Surat Perjanjian Partisipasi Tabungan Qurban");
+  it("Surat Perjanjian diganti persetujuan elektronik (arahan 3 Des 2026)", () => {
+    const opened = JSON.stringify(build(true));
+    for (const doc of [text, opened]) {
+      expect(doc).not.toMatch(/Surat Perjanjian|ditandatangani/);
+      expect(doc).toMatch(/berlaku sebagai perjanjian partisipasi/);
+      expect(doc).toMatch(/tanpa surat perjanjian terpisah/);
+    }
+    expect(opened).toMatch(
+      /menyimpan data akun, versi ketentuan yang disetujui, serta tanggal dan jam persetujuan/,
+    );
+    expect(opened).toMatch(/tidak pernah tercentang otomatis/);
+  });
+
+  it("Tunaikan Qurbanmu tetap didaftarkan melalui CS QURMA", () => {
+    expect(JSON.stringify(build(true))).toMatch(
+      /Pendaftaran Tunaikan Qurbanmu dilakukan melalui CS QURMA/,
+    );
   });
 
   it("tidak menjanjikan ketentuan teknis yang belum diputuskan", () => {
@@ -101,9 +116,10 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
     );
   });
 
-  it("tinggal prosedur perjanjian yang masih difinalkan", () => {
-    expect(TERMS_META.isDraft).toBe(true);
-    expect(TERMS_META.updatedAt).toBe("2026-12-02");
-    expect(TERMS.draftNote).toMatch(/perjanjian masih difinalkan/);
+  it("tidak lagi berstatus draf; versi = tanggal pembaruan terakhir", () => {
+    expect(TERMS_META.isDraft).toBe(false);
+    expect(TERMS.draftNote).toBeNull();
+    expect(TERMS_META.updatedAt).toBe("2026-12-03");
+    expect(TERMS.updatedAt).toBe(TERMS_META.updatedAt);
   });
 });

@@ -32,7 +32,6 @@ export const REGISTER_STEPS: readonly RegisterStep[] = [
   },
 ];
 
-/** Alamat langkah dengan ?next= ikut dibawa (paket pilihan ada di sana). */
 export function registerStepHref(id: RegisterStepId, next: string | null) {
   const step = REGISTER_STEPS.find((candidate) => candidate.id === id);
   return withNext(step?.href ?? ROUTES.register, next);
@@ -49,11 +48,10 @@ export function packageIdFromParams(
   return new URL(safe, "http://qurma.invalid").searchParams.get("paket");
 }
 
-/** Teks dua persetujuan di akhir halaman S&K (tidak boleh tercentang otomatis). */
 export function buildConsentLabels(deadlineAt: string) {
   return {
     terms:
-      "Saya telah membaca seluruh isi dan menyetujui Syarat & Ketentuan Tabungan QURMA.",
+      "Saya telah membaca seluruh isi dan menyetujui Syarat & Ketentuan Tabungan QURMA. Persetujuan ini berlaku sebagai perjanjian partisipasi saya.",
     sedekahTransfer: `Saya setuju, apabila tabungan belum lunas sampai ${deadlineAt}, saldo terverifikasi dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram}. Saya memahami pengalihan ini bukan qurban satu domba atas nama saya.`,
   } as const;
 }

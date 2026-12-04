@@ -56,7 +56,7 @@ export function toSaving(dto: SavingSummaryDto): Saving {
       : null,
     journey: buildJourneySteps({
       ...dto.journey,
-
+      // Backend selalu mengirim true; "mulai" baru benar setelah ada setoran tercatat
       saving_started: dto.journey.saving_started && dto.total_paid > 0,
     }),
   };

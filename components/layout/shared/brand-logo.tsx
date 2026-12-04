@@ -13,6 +13,8 @@ const SOURCES = {
   white: SITE_CONFIG.logo.white,
 } as const;
 
+const LOGO_SIZES = "(min-width: 1024px) 168px, (min-width: 768px) 152px, 136px";
+
 export function BrandLogo({
   tone = "blue",
   className = "h-8 sm:h-9",
@@ -25,6 +27,7 @@ export function BrandLogo({
       alt={alt}
       width={200}
       height={54}
+      sizes={LOGO_SIZES}
       loading={eager ? "eager" : undefined}
       className={`w-auto object-contain ${className}`}
     />

@@ -54,7 +54,8 @@ export function VideoFacade({
               alt=""
               fill
               placeholder="blur"
-              sizes="(min-width: 1280px) 1200px, 100vw"
+              quality={60}
+              sizes="(min-width: 1280px) 1200px, calc(100vw - 32px)"
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
             />
             <span
