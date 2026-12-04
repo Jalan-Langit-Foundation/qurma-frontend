@@ -2,7 +2,6 @@ export interface SecurityHeaderOptions {
   isDev: boolean;
   isHttps: boolean;
   isVercelPreview: boolean;
-  /** Origin backend, mis. "https://api.jalanlangitfoundation.id" (foto laporan) */
   apiOrigin: string | null;
 }
 
@@ -70,6 +69,7 @@ export function buildSecurityHeaders(
       key: "Content-Security-Policy",
       value: buildContentSecurityPolicy(options),
     },
+    // Cadangan frame-ancestors untuk browser lama
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -81,6 +81,7 @@ export function buildSecurityHeaders(
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   ];
 
+  // HSTS hanya di HTTPS; tanpa preload agar tidak mengikat domain
   if (options.isHttps && !options.isDev) {
     headers.push({
       key: "Strict-Transport-Security",

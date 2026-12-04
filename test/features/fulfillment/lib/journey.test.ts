@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildTrackingJourney,
+  describeExecution,
   trackingToMilestones,
 } from "@/features/fulfillment/lib/journey";
 import type { Tracking } from "@/features/fulfillment/lib/types";
@@ -72,5 +73,46 @@ describe("buildTrackingJourney", () => {
     const steps = buildTrackingJourney(tracking(), { ...saving, id: 99 });
     expect(steps[1]).toMatchObject({ state: "done", note: "Tercapai" });
     expect(steps[4]?.state).toBe("current");
+  });
+});
+
+describe("describeExecution", () => {
+  it("status admin dibedakan di tahap Verifikasi & pelaksanaan", () => {
+    expect(
+      describeExecution({ status: "verifying", slaughterDate: null }),
+    ).toBe("Verifikasi spesifikasi domba");
+    expect(
+      describeExecution({ status: "waiting_execution", slaughterDate: null }),
+    ).toBe("Menunggu hari pelaksanaan");
+    expect(describeExecution({ status: "executed", slaughterDate: null })).toBe(
+      "Qurban sudah dilaksanakan",
+    );
+  });
+
+  it("tanggal pelaksanaan dari admin ikut ditampilkan", () => {
+    expect(
+      describeExecution({
+        status: "waiting_execution",
+        slaughterDate: "2027-05-18",
+      }),
+    ).toBe("Menunggu pelaksanaan, 18 Mei 2027");
+    expect(
+      describeExecution({ status: "executed", slaughterDate: "2027-05-18" }),
+    ).toBe("Dilaksanakan 18 Mei 2027");
+  });
+
+  it("belum ada status / domba masih disiapkan → keterangan bawaan", () => {
+    expect(describeExecution({ status: null, slaughterDate: null })).toBeNull();
+    expect(
+      describeExecution({ status: "animal_preparing", slaughterDate: null }),
+    ).toBeNull();
+  });
+
+  it("halaman Lacak Qurban memakai keterangan status admin", () => {
+    const steps = buildTrackingJourney(tracking(), null);
+    expect(steps[4]).toMatchObject({
+      state: "current",
+      note: "Menunggu hari pelaksanaan",
+    });
   });
 });

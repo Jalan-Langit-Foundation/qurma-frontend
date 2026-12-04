@@ -100,6 +100,19 @@ describe("buildJourneyTimeline", () => {
     ]);
   });
 
+  it("keterangan status persiapan menggantikan label Iduladha", () => {
+    const timeline = buildJourneyTimeline({
+      ...base,
+      totalPaid: 1_600_000,
+      journey: buildJourneyStepsFromStage(5),
+      executionNote: "Menunggu hari pelaksanaan",
+    });
+    expect(timeline[4]).toMatchObject({
+      state: "current",
+      note: "Menunggu hari pelaksanaan",
+    });
+  });
+
   it("domba sudah disiapkan → catatan berubah", () => {
     const timeline = buildJourneyTimeline({
       ...base,

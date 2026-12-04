@@ -1,6 +1,7 @@
 import "server-only";
 import * as React from "react";
 import { MemberContainer } from "@/components/layout";
+import { getExecutionNote } from "@/features/fulfillment/server";
 import { getProgram, getSavingRegistration } from "@/features/program/server";
 import { getSavingLedger } from "@/features/savings/server";
 import { buildDashboardView, getFirstName } from "../lib/dashboard-view";
@@ -34,8 +35,17 @@ export async function DashboardPage() {
     );
   }
 
-  const ledger = await getSavingLedger(saving.id);
-  const view = buildDashboardView(saving, ledger, user, packages);
+  const [ledger, executionNote] = await Promise.all([
+    getSavingLedger(saving.id),
+    getExecutionNote(saving),
+  ]);
+  const view = buildDashboardView(
+    saving,
+    ledger,
+    user,
+    packages,
+    executionNote,
+  );
 
   return (
     <MemberContainer>
