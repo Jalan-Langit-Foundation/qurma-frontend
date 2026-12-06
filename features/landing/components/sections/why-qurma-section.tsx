@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { CountUp } from "@/components/motion";
 import { SECTION_IDS } from "@/config/navigation";
 import { WHY_QURMA_CONTENT } from "../../lib/content/why-qurma";
+import { whyQurmaPhotoSizes } from "../../lib/photo-sizes";
 import { LandingSection } from "../landing-section";
 import { Eyebrow, IndexNumber, SectionIntro } from "../section-intro";
 
@@ -113,7 +114,8 @@ export function WhyQurmaSection() {
               src={photo.src}
               alt={photo.alt}
               placeholder="blur"
-              sizes="(min-width: 1140px) 660px, (min-width: 1024px) 58vw, 100vw"
+              quality={85}
+              sizes={whyQurmaPhotoSizes(photo.src.width, photo.src.height)}
               className="block h-auto w-full lg:h-full lg:object-cover"
             />
           </div>
