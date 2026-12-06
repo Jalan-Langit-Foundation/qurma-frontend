@@ -10,6 +10,7 @@ const CONTACT = {
     ],
     mapsUrl: "https://maps.app.goo.gl/bPVZ75H55M8tGzzk8",
   },
+  website: "https://qurma.jalanlangitfoundation.id",
   instagramUrl: "https://instagram.com/jalanlangit.official",
   donationUrl: "https://yayasanjalanlangitpeduli.amalsholeh.com/",
 } as const;
