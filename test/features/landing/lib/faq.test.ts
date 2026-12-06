@@ -84,9 +84,10 @@ describe("FAQ (Brief V1.1 H.1 & H.3)", () => {
     expect(answers).toMatch(/tahap pemetaan/);
   });
 
-  it("menjelaskan klaim bobot, penggantian hewan, dan bagian daging", () => {
-    expect(answers).toMatch(/mekanisme klaim kepada mitra ternak/);
-    expect(answers).toMatch(/sakit atau mati sebelum pelaksanaan diganti/);
+  it("menjelaskan toleransi bobot, penggantian hewan, dan bagian daging", () => {
+    expect(answers).not.toMatch(/mekanisme klaim/);
+    expect(answers).toMatch(/toleransi penyusutan selama pengiriman/);
+    expect(answers).toMatch(/sakit atau mati sebelum penyembelihan/);
     expect(questions).toMatch(/meminta bagian daging qurban/);
     expect(answers).toMatch(/wilayah Bandung yang ditetapkan/);
   });
