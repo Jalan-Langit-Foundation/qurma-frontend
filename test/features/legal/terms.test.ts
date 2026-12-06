@@ -14,73 +14,152 @@ const build = (websiteRegistration: boolean) =>
 
 const TERMS = build(false);
 const text = JSON.stringify(TERMS);
+const opened = JSON.stringify(build(true));
 
-describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => {
+describe("S&K sesuai revisi Direktur 6 Des 2026 (Blueprint QURMA 2027)", () => {
+  it("tujuh bagian sesuai urutan dokumen", () => {
+    expect(TERMS.sections.map((s) => s.title)).toEqual([
+      "Ketentuan Umum",
+      "Pendaftaran dan Data Mudhohi",
+      "Paket, Harga, dan Hewan Qurban",
+      "Pembayaran, Setoran, dan Pelunasan",
+      "Perubahan Paket, Pembatalan, dan Pengalihan Saldo",
+      "Pelaksanaan Qurban dan Laporan",
+      "Privasi, Komunikasi, dan Ketentuan Lain",
+    ]);
+  });
+
   it("memakai istilah CS QURMA, bukan Admin", () => {
     expect(text).not.toMatch(/\bAdmin\b/);
     expect(text).toContain("CS QURMA");
   });
 
-  it("pembatalan: paling lambat batas pukul 23.59 WIB, refund 100% maks. 7 hari kerja", () => {
-    expect(text).toContain(`pukul ${SAVINGS_POLICY.cutoffTime}`);
-    expect(text).toContain(
-      `dikembalikan ${SAVINGS_POLICY.refundPercent}% tanpa potongan`,
+  it("ketentuan umum: tujuan program, Penyelenggara, lokasi di luar domisili", () => {
+    expect(text).toMatch(
+      /memperluas pemerataan manfaat daging qurban kepada masyarakat yang membutuhkan/,
     );
-    expect(text).toContain(`${SAVINGS_POLICY.refundWorkingDays} hari kerja`);
-    expect(text).toMatch(/setelah batas tidak menerima refund/);
+    expect(text).toContain(
+      "adalah Yayasan Jalan Langit Peduli (Jalan Langit Foundation), yang berbadan hukum berdasarkan SK AHU-0024939.AH.01.04.Tahun 2022.",
+    );
+    expect(text).toMatch(
+      /dilakukan di wilayah yang berbeda dari domisili mudhohi/,
+    );
+    expect(text).toMatch(/Tunaikan Qurbanmu \(Qurban Utuh\)/);
+    expect(text).toMatch(
+      /pihak yang atas namanya ibadah qurban dilaksanakan melalui program QURMA/,
+    );
+  });
+
+  it("batas pelunasan & pembatalan: H-10 Iduladha 2027 pukul 23.59 WIB", () => {
+    expect(text).toContain(
+      `H-10 Iduladha 2027 (perkiraan 7 Mei 2027), pukul ${SAVINGS_POLICY.cutoffTime}`,
+    );
+    expect(text).toMatch(
+      /Tanggal Iduladha mengikuti penetapan resmi pemerintah/,
+    );
+  });
+
+  it("refund 100% tanpa potongan, maks. 7 hari kerja", () => {
+    expect(text).toContain(
+      `${SAVINGS_POLICY.refundPercent}% saldo terverifikasi dikembalikan tanpa potongan biaya`,
+    );
+    expect(text).toContain(
+      `${SAVINGS_POLICY.refundWorkingDays} hari kerja setelah tanggal persetujuan pembatalan`,
+    );
+    expect(text).toMatch(/tidak memperoleh fasilitas refund/);
     expect(text).not.toMatch(/14 hari kerja|biaya transfer/);
   });
 
   it("saldo belum lunas dialihkan hanya dengan persetujuan khusus", () => {
     expect(text).toContain(SAVINGS_POLICY.unpaidTransferProgram);
-    expect(text).toMatch(/persetujuan khusus yang dicentang mudhohi/);
-    expect(text).toMatch(/bukan pelaksanaan qurban satu domba/);
-    expect(text).toMatch(/diklarifikasi terlebih dahulu/);
+    expect(text).toMatch(
+      /Berdasarkan persetujuan khusus yang diberikan peserta saat pendaftaran/,
+    );
+    expect(text).toMatch(
+      /tidak dianggap sebagai pelaksanaan ibadah qurban satu domba/,
+    );
+    expect(text).toMatch(/harus diklarifikasi terlebih dahulu kepada peserta/);
   });
 
-  it("harga paket tetap hingga Iduladha 2027 dan sesuai katalog", () => {
+  it("paket: harga tetap, bobot hidup sesuai rentang, tanpa mekanisme klaim", () => {
     expect(text).toMatch(
       /tetap dan tidak mengalami kenaikan hingga Iduladha 2027/,
     );
-    expect(text).not.toMatch(/dapat memperbarui harga paket/);
     expect(text).toContain("Rp1.600.000");
     expect(text).toContain("Rp2.990.000");
+    expect(text).toMatch(/target bobot hidup/);
+    expect(text).toMatch(/bobot tambahan sebagai toleransi pengiriman/);
+    expect(text).toMatch(
+      /Mudhohi tidak dapat memilih atau menentukan domba tertentu secara langsung/,
+    );
+    expect(text).not.toMatch(/klaim|bukan jaminan angka|sedang difinalkan/);
   });
 
-  it("Surat Perjanjian diganti persetujuan elektronik (arahan 3 Des 2026)", () => {
-    const opened = JSON.stringify(build(true));
+  it("hewan sakit/mati: penggantian diupayakan dari sumber terdekat", () => {
+    expect(text).toMatch(
+      /sakit atau mati sebelum penyembelihan, Penyelenggara bersama mitra ternak akan mengupayakan penggantian/,
+    );
+    expect(text).toMatch(/lebih dekat dengan lokasi pelaksanaan/);
+  });
+
+  it("setoran: minimum, tidak wajib bulanan, diverifikasi Finance JLF", () => {
+    expect(text).toContain("Rp100.000");
+    expect(text).toMatch(/tidak diwajibkan melakukan setoran setiap bulan/);
+    expect(text).toMatch(/diverifikasi oleh tim Finance JLF/);
+    expect(text).toMatch(/bukan produk pinjaman ataupun investasi/);
+  });
+
+  it("pelaksanaan: wakalah/taukil, bagian daging Bandung, Shohibul Report H+3", () => {
+    expect(text).toMatch(/kuasa \(wakalah\/taukil\)/);
+    expect(text).toMatch(
+      /permintaan bagian daging qurban apabila lokasi pelaksanaan berada di wilayah Bandung/,
+    );
+    expect(text).toMatch(/paling lambat H\+3 setelah Iduladha 2027/);
+  });
+
+  it("privasi: UU PDP, hak akses/perbaikan/penghapusan, identitas Penyelenggara", () => {
+    expect(text).toMatch(/Undang-Undang Nomor 27 Tahun 2022/);
+    expect(text).toMatch(/akses, perbaikan, atau penghapusan data pribadi/);
+    expect(TERMS.organizer).toEqual({
+      title: "Identitas Penyelenggara",
+      name: "Yayasan Jalan Langit Peduli (Jalan Langit Foundation)",
+      addressLines: expect.arrayContaining([
+        expect.stringContaining("Jl. Saturnus Tengah I No. 1"),
+      ]),
+      mapsUrl: expect.stringMatching(/^https:\/\//),
+      email: "jalanlangitfoundation@gmail.com",
+      website: {
+        label: "qurma.jalanlangitfoundation.id",
+        href: "https://qurma.jalanlangitfoundation.id",
+      },
+    });
+  });
+
+  it("persetujuan elektronik: dua centang terpisah, tidak otomatis", () => {
     for (const doc of [text, opened]) {
       expect(doc).not.toMatch(/Surat Perjanjian|ditandatangani/);
-      expect(doc).toMatch(/berlaku sebagai perjanjian partisipasi/);
-      expect(doc).toMatch(/tanpa surat perjanjian terpisah/);
+      expect(doc).toMatch(/dua persetujuan secara terpisah/);
+      expect(doc).toMatch(/tidak dicentang secara otomatis/);
     }
     expect(opened).toMatch(
-      /menyimpan data akun, versi ketentuan yang disetujui, serta tanggal dan jam persetujuan/,
-    );
-    expect(opened).toMatch(/tidak pernah tercentang otomatis/);
-  });
-
-  it("Tunaikan Qurbanmu tetap didaftarkan melalui CS QURMA", () => {
-    expect(JSON.stringify(build(true))).toMatch(
-      /Pendaftaran Tunaikan Qurbanmu dilakukan melalui CS QURMA/,
+      /versi ketentuan yang disetujui, serta tanggal dan waktu persetujuan/,
     );
   });
 
-  it("tidak menjanjikan ketentuan teknis yang belum diputuskan", () => {
-    expect(text).not.toMatch(/1 kg|mengganti dengan hewan setara/);
-  });
-
-  it("menyebut minimum setoran & setoran fleksibel (H.2)", () => {
-    expect(text).toContain("Rp100.000");
-    expect(text).toMatch(/Tidak ada kewajiban menyetor setiap bulan/);
+  it("Tunaikan Qurbanmu didaftarkan melalui WhatsApp resmi CS QURMA", () => {
+    expect(opened).toMatch(
+      /pendaftaran Tunaikan Qurbanmu \(Qurban Utuh\) dilakukan melalui WhatsApp resmi CS QURMA/,
+    );
   });
 
   it("tidak menyinggung akun/kata sandi selama registrasi belum dibuka (G.2)", () => {
-    expect(text).not.toMatch(/kata sandi|membuat akun|data akun/);
+    expect(text).not.toMatch(/kata sandi|membuat akun|dashboard akun/);
   });
 
-  it("setelah registrasi website dibuka, S&K menyebut akun", () => {
-    expect(JSON.stringify(build(true))).toMatch(/membuat akun/);
+  it("setelah registrasi website dibuka, S&K menyebut akun & dashboard", () => {
+    expect(opened).toMatch(/membuat akun/);
+    expect(opened).toMatch(/dashboard akun QURMA/);
+    expect(opened).toMatch(/kata sandi/);
   });
 
   it("batas pelunasan & bulan mulai mengikuti jadwal CS QURMA", () => {
@@ -95,44 +174,11 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
       websiteRegistration: false,
     });
     const customText = JSON.stringify(custom);
-    expect(customText).toContain("H-14 Iduladha");
+    expect(customText).toContain("H-14 Iduladha 2027");
     expect(customText).toContain("Desember 2026");
   });
 
-  it("penyelenggara: Yayasan Jalan Langit Peduli dengan SK AHU", () => {
-    expect(text).toContain(
-      "adalah Yayasan Jalan Langit Peduli (Jalan Langit Foundation), berbadan hukum dengan SK AHU-0024939.AH.01.04.Tahun 2022.",
-    );
-  });
-
-  it("bobot: rentang paket + toleransi pengiriman, tanpa mekanisme klaim (revisi 6 Des 2026)", () => {
-    expect(text).toMatch(/target bobot hidup/);
-    expect(text).toMatch(
-      /Bobot hidup domba akan disesuaikan dengan rentang bobot pada paket yang dipilih/,
-    );
-    expect(text).toMatch(/bobot tambahan sebagai toleransi pengiriman/);
-    expect(text).toMatch(
-      /Mudhohi tidak dapat memilih atau menentukan ekor domba/,
-    );
-    expect(text).not.toMatch(/klaim/);
-    expect(text).not.toMatch(/bukan jaminan angka/);
-    expect(text).not.toMatch(/sedang difinalkan/);
-  });
-
-  it("hewan sakit/mati diganti sesuai spesifikasi & syariah", () => {
-    expect(text).toMatch(
-      /sakit atau mati sebelum penyembelihan, Penyelenggara bersama mitra ternak akan mengupayakan penggantian/,
-    );
-    expect(text).toMatch(/lebih dekat dengan lokasi pelaksanaan/);
-  });
-
-  it("bagian daging hanya untuk titik pelaksanaan di wilayah Bandung", () => {
-    expect(text).toMatch(
-      /meminta bagian daging qurban apabila titik pelaksanaan berada di wilayah Bandung/,
-    );
-  });
-
-  it("tidak lagi berstatus draf; versi = tanggal pembaruan terakhir", () => {
+  it("tidak berstatus draf; versi = tanggal pembaruan terakhir", () => {
     expect(TERMS_META.isDraft).toBe(false);
     expect(TERMS.draftNote).toBeNull();
     expect(TERMS_META.updatedAt).toBe("2026-12-06");

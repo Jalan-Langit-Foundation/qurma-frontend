@@ -105,7 +105,7 @@ const buildGroups = (
           id: "faq-tabungan-ganti-paket",
           question: "Apakah saya bisa mengganti pilihan paket domba?",
           answer:
-            "Bisa, diajukan melalui CS QURMA sebelum batas pelunasan. CS akan menghitung ulang sisa setoran sesuai harga paket baru.",
+            "Bisa, untuk pindah ke paket dengan harga lebih tinggi. Ajukan melalui CS QURMA; CS akan menyampaikan harga paket baru dan tambahan setoran berdasarkan saldo terverifikasi. Batas pelunasan tetap berlaku.",
         },
         {
           id: "faq-tabungan-batal",
@@ -132,7 +132,7 @@ const buildGroups = (
         {
           id: "faq-lokasi",
           question: "Di mana lokasi pelaksanaan qurban?",
-          answer: `Lokasi pelaksanaan QURMA ${PROGRAM.year} masih dalam tahap pemetaan bersama mitra lokal. Pada ${PROGRAM.previousName}, qurban disalurkan di ${previousLocations}. Lokasi dan jadwal pasti penyembelihan diinformasikan melalui WhatsApp menjelang hari pelaksanaan.`,
+          answer: `Penyembelihan dan penyaluran dilakukan di wilayah yang berbeda dari domisili mudhohi, diutamakan wilayah yang aksesnya terhadap daging qurban masih terbatas. Lokasi pelaksanaan QURMA ${PROGRAM.year} masih dalam tahap pemetaan bersama mitra lokal. Pada ${PROGRAM.previousName}, qurban disalurkan di ${previousLocations}. Lokasi dan jadwal pasti penyembelihan diinformasikan melalui WhatsApp menjelang hari pelaksanaan.`,
         },
         {
           id: "faq-bagian-daging",
@@ -149,8 +149,7 @@ const buildGroups = (
         {
           id: "faq-laporan",
           question: "Bagaimana dokumentasi dan pelaporannya?",
-          answer:
-            "Setelah qurban terlaksana, Anda menerima Shohibul Report berisi foto hewan, proses penyembelihan, dan penyaluran. Laporan dikirim CS QURMA melalui WhatsApp setelah tersedia, bukan siaran langsung saat kegiatan berlangsung.",
+          answer: `Setelah qurban terlaksana, Anda menerima Shohibul Report berisi dokumentasi pelaksanaan yang tersedia dan telah diverifikasi Tim Program JLF. Laporan dikirim CS QURMA melalui WhatsApp paling lambat H+3 setelah Iduladha ${PROGRAM.year}, bukan siaran langsung saat kegiatan berlangsung.`,
         },
       ],
     },

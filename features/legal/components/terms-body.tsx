@@ -1,6 +1,7 @@
 import * as React from "react";
+import { Building2, Globe, Mail, MapPin, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { TermsDocument, TermsItem } from "../lib/types";
+import type { TermsDocument, TermsItem, TermsOrganizer } from "../lib/types";
 
 function TermsItemContent({ item }: { item: TermsItem }) {
   return (
@@ -19,6 +20,88 @@ function TermsItemContent({ item }: { item: TermsItem }) {
         </ol>
       )}
     </>
+  );
+}
+
+function OrganizerRow({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="flex items-start gap-3">
+      <span
+        aria-hidden="true"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-strong"
+      >
+        <Icon className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 pt-1">
+        <span className="sr-only">{label}: </span>
+        {children}
+      </span>
+    </li>
+  );
+}
+
+const linkClass =
+  "font-medium break-words text-brand-strong underline-offset-4 hover:underline focus-ring rounded-sm";
+
+/** Kartu identitas Penyelenggara dengan ikon kontak, di akhir S&K. */
+function OrganizerCard({
+  organizer,
+  headingLevel,
+  textClass,
+}: {
+  organizer: TermsOrganizer;
+  headingLevel: "h2" | "h3";
+  textClass: string;
+}) {
+  const Heading = headingLevel;
+
+  return (
+    <section
+      aria-labelledby="identitas-penyelenggara-judul"
+      className="rounded-[28px] border border-line bg-surface p-5 sm:p-7"
+    >
+      <Heading
+        id="identitas-penyelenggara-judul"
+        className="font-heading text-xs font-semibold tracking-[0.14em] text-brand-strong uppercase"
+      >
+        {organizer.title}
+      </Heading>
+      <ul className={cn("mt-4 space-y-4 leading-relaxed text-body", textClass)}>
+        <OrganizerRow icon={Building2} label="Nama">
+          <span className="font-heading font-semibold text-ink">
+            {organizer.name}
+          </span>
+        </OrganizerRow>
+        <OrganizerRow icon={MapPin} label="Alamat">
+          <a
+            href={organizer.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-sm text-body underline-offset-4 hover:text-brand-strong hover:underline focus-ring"
+          >
+            {organizer.addressLines.join(" ")}
+          </a>
+        </OrganizerRow>
+        <OrganizerRow icon={Mail} label="Email">
+          <a href={`mailto:${organizer.email}`} className={linkClass}>
+            {organizer.email}
+          </a>
+        </OrganizerRow>
+        <OrganizerRow icon={Globe} label="Website QURMA">
+          <a href={organizer.website.href} className={linkClass}>
+            {organizer.website.label}
+          </a>
+        </OrganizerRow>
+      </ul>
+    </section>
   );
 }
 
@@ -102,6 +185,14 @@ export function TermsBody({
           )}
         </section>
       ))}
+
+      {terms.organizer && (
+        <OrganizerCard
+          organizer={terms.organizer}
+          headingLevel={headingLevel}
+          textClass={styles.text}
+        />
+      )}
     </div>
   );
 }

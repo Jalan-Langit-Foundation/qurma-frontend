@@ -91,4 +91,10 @@ describe("FAQ (Brief V1.1 H.1 & H.3)", () => {
     expect(questions).toMatch(/meminta bagian daging qurban/);
     expect(answers).toMatch(/wilayah Bandung yang ditetapkan/);
   });
+
+  it("selaras S&K 6 Des 2026: upgrade paket, laporan H+3, lokasi di luar domisili", () => {
+    expect(answers).toMatch(/pindah ke paket dengan harga lebih tinggi/);
+    expect(answers).toMatch(/paling lambat H\+3 setelah Iduladha 2027/);
+    expect(answers).toMatch(/berbeda dari domisili mudhohi/);
+  });
 });
