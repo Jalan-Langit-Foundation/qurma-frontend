@@ -8,7 +8,7 @@ describe("next.config performa", () => {
 
   it("mengizinkan kualitas gambar yang dipakai komponen", () => {
     expect(nextConfig.images?.qualities).toEqual(
-      expect.arrayContaining([60, 75]),
+      expect.arrayContaining([60, 75, 85]),
     );
   });
 
