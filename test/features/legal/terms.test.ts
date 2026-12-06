@@ -39,9 +39,7 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
   });
 
   it("harga paket tetap hingga Iduladha 2027 dan sesuai katalog", () => {
-    expect(text).toMatch(
-      /tetap dan tidak mengalami kenaikan hingga Iduladha 2027/,
-    );
+    expect(text).toMatch(/tetap dan tidak naik hingga Iduladha 2027/);
     expect(text).not.toMatch(/dapat memperbarui harga paket/);
     expect(text).toContain("Rp1.600.000");
     expect(text).toContain("Rp2.990.000");
@@ -99,31 +97,17 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
     expect(customText).toContain("Desember 2026");
   });
 
-  it("penyelenggara: Yayasan Jalan Langit Peduli dengan SK AHU", () => {
-    expect(text).toContain(
-      "adalah Yayasan Jalan Langit Peduli (Jalan Langit Foundation), berbadan hukum dengan SK AHU-0024939.AH.01.04.Tahun 2022.",
-    );
-  });
-
-  it("bobot: rentang paket + toleransi pengiriman, tanpa mekanisme klaim (revisi 6 Des 2026)", () => {
-    expect(text).toMatch(/target bobot hidup/);
-    expect(text).toMatch(
-      /Bobot hidup domba akan disesuaikan dengan rentang bobot pada paket yang dipilih/,
-    );
-    expect(text).toMatch(/bobot tambahan sebagai toleransi pengiriman/);
-    expect(text).toMatch(
-      /Mudhohi tidak dapat memilih atau menentukan ekor domba/,
-    );
-    expect(text).not.toMatch(/klaim/);
-    expect(text).not.toMatch(/bukan jaminan angka/);
+  it("toleransi bobot: mekanisme klaim ke mitra ternak", () => {
+    expect(text).toMatch(/mekanisme pengajuan klaim kepada mitra ternak/);
+    expect(text).toMatch(/bobot lebih/);
     expect(text).not.toMatch(/sedang difinalkan/);
   });
 
   it("hewan sakit/mati diganti sesuai spesifikasi & syariah", () => {
     expect(text).toMatch(
-      /sakit atau mati sebelum penyembelihan, Penyelenggara bersama mitra ternak akan mengupayakan penggantian/,
+      /sakit atau mati sebelum pelaksanaan diganti dengan hewan yang memenuhi spesifikasi paket dan ketentuan syariah/,
     );
-    expect(text).toMatch(/lebih dekat dengan lokasi pelaksanaan/);
+    expect(text).toMatch(/lebih dekat dengan peternakan/);
   });
 
   it("bagian daging hanya untuk titik pelaksanaan di wilayah Bandung", () => {
@@ -135,7 +119,7 @@ describe("S&K sesuai dokumen S&K Tabungan Qurban & acuan tim 1 Des 2026", () => 
   it("tidak lagi berstatus draf; versi = tanggal pembaruan terakhir", () => {
     expect(TERMS_META.isDraft).toBe(false);
     expect(TERMS.draftNote).toBeNull();
-    expect(TERMS_META.updatedAt).toBe("2026-12-06");
+    expect(TERMS_META.updatedAt).toBe("2026-12-03");
     expect(TERMS.updatedAt).toBe(TERMS_META.updatedAt);
   });
 });

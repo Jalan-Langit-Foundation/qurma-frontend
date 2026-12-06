@@ -56,7 +56,7 @@ const buildGroups = (
           id: "faq-tunaikan-paket",
           question:
             "Apakah saya bisa memilih paket berdasarkan bobot dan harga?",
-          answer: `Ya. Tersedia tiga pilihan domba sesuai target bobot dan harga paket yang diumumkan resmi oleh JLF: ${packageList(packages)}. Harganya tetap dan tidak naik hingga Iduladha ${PROGRAM.year}. Bobot hidup domba disesuaikan dengan rentang bobot pada paket yang dipilih.`,
+          answer: `Ya. Tersedia tiga pilihan domba sesuai target bobot dan harga paket yang diumumkan resmi oleh JLF: ${packageList(packages)}. Harganya tetap dan tidak naik hingga Iduladha ${PROGRAM.year}. Bobot adalah target spesifikasi, bukan jaminan angka yang tepat.`,
         },
         {
           id: "faq-tunaikan-bayar",
@@ -73,7 +73,7 @@ const buildGroups = (
         {
           id: "faq-tabungan-apa",
           question: `Apa itu ${PROGRAM.fullName}?`,
-          answer: `Program untuk mempersiapkan dana qurban secara bertahap bersama Yayasan Jalan Langit Peduli menyambut Iduladha ${PROGRAM.periodLabel}. Tabungan ini adalah titipan dana untuk ibadah qurban, bukan pinjaman atau cicilan, tanpa bunga maupun denda.`,
+          answer: `Program untuk mempersiapkan dana qurban secara bertahap bersama Yayasan Jalan Langit menyambut Iduladha ${PROGRAM.periodLabel}. Tabungan ini adalah titipan dana untuk ibadah qurban, bukan pinjaman atau cicilan, tanpa bunga maupun denda.`,
         },
         {
           id: "faq-tabungan-wajib-bulanan",
@@ -127,7 +127,7 @@ const buildGroups = (
           id: "faq-hewan-syarat",
           question: "Bagaimana QURMA memastikan hewan qurban memenuhi syarat?",
           answer:
-            "Hewan disiapkan oleh peternak mitra dan memenuhi ketentuan syariat: sehat, cukup umur, dan tidak cacat. Kesehatan, usia, bobot, dan kelayakan hewan diperiksa Tim Program JLF bersama mitra ternak sebelum pelaksanaan. Mitra ternak mengupayakan bobot tambahan sebagai toleransi penyusutan selama pengiriman. Bila hewan sakit atau mati sebelum penyembelihan, Penyelenggara bersama mitra ternak mengupayakan penggantian dengan hewan lain yang memenuhi spesifikasi paket dan ketentuan syariat.",
+            "Hewan disiapkan oleh peternak mitra dan dipilih sesuai syariat: sehat, cukup umur, dan tidak cacat. Bobot diperiksa sebelum hari penyembelihan. Bila bobot yang diterima tidak sesuai spesifikasi paket, tersedia mekanisme klaim kepada mitra ternak. Hewan yang sakit atau mati sebelum pelaksanaan diganti dengan hewan yang memenuhi spesifikasi dan ketentuan syariah.",
         },
         {
           id: "faq-lokasi",
