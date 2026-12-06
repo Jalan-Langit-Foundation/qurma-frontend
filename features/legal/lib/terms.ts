@@ -58,12 +58,11 @@ export const TERMS_META: Pick<
   "title" | "updatedAt" | "isDraft" | "draftNote"
 > = {
   title: "Syarat & Ketentuan",
-  updatedAt: "2026-12-03",
+  updatedAt: "2026-12-06",
   isDraft: false,
   draftNote: null,
 };
 
-/** S&K lengkap; tanggal mengikuti jadwal yang ditetapkan CS QURMA. */
 export function buildTerms({
   packages,
   paymentDeadline,
@@ -139,30 +138,30 @@ export function buildTerms({
         title: "Paket, Harga, dan Hewan Qurban",
         items: [
           {
-            text: "Hewan qurban program ini adalah domba. Hewan dipilih dari peternak mitra dan memenuhi syarat syariat: sehat, cukup umur, dan tidak cacat.",
+            text: "Hewan qurban yang disediakan dalam program QURMA adalah domba yang berasal dari peternak mitra. Setiap hewan wajib memenuhi ketentuan syariat Islam, yaitu sehat, cukup umur, dan tidak memiliki cacat yang menggugurkan keabsahan qurban.",
           },
           {
-            text: "Pilihan paket yang berlaku:",
+            text: "Pilihan paket qurban yang tersedia adalah:",
             items: packages.map(
               (pkg) =>
-                `${pkg.name}: ${formatRupiah(pkg.target)} (target bobot ${formatWeightRange(pkg)})`,
+                `${pkg.name}: ${formatRupiah(pkg.target)} (target bobot hidup ${formatWeightRange(pkg)})`,
             ),
           },
           {
-            text: `Harga ketiga paket tetap dan tidak naik hingga Iduladha ${PROGRAM.year}.`,
+            text: `Harga seluruh paket bersifat tetap dan tidak mengalami kenaikan hingga Iduladha ${PROGRAM.year}.`,
+          },
+          // Revisi Direktur 6 Des 2026 (menggantikan mekanisme klaim bobot)
+          {
+            text: "Bobot hidup domba akan disesuaikan dengan rentang bobot pada paket yang dipilih. Kesehatan, usia, bobot, dan kelayakan hewan akan diperiksa oleh Tim Program JLF bersama mitra ternak sebelum pelaksanaan qurban.",
           },
           {
-            text: "Bobot merupakan target spesifikasi, bukan jaminan angka tepat. Kelayakan hewan diperiksa oleh Tim Program dan mitra ternak.",
+            text: "Pemilihan hewan dilakukan oleh Penyelenggara bersama mitra ternak berdasarkan paket yang dipilih. Mudhohi tidak dapat memilih atau menentukan ekor domba secara khusus.",
           },
           {
-            text: "Hewan dipilihkan oleh Penyelenggara. Mudhohi tidak memilih ekor tertentu, kecuali ada layanan khusus yang diumumkan.",
-          },
-
-          {
-            text: "Apabila bobot hewan yang diterima tidak sesuai spesifikasi paket, tersedia mekanisme pengajuan klaim kepada mitra ternak. Mitra ternak juga berupaya mengirim hewan dengan bobot lebih untuk mengantisipasi perubahan bobot selama pengiriman.",
+            text: "Untuk mengantisipasi kemungkinan penyusutan bobot selama proses pengiriman, mitra ternak akan mengupayakan penyediaan hewan dengan bobot tambahan sebagai toleransi pengiriman, dengan tetap mengacu pada spesifikasi paket yang telah ditetapkan.",
           },
           {
-            text: "Hewan yang sakit atau mati sebelum pelaksanaan diganti dengan hewan yang memenuhi spesifikasi paket dan ketentuan syariah. Penggantian diprioritaskan melalui peternak atau lokasi yang lebih dekat dengan peternakan.",
+            text: "Apabila hewan mengalami sakit atau mati sebelum penyembelihan, Penyelenggara bersama mitra ternak akan mengupayakan penggantian dengan hewan lain yang memenuhi spesifikasi paket dan ketentuan syariat. Penggantian diprioritaskan dari peternak mitra atau sumber hewan alternatif yang lebih dekat dengan lokasi pelaksanaan, sepanjang memenuhi persyaratan tersebut.",
           },
         ],
       },
@@ -204,7 +203,7 @@ export function buildTerms({
           },
         ],
       },
-      // Acuan tim 1 Des 2026; angka diambil dari SAVINGS_POLICY agar sama dengan FAQ.
+
       {
         id: "pembatalan",
         title: "Perubahan Paket, Pembatalan, dan Pengalihan Saldo",

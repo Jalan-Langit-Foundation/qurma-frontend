@@ -76,7 +76,7 @@ export const TUNAIKAN_CONTENT = {
   photoNote: "Contoh domba di kategori ini",
   ctaLabel: "Konsultasi",
   footnote:
-    "Foto merupakan dokumentasi asli domba di peternak mitra sesuai kategori bobot, bukan hewan yang pasti diterima. Harga dan ketersediaan domba dikonfirmasi oleh CS QURMA sebelum pembayaran. Bobot merupakan target spesifikasi, bukan jaminan angka tepat.",
+    "Foto merupakan dokumentasi asli domba di peternak mitra sesuai kategori bobot, bukan hewan yang pasti diterima. Harga dan ketersediaan domba dikonfirmasi oleh CS QURMA sebelum pembayaran. Bobot hidup domba disesuaikan dengan rentang bobot paket yang dipilih.",
   aboutLabel: "Tentang Tunaikan Qurbanmu",
   stepsLabel: "Langkahnya",
   steps: [

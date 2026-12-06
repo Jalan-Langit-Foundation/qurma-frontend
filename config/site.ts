@@ -16,7 +16,7 @@ const CONTACT = {
 
 export const SITE_CONFIG = {
   name: "Jalan Langit Foundation",
-  legalName: "Yayasan Jalan Langit",
+  legalName: "Yayasan Jalan Langit Peduli",
   programName: PROGRAM.name,
   programFullName: PROGRAM.fullName,
   tagline: "#BergandenganLangitkanKebaikan",
@@ -33,6 +33,7 @@ export const SITE_CONFIG = {
     `Qurban ${PROGRAM.hijriLabel}`,
     "Jalan Langit Foundation",
     "Yayasan Jalan Langit",
+    "Yayasan Jalan Langit Peduli",
     "Qurban Bandung",
     "Simulasi Tabungan Qurban",
     `Domba Qurban ${PROGRAM.year}`,
