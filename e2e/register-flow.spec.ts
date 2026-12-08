@@ -20,7 +20,18 @@ async function fillAccount(page: Page, email: string) {
   }).toPass({ timeout: 15_000 });
 }
 
+/** Gulir kotak S&K sampai akhir → progress 100%, persetujuan aktif. */
+async function readTermsToEnd(page: Page) {
+  const reader = page.getByRole("region", { name: /gulir untuk membaca/ });
+  await reader.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(page.getByRole("progressbar", { name: /S&K/ })).toHaveAttribute(
+    "aria-valuenow",
+    "100",
+  );
+}
+
 async function agreeBoth(page: Page) {
+  await readTermsToEnd(page);
   await page
     .getByLabel(/menyetujui Syarat & Ketentuan Tabungan QURMA/)
     .check({ force: true });
@@ -70,6 +81,19 @@ test.describe("Daftar 3 langkah", () => {
     const transfer = page.getByLabel(/dialihkan menjadi Sedekah Daging/);
     await expect(terms).not.toBeChecked();
     await expect(transfer).not.toBeChecked();
+
+    // Belum dibaca 100% → persetujuan & tombol terkunci
+    await expect(
+      page.getByRole("progressbar", { name: /S&K/ }),
+    ).toHaveAttribute("aria-valuenow", "0");
+    await expect(terms).toBeDisabled();
+    await expect(transfer).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Setujui & Lanjutkan" }),
+    ).toBeDisabled();
+
+    await readTermsToEnd(page);
+    await expect(terms).toBeEnabled();
 
     // Tanpa persetujuan khusus → diarahkan konsultasi CS
     await terms.check({ force: true });
