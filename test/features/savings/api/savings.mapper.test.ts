@@ -60,6 +60,21 @@ describe("toSaving", () => {
     expect(toSaving(baseDto).progressPercent).toBe(42);
   });
 
+  it("memetakan atas nama & nama mudhohi; data lama tanpa field → null", () => {
+    expect(
+      toSaving({
+        ...baseDto,
+        qurban_for: "other",
+        mudhohi_name: "  Siti Aminah ",
+      }),
+    ).toMatchObject({ qurbanFor: "other", mudhohiName: "Siti Aminah" });
+
+    expect(toSaving(baseDto)).toMatchObject({
+      qurbanFor: null,
+      mudhohiName: null,
+    });
+  });
+
   it("kode paket lama/tidak dikenal → packageId null, nama tetap ditampilkan", () => {
     const saving = toSaving({
       ...baseDto,
@@ -109,11 +124,15 @@ describe("toCreateSavingRequest", () => {
         packageId: "medium",
         startMonth: "2026-12",
         tenorMonths: 5,
+        qurbanFor: "other",
+        mudhohiName: "Siti Aminah",
       }),
     ).toEqual({
       package_code: "medium",
       start_month: "2026-12",
       tenor_months: 5,
+      qurban_for: "other",
+      mudhohi_name: "Siti Aminah",
     });
   });
 });

@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { SAVINGS_PROGRAM } from "@/features/savings";
+import {
+  mudhohiFieldsSchema,
+  refineMudhohiName,
+  SAVINGS_PROGRAM,
+} from "@/features/savings";
 import {
   emailSchema,
   nameSchema,
@@ -17,7 +21,10 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
-/** Langkah 1 pendaftaran: data akun. Persetujuan S&K ada di langkah 2. */
+/**
+ * Langkah 1 pendaftaran: data akun + atas nama siapa qurban dilaksanakan.
+ * Persetujuan S&K ada di langkah 2.
+ */
 export const registerSchema = z
   .object({
     name: nameSchema,
@@ -25,10 +32,17 @@ export const registerSchema = z
     phone: phoneSchema,
     password: newPasswordSchema,
     password_confirmation: passwordConfirmationSchema,
+    ...mudhohiFieldsSchema.shape,
   })
-  .refine((data) => data.password === data.password_confirmation, {
-    message: "Konfirmasi kata sandi tidak cocok",
-    path: ["password_confirmation"],
+  .superRefine((data, ctx) => {
+    if (data.password !== data.password_confirmation) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Konfirmasi kata sandi tidak cocok",
+        path: ["password_confirmation"],
+      });
+    }
+    refineMudhohiName(data, ctx);
   });
 
 export type RegisterFormData = z.infer<typeof registerSchema>;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { apiNumber, apiYearMonth } from "@/lib/api/response-schema";
+import { QURBAN_FOR_VALUES } from "../lib/mudhohi";
 
 const savingStatusDtoSchema = z.enum([
   "active",
@@ -28,6 +29,9 @@ const journeyMilestonesDtoSchema = z.object({
 export const savingSummaryDtoSchema = z.object({
   id: z.number(),
   package: z.object({ code: z.string(), name: z.string() }),
+  // Opsional sampai backend mengirimnya (tabungan lama tidak punya data ini)
+  qurban_for: z.enum(QURBAN_FOR_VALUES).nullish(),
+  mudhohi_name: z.string().nullish(),
   program_year: z.number(),
   status: savingStatusDtoSchema,
   target_amount: apiNumber,
@@ -83,4 +87,6 @@ export interface CreateSavingRequestDto {
   package_code: string;
   start_month: string;
   tenor_months: number;
+  qurban_for: "self" | "other";
+  mudhohi_name: string;
 }

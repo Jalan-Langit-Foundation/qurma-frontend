@@ -16,6 +16,7 @@ import {
   createSaving,
   currentYearMonth,
   getStartMonthOptions,
+  resolveMudhohiName,
 } from "@/features/savings/server";
 import { formatTanggal } from "@/lib/format";
 import { loginRequest, logoutRequest, registerRequest } from "./api/auth.api";
@@ -153,6 +154,12 @@ export async function registerOrderAction(
         packageId,
         startMonth: start.value,
         tenorMonths: Math.min(depositCount, start.tenorMonths),
+        qurbanFor: account.qurban_for,
+        mudhohiName: resolveMudhohiName(
+          account.qurban_for,
+          account.name,
+          account.mudhohi_name,
+        ),
       },
       token,
     );

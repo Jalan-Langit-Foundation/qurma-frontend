@@ -17,6 +17,8 @@ function makeSaving(overrides: Partial<Saving> = {}): Saving {
     id: 1,
     packageId: "standar",
     packageName: "Standar",
+    qurbanFor: "self",
+    mudhohiName: "Budi Santoso",
     programYear: 2027,
     status: "active",
     targetAmount: 1_900_000,
@@ -257,6 +259,23 @@ describe("toGaugeArcs", () => {
 });
 
 describe("buildPackageView", () => {
+  it("menampilkan nama mudhohi; null bila backend belum mengirim", () => {
+    expect(
+      buildPackageView(
+        makeSaving({ qurbanFor: "other", mudhohiName: "Siti Aminah" }),
+        FALLBACK_PACKAGES,
+        null,
+      ).mudhohiName,
+    ).toBe("Siti Aminah");
+    expect(
+      buildPackageView(
+        makeSaving({ qurbanFor: null, mudhohiName: null }),
+        FALLBACK_PACKAGES,
+        null,
+      ).mudhohiName,
+    ).toBeNull();
+  });
+
   it("tanpa rincian setoran (halaman Paket) → deposits null", () => {
     const view = buildPackageView(makeSaving(), FALLBACK_PACKAGES, null);
     expect(view.deposits).toBeNull();

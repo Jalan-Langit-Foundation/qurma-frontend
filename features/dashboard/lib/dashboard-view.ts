@@ -61,6 +61,8 @@ export interface DashboardView {
   chips: DashboardChip[];
   package: {
     name: string;
+    /** Nama mudhohi; null bila backend belum mengirim */
+    mudhohiName: string | null;
     weightLabel: string | null;
     idLabel: string;
     target: number;
@@ -274,6 +276,7 @@ export function buildPackageView(
 
   return {
     name: saving.packageName,
+    mudhohiName: saving.mudhohiName,
     weightLabel: pkg ? `Target bobot ${formatWeightRange(pkg)}` : null,
     idLabel: formatSavingId(saving.id),
     target: saving.targetAmount,

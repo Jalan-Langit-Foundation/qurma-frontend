@@ -34,18 +34,29 @@ export interface MemberMessageDetails {
   name: string;
   email: string;
 
-  saving?: { id: number; packageName: string };
+  saving?: { id: number; packageName: string; mudhohiName?: string | null };
 }
 
+/** Identitas member untuk pesan WhatsApp; tabungan ikut bila ada. */
 export function toMemberMessageDetails(
   user: { name: string; email: string },
-  saving?: { id: number; packageName: string } | null,
+  saving?: {
+    id: number;
+    packageName: string;
+    mudhohiName?: string | null;
+  } | null,
 ): MemberMessageDetails {
   return {
     name: user.name,
     email: user.email,
     ...(saving
-      ? { saving: { id: saving.id, packageName: saving.packageName } }
+      ? {
+          saving: {
+            id: saving.id,
+            packageName: saving.packageName,
+            mudhohiName: saving.mudhohiName ?? null,
+          },
+        }
       : {}),
   };
 }
@@ -54,6 +65,8 @@ function memberIdentity({ name, email, saving }: MemberMessageDetails) {
   const lines = [`Nama: ${name}`, `Email akun: ${email}`];
   if (saving) {
     lines.push(`Paket: ${saving.packageName} (ID tabungan #${saving.id})`);
+    if (saving.mudhohiName)
+      lines.push(`Atas nama (mudhohi): ${saving.mudhohiName}`);
   }
   return lines;
 }

@@ -6,7 +6,11 @@ import {
 } from "@/features/dashboard/lib/dashboard-cta";
 
 const member = { name: "Budi Santoso", email: "budi@mail.com" };
-const saving = { id: 7, packageName: "Start" } as const;
+const saving = {
+  id: 7,
+  packageName: "Start",
+  mudhohiName: "Siti Aminah",
+} as const;
 
 describe("buildSavingCta", () => {
   it.each(["active", "overdue"] as const)(
@@ -20,6 +24,9 @@ describe("buildSavingCta", () => {
       });
       expect(cta.href).toMatch(/^https:\/\/wa\.me\//);
       expect(decodeURIComponent(cta.href)).toContain("ID tabungan #7");
+      expect(decodeURIComponent(cta.href)).toContain(
+        "Atas nama (mudhohi): Siti Aminah",
+      );
     },
   );
 

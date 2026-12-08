@@ -19,7 +19,7 @@ export interface DashboardCta {
 }
 
 export function buildSavingCta(
-  saving: Pick<Saving, "id" | "packageName" | "status">,
+  saving: Pick<Saving, "id" | "packageName" | "mudhohiName" | "status">,
   member: DashboardMember,
 ): DashboardCta {
   const details = toMemberMessageDetails(member, saving);

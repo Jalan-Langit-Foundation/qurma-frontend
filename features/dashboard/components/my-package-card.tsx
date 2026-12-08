@@ -64,12 +64,20 @@ export function MyPackageCard({
                 {data.weightLabel}
               </p>
             )}
+            {data.mudhohiName && (
+              <p className="truncate text-sm font-medium text-white/90">
+                a.n. {data.mudhohiName}
+              </p>
+            )}
             <p className="text-xs text-white/80">ID Tabungan {data.idLabel}</p>
           </div>
         </div>
       </div>
 
       <dl className="divide-y divide-slate-100">
+        {data.mudhohiName && (
+          <Row label="Nama mudhohi" value={data.mudhohiName} />
+        )}
         <Row label="Target paket" value={formatRupiah(data.target)} />
         {data.deposits === null ? (
           <Row label="Terkumpul" value={formatRupiah(data.collected)} />

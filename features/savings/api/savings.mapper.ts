@@ -33,6 +33,8 @@ export function toSaving(dto: SavingSummaryDto): Saving {
     id: dto.id,
     packageId: isPackageId(dto.package.code) ? dto.package.code : null,
     packageName: dto.package.name,
+    qurbanFor: dto.qurban_for ?? null,
+    mudhohiName: dto.mudhohi_name?.trim() || null,
     programYear: dto.program_year,
     status: dto.status,
     targetAmount: dto.target_amount,
@@ -56,7 +58,7 @@ export function toSaving(dto: SavingSummaryDto): Saving {
       : null,
     journey: buildJourneySteps({
       ...dto.journey,
-      // Backend selalu mengirim true; "mulai" baru benar setelah ada setoran tercatat
+
       saving_started: dto.journey.saving_started && dto.total_paid > 0,
     }),
   };
@@ -100,5 +102,7 @@ export function toCreateSavingRequest(
     package_code: input.packageId,
     start_month: input.startMonth,
     tenor_months: input.tenorMonths,
+    qurban_for: input.qurbanFor,
+    mudhohi_name: input.mudhohiName,
   };
 }

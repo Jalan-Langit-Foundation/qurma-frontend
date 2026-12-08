@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Lock, Mail, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PhoneInput } from "@/components/ui/phone-input";
+import { EMPTY_MUDHOHI_FIELDS, MudhohiFieldsInput } from "@/features/savings";
 import { applyFieldErrors } from "@/lib/forms/apply-field-errors";
 import { FIELD_LIMITS, PASSWORD_MIN_LENGTH } from "@/lib/validation";
 import { useAuthParams } from "../hooks/use-auth-params";
@@ -30,6 +31,7 @@ const EMPTY_ACCOUNT: RegisterFormData = {
   phone: "",
   password: "",
   password_confirmation: "",
+  ...EMPTY_MUDHOHI_FIELDS,
 };
 
 /** Langkah 1 dari 3: isi data akun. Akun baru dibuat di langkah Rekap Order. */
@@ -41,16 +43,22 @@ function RegisterFormView({ next }: { next: string | null }) {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
+    // Data yang sudah diisi tetap ada saat kembali dari langkah berikutnya
     defaultValues: account ?? EMPTY_ACCOUNT,
   });
 
+  // Galat dari backend saat konfirmasi akhir (mis. email sudah terdaftar)
   React.useEffect(() => {
     if (accountErrors)
       applyFieldErrors(accountErrors, REGISTER_FIELDS, setError);
   }, [accountErrors, setError]);
+
+  const qurbanFor = useWatch({ control, name: "qurban_for" });
+  const registrantName = useWatch({ control, name: "name" });
 
   const onSubmit = (data: RegisterFormData) => {
     saveAccount(data);
@@ -127,6 +135,22 @@ function RegisterFormView({ next }: { next: string | null }) {
               )}
             />
           </div>
+        </AuthFieldset>
+
+        <div className="h-px bg-slate-100" />
+
+        <AuthFieldset legend="Qurban atas nama">
+          <MudhohiFieldsInput
+            idPrefix="register"
+            qurbanFor={qurbanFor}
+            onQurbanForChange={(value) =>
+              setValue("qurban_for", value, { shouldValidate: false })
+            }
+            registrantName={registrantName}
+            nameInputProps={register("mudhohi_name")}
+            nameError={errors.mudhohi_name?.message}
+            disabled={isSubmitting}
+          />
         </AuthFieldset>
 
         <div className="h-px bg-slate-100" />

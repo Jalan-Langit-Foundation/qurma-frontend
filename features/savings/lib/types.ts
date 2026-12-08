@@ -1,6 +1,7 @@
 import type { PackageId } from "@/features/packages";
 import type { InstallmentStatus } from "./installment-status";
 import type { JourneyStep } from "./journey";
+import type { QurbanFor } from "./mudhohi";
 import type { YearMonth } from "./year-month";
 
 export type SavingStatus = "active" | "overdue" | "completed" | "cancelled";
@@ -10,6 +11,8 @@ export interface Saving {
 
   packageId: PackageId | null;
   packageName: string;
+  qurbanFor: QurbanFor | null;
+  mudhohiName: string | null;
   programYear: number;
   status: SavingStatus;
   targetAmount: number;
@@ -55,4 +58,6 @@ export interface CreateSavingInput {
   packageId: PackageId;
   startMonth: YearMonth;
   tenorMonths: number;
+  qurbanFor: QurbanFor;
+  mudhohiName: string;
 }

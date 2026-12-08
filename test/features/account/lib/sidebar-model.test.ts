@@ -16,6 +16,8 @@ const saving = (patch: Partial<Saving> = {}): Saving => ({
   id: 7,
   packageId: "standar",
   packageName: "Domba Standar",
+  qurbanFor: "self",
+  mudhohiName: "Budi Santoso",
   programYear: 2027,
   status: "active",
   targetAmount: 1_600_000,

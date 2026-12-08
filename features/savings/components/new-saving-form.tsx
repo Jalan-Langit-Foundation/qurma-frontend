@@ -19,6 +19,13 @@ import { createSavingAction } from "../actions";
 import { useSavingSimulation } from "../hooks/use-saving-simulation";
 import { toStartMonthSelectOptions } from "../lib/start-months";
 import { formatYearMonth } from "../lib/year-month";
+import {
+  EMPTY_MUDHOHI_FIELDS,
+  QURBAN_FOR_LABELS,
+  resolveMudhohiName,
+  type QurbanFor,
+} from "../lib/mudhohi";
+import { MudhohiFields } from "./mudhohi-fields";
 import { PlanInputs } from "./plan-inputs";
 
 function SummaryRow({
@@ -41,16 +48,23 @@ function SummaryRow({
 interface NewSavingFormViewProps {
   initialPackage: QurbanPackage;
   initialStartMonth: string | null;
+  registrantName: string;
 }
 
 function NewSavingFormView({
   initialPackage,
   initialStartMonth,
+  registrantName,
 }: NewSavingFormViewProps) {
   const packages = usePackages();
   const [selectedPackage, setSelectedPackage] = React.useState(initialPackage);
   const [requestedStartMonth, setRequestedStartMonth] =
     React.useState(initialStartMonth);
+  const [qurbanFor, setQurbanFor] = React.useState<QurbanFor>(
+    EMPTY_MUDHOHI_FIELDS.qurban_for,
+  );
+  const [mudhohiName, setMudhohiName] = React.useState("");
+  const [mudhohiError, setMudhohiError] = React.useState<string>();
   const { feedback, clearFeedback, run } = useActionFeedback();
   const [isPending, startTransition] = React.useTransition();
 
@@ -74,12 +88,30 @@ function NewSavingFormView({
     ? toStartMonthSelectOptions(simulation.startMonthOptions, lastMonth)
     : [];
 
+  const resolvedMudhohi = resolveMudhohiName(
+    qurbanFor,
+    registrantName,
+    mudhohiName,
+  );
+
   const submit = () => {
     if (!startMonth) return;
+    if (qurbanFor === "other" && !mudhohiName.trim()) {
+      setMudhohiError("Nama mudhohi wajib diisi");
+      return;
+    }
+    setMudhohiError(undefined);
     startTransition(() =>
       run(
-        () => createSavingAction({ packageId: selectedPackage.id, startMonth }),
+        () =>
+          createSavingAction({
+            packageId: selectedPackage.id,
+            startMonth,
+            qurbanFor,
+            mudhohiName,
+          }),
         {
+          // Sudah punya tabungan aktif → bukan kesalahan, arahkan ke dashboard
           toFeedback: ({ message, hasActiveSaving }) => ({
             variant: hasActiveSaving ? "info" : "error",
             message,
@@ -131,7 +163,35 @@ function NewSavingFormView({
         disabled={isPending}
       />
 
+      <fieldset className="min-w-0 space-y-3">
+        <legend className="mb-3 font-heading text-sm font-semibold text-ink">
+          Qurban atas nama
+        </legend>
+        <MudhohiFields
+          idPrefix="new-saving"
+          qurbanFor={qurbanFor}
+          onQurbanForChange={(value) => {
+            setQurbanFor(value);
+            setMudhohiError(undefined);
+          }}
+          registrantName={registrantName}
+          nameInputProps={{
+            value: mudhohiName,
+            onChange: (event) => {
+              setMudhohiName(event.target.value);
+              setMudhohiError(undefined);
+            },
+          }}
+          nameError={mudhohiError}
+          disabled={isPending}
+        />
+      </fieldset>
+
       <dl className="space-y-2.5 rounded-xl border border-slate-100 bg-canvas p-4 font-body text-xs sm:text-sm">
+        <SummaryRow label="Atas nama">
+          {QURBAN_FOR_LABELS[qurbanFor]}
+        </SummaryRow>
+        <SummaryRow label="Nama mudhohi">{resolvedMudhohi || "—"}</SummaryRow>
         <SummaryRow label="Target dana">
           {formatRupiah(selectedPackage.target)}
         </SummaryRow>
@@ -165,18 +225,23 @@ function NewSavingFormView({
   );
 }
 
-function NewSavingFormWithParams() {
+function NewSavingFormWithParams({
+  registrantName,
+}: {
+  registrantName: string;
+}) {
   const searchParams = useSearchParams();
   const packages = usePackages();
   return (
     <NewSavingFormView
       initialPackage={resolvePackage(packages, searchParams.get("paket"))}
       initialStartMonth={searchParams.get("mulai")}
+      registrantName={registrantName}
     />
   );
 }
 
-export function NewSavingForm() {
+export function NewSavingForm({ registrantName }: { registrantName: string }) {
   const packages = usePackages();
   return (
     <React.Suspense
@@ -184,10 +249,11 @@ export function NewSavingForm() {
         <NewSavingFormView
           initialPackage={resolvePackage(packages, null)}
           initialStartMonth={null}
+          registrantName={registrantName}
         />
       }
     >
-      <NewSavingFormWithParams />
+      <NewSavingFormWithParams registrantName={registrantName} />
     </React.Suspense>
   );
 }

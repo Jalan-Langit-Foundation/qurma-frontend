@@ -42,6 +42,24 @@ test.describe("Daftar 3 langkah", () => {
     );
 
     await fillAccount(page, "siti@mail.com");
+
+    // Default atas nama sendiri → nama mudhohi = nama pendaftar
+    await expect(
+      page.getByRole("radio", { name: /atas nama sendiri/ }),
+    ).toBeChecked();
+    await expect(page.getByText("Nama mudhohi:")).toContainText("Siti Aminah");
+
+    // Atas nama orang lain → kolom nama mudhohi wajib
+    await page.getByRole("radio", { name: /atas nama orang lain/ }).check();
+    await page
+      .getByRole("button", { name: "Lanjut: Baca & Setujui S&K" })
+      .click();
+    await expect(page.getByText("Nama mudhohi wajib diisi")).toBeVisible();
+    // Pakai role textbox: label radio juga memuat teks "nama mudhohi"
+    await page
+      .getByRole("textbox", { name: "Nama Mudhohi" })
+      .fill("Hj. Fatimah");
+
     await page
       .getByRole("button", { name: "Lanjut: Baca & Setujui S&K" })
       .click();
@@ -66,6 +84,13 @@ test.describe("Daftar 3 langkah", () => {
     await transfer.check({ force: true });
     await page.getByRole("button", { name: "Setujui & Lanjutkan" }).click();
     await expect(page).toHaveURL(/\/register\/rekap/);
+
+    // Rekap Order menampilkan nama mudhohi
+    // exact: label radio "Berqurban atas nama orang lain" juga memuat teks ini
+    await expect(
+      page.getByText("Atas nama orang lain", { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Hj. Fatimah", { exact: true })).toBeVisible();
 
     // Paket mengikuti pilihan sebelum daftar
     await expect(page.getByText("Rp2.200.000").first()).toBeVisible();
@@ -101,6 +126,13 @@ test.describe("Daftar 3 langkah", () => {
       terms_version: expect.any(String),
     });
     expect(data.saving.package_code).toBe("premium");
+    expect(data.saving).toMatchObject({
+      qurban_for: "other",
+      mudhohi_name: "Hj. Fatimah",
+    });
+
+    // Dashboard menampilkan nama mudhohi
+    await expect(page.getByText("a.n. Hj. Fatimah")).toBeVisible();
     expect(data.saving.tenor_months).toBeLessThanOrEqual(3);
   });
 

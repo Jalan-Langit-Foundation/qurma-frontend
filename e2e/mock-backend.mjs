@@ -35,6 +35,8 @@ const schedule = months.map((month, i) => ({
 const saving = {
   id: 1,
   package: { code: "standar", name: "Domba Standar" },
+  qurban_for: "other",
+  mudhohi_name: "Hj. Fatimah",
   program_year: 2027,
   status: "active",
   target_amount: 1600000,

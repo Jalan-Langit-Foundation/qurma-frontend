@@ -22,8 +22,19 @@ describe("toMemberMessageDetails", () => {
     };
     expect(toMemberMessageDetails(authUser, saving)).toEqual({
       ...user,
-      saving: { id: 7, packageName: "Domba Medium" },
+      saving: { id: 7, packageName: "Domba Medium", mudhohiName: null },
     });
+  });
+
+  it("pesan WhatsApp menyebut nama mudhohi bila ada", () => {
+    const text = WHATSAPP_MESSAGES.depositConfirmation(
+      toMemberMessageDetails(user, {
+        id: 7,
+        packageName: "Domba Medium",
+        mudhohiName: "Siti Aminah",
+      }),
+    );
+    expect(text).toContain("Atas nama (mudhohi): Siti Aminah");
   });
 
   it("pesan WhatsApp menyebut paket & ID tabungan", () => {

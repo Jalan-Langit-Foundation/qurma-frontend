@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Select } from "@/components/ui/select";
 import { formatWeightRange } from "@/features/packages";
-import { SAVINGS_PROGRAM } from "@/features/savings";
+import {
+  QURBAN_FOR_LABELS,
+  resolveMudhohiName,
+  SAVINGS_PROGRAM,
+} from "@/features/savings";
 import { formatRupiah } from "@/lib/format";
 import { formatPhoneDisplay } from "@/lib/phone";
 import { AuthCard } from "../auth-card";
@@ -42,15 +46,27 @@ export function RegisterReviewStep() {
         />
       )}
 
-      <AuthFieldset legend="Identitas calon mudhohi">
+      <AuthFieldset legend="Data pendaftar & mudhohi">
         <SummaryList
           items={[
-            { label: "Nama", value: account.name },
+            { label: "Nama pendaftar", value: account.name },
             {
               label: "Email",
               value: <span className="break-all">{account.email}</span>,
             },
             { label: "WhatsApp", value: formatPhoneDisplay(account.phone) },
+            {
+              label: "Qurban",
+              value: QURBAN_FOR_LABELS[account.qurban_for],
+            },
+            {
+              label: "Nama mudhohi",
+              value: resolveMudhohiName(
+                account.qurban_for,
+                account.name,
+                account.mudhohi_name,
+              ),
+            },
           ]}
         />
         <Button
