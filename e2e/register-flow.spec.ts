@@ -20,7 +20,6 @@ async function fillAccount(page: Page, email: string) {
   }).toPass({ timeout: 15_000 });
 }
 
-/** Gulir kotak S&K sampai akhir → progress 100%, persetujuan aktif. */
 async function readTermsToEnd(page: Page) {
   const reader = page.getByRole("region", { name: /gulir untuk membaca/ });
   await reader.evaluate((el) => el.scrollTo(0, el.scrollHeight));
@@ -116,9 +115,8 @@ test.describe("Daftar 3 langkah", () => {
 
     const packageCards = page.getByRole("radiogroup", { name: "Paket domba" });
     await expect(packageCards.getByRole("radio")).toHaveCount(3);
-    await packageCards
-      .getByRole("radio", { name: /Domba Premium/ })
-      .check({ force: true });
+
+    await packageCards.getByText("Domba Premium", { exact: true }).click();
     await expect(
       packageCards.getByRole("radio", { name: /Domba Premium/ }),
     ).toBeChecked();
@@ -149,7 +147,8 @@ test.describe("Daftar 3 langkah", () => {
     await expect(
       page.getByRole("button", { name: "Salin Rekening" }),
     ).toBeVisible();
-    await page.getByRole("radio", { name: /QRIS JLF/ }).check({ force: true });
+    await page.getByText("QRIS JLF", { exact: true }).first().click();
+    await expect(page.getByRole("radio", { name: /QRIS JLF/ })).toBeChecked();
     await expect(page.getByRole("link", { name: "Simpan QRIS" })).toBeVisible();
     await expect(page.getByText("2422420005")).toBeHidden();
 
@@ -169,7 +168,8 @@ test.describe("Daftar 3 langkah", () => {
       mimeType: "image/png",
       buffer: Buffer.from("bukti-transfer"),
     });
-    await expect(page.getByText("bukti.png")).toBeVisible();
+
+    await expect(page.getByText("bukti.png", { exact: true })).toBeVisible();
 
     await page
       .context()
@@ -189,8 +189,13 @@ test.describe("Daftar 3 langkah", () => {
     await expect(
       page.getByRole("heading", { name: "Menunggu Verifikasi" }),
     ).toBeVisible();
-    await expect(page.getByText("TRX-20261208-0001").first()).toBeVisible();
-    await expect(page.getByText("Hj. Fatimah", { exact: true })).toBeVisible();
+
+    await expect(
+      page.getByText("TRX-20261208-0001").filter({ visible: true }).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Hj. Fatimah", { exact: true }).filter({ visible: true }),
+    ).toBeVisible();
 
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/pendaftaran\/status/);
