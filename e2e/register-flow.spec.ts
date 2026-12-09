@@ -47,26 +47,24 @@ test.describe("Daftar 3 langkah", () => {
     page,
   }) => {
     await page.goto(`/register?next=${NEXT}`);
-    const steps = page.getByRole("list", { name: "Langkah pendaftaran" });
+    const steps = page.getByRole("navigation", { name: "Langkah pendaftaran" });
     await expect(steps.locator('[aria-current="step"]')).toContainText(
       "Isi Data",
     );
 
     await fillAccount(page, "siti@mail.com");
 
-    // Default atas nama sendiri → nama mudhohi = nama pendaftar
     await expect(
       page.getByRole("radio", { name: /atas nama sendiri/ }),
     ).toBeChecked();
     await expect(page.getByText("Nama mudhohi:")).toContainText("Siti Aminah");
 
-    // Atas nama orang lain → kolom nama mudhohi wajib
     await page.getByRole("radio", { name: /atas nama orang lain/ }).check();
     await page
       .getByRole("button", { name: "Lanjut: Baca & Setujui S&K" })
       .click();
     await expect(page.getByText("Nama mudhohi wajib diisi")).toBeVisible();
-    // Pakai role textbox: label radio juga memuat teks "nama mudhohi"
+
     await page
       .getByRole("textbox", { name: "Nama Mudhohi" })
       .fill("Hj. Fatimah");
@@ -76,13 +74,11 @@ test.describe("Daftar 3 langkah", () => {
       .click();
     await expect(page).toHaveURL(/\/register\/persetujuan/);
 
-    // Kedua persetujuan tidak tercentang otomatis
     const terms = page.getByLabel(/menyetujui Syarat & Ketentuan/);
     const transfer = page.getByLabel(/dialihkan menjadi Sedekah Daging/);
     await expect(terms).not.toBeChecked();
     await expect(transfer).not.toBeChecked();
 
-    // Belum dibaca 100% → persetujuan & tombol terkunci
     await expect(
       page.getByRole("progressbar", { name: /S&K/ }),
     ).toHaveAttribute("aria-valuenow", "0");
@@ -95,7 +91,6 @@ test.describe("Daftar 3 langkah", () => {
     await readTermsToEnd(page);
     await expect(terms).toBeEnabled();
 
-    // Tanpa persetujuan khusus → diarahkan konsultasi CS
     await terms.check({ force: true });
     await page.getByRole("button", { name: "Setujui & Lanjutkan" }).click();
     await expect(
@@ -109,28 +104,29 @@ test.describe("Daftar 3 langkah", () => {
     await page.getByRole("button", { name: "Setujui & Lanjutkan" }).click();
     await expect(page).toHaveURL(/\/register\/rekap/);
 
-    // Rekap Order menampilkan nama mudhohi
-    // exact: label radio "Berqurban atas nama orang lain" juga memuat teks ini
     await expect(
       page.getByText("Atas nama orang lain", { exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Hj. Fatimah", { exact: true })).toBeVisible();
 
-    // Paket mengikuti pilihan sebelum daftar
     await expect(page.getByText("Rp2.200.000").first()).toBeVisible();
     await expect(
       page.getByText("Tabungan Qurban", { exact: true }),
     ).toBeVisible();
 
-    // Ganti paket → nominal ikut berubah
-    await page.getByRole("combobox", { name: "Paket domba" }).click();
-    await page.getByRole("option", { name: /Domba Premium/ }).click();
+    const packageCards = page.getByRole("radiogroup", { name: "Paket domba" });
+    await expect(packageCards.getByRole("radio")).toHaveCount(3);
+    await packageCards
+      .getByRole("radio", { name: /Domba Premium/ })
+      .check({ force: true });
+    await expect(
+      packageCards.getByRole("radio", { name: /Domba Premium/ }),
+    ).toBeChecked();
     await expect(page.getByText("Rp2.990.000").first()).toBeVisible();
 
     await page.getByText("3×", { exact: true }).click();
     await expect(page.getByText("Rp1.000.000", { exact: true })).toBeVisible();
 
-    // Kembali ke langkah 1: data tetap ada
     await page.getByRole("link", { name: "Ubah data" }).click();
     await expect(page.getByLabel("Nama Lengkap")).toHaveValue("Siti Aminah");
     await page
@@ -140,7 +136,64 @@ test.describe("Daftar 3 langkah", () => {
     await expect(page.getByText("Rp2.990.000").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Konfirmasi & Buat Akun" }).click();
-    await expect(page).toHaveURL(/\/dashboard/);
+
+    await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
+    await expect(
+      page
+        .getByRole("navigation", { name: "Langkah pendaftaran" })
+        .locator('[aria-current="step"]'),
+    ).toContainText("Setoran");
+    await expect(page.getByText("QRM-27-000124")).toBeVisible();
+
+    await expect(page.getByText("2422420005")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Salin Rekening" }),
+    ).toBeVisible();
+    await page.getByRole("radio", { name: /QRIS JLF/ }).check({ force: true });
+    await expect(page.getByRole("link", { name: "Simpan QRIS" })).toBeVisible();
+    await expect(page.getByText("2422420005")).toBeHidden();
+
+    const submit = page.getByRole("button", {
+      name: "Buka WhatsApp Teh Ayu & Konfirmasi",
+    });
+    await submit.click();
+    await expect(page.getByText("Isi nominal setoran awal.")).toBeVisible();
+    await expect(page.getByText("Unggah bukti transaksi.")).toBeVisible();
+
+    await page.getByLabel("Nominal Setoran Awal").fill("500000");
+    await expect(page.getByLabel("Nominal Setoran Awal")).toHaveValue(
+      "500.000",
+    );
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "bukti.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("bukti-transfer"),
+    });
+    await expect(page.getByText("bukti.png")).toBeVisible();
+
+    await page
+      .context()
+      .route(/wa\.me/, (route) =>
+        route.fulfill({ status: 200, body: "WhatsApp" }),
+      );
+    const popupPromise = page.waitForEvent("popup");
+    await submit.click();
+    const popup = await popupPromise;
+    await popup.waitForURL(/wa\.me/);
+    expect(decodeURIComponent(popup.url())).toContain(
+      "ID Transaksi: TRX-20261208-0001",
+    );
+    await popup.close();
+
+    await expect(page).toHaveURL(/\/pendaftaran\/status/);
+    await expect(
+      page.getByRole("heading", { name: "Menunggu Verifikasi" }),
+    ).toBeVisible();
+    await expect(page.getByText("TRX-20261208-0001").first()).toBeVisible();
+    await expect(page.getByText("Hj. Fatimah", { exact: true })).toBeVisible();
+
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/pendaftaran\/status/);
 
     const res = await page.request.get(`${MOCK_API}/_test/last-registration`);
     const { data } = await res.json();
@@ -155,9 +208,13 @@ test.describe("Daftar 3 langkah", () => {
       mudhohi_name: "Hj. Fatimah",
     });
 
-    // Dashboard menampilkan nama mudhohi
-    await expect(page.getByText("a.n. Hj. Fatimah")).toBeVisible();
     expect(data.saving.tenor_months).toBeLessThanOrEqual(3);
+    expect(data.initial_deposit).toEqual({
+      saving_id: "1",
+      method: "qris",
+      amount: "500000",
+      has_proof: true,
+    });
   });
 
   test("email sudah terdaftar → kembali ke Isi Data dengan pesan", async ({

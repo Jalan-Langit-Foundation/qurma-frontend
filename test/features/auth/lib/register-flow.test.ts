@@ -15,13 +15,15 @@ import {
 import { FALLBACK_PACKAGES } from "@/features/packages";
 import { FALLBACK_SCHEDULE } from "@/features/program";
 
-describe("alur daftar 3 langkah", () => {
-  it("urutan & label langkah", () => {
+describe("alur daftar 4 langkah", () => {
+  it("urutan & label langkah (Setoran Awal ditambahkan setelah Rekap)", () => {
     expect(REGISTER_STEPS.map((step) => step.label)).toEqual([
       "Isi Data",
       "Baca & Setujui S&K",
       "Rekap Order",
+      "Setoran Awal",
     ]);
+    expect(REGISTER_STEPS.at(-1)?.href).toBe("/pendaftaran/setoran-awal");
   });
 
   it("?next ikut dibawa antar langkah", () => {
@@ -86,12 +88,7 @@ describe("buildRegisterReview (Rekap Order)", () => {
   it("paket, harga, dan rencana mengikuti pilihan", () => {
     const view = buildRegisterReview(base);
     expect(view.selected.id).toBe("medium");
-    expect(view.packageOptions.map((option) => option.value)).toEqual([
-      "standar",
-      "medium",
-      "premium",
-    ]);
-    expect(view.packageOptions[1]?.description).toContain("Rp2.200.000");
+    expect(view.selected.target).toBe(2_200_000);
     expect(view.plan?.depositCount).toBe(6);
     expect(view.deadlineAt).toMatch(/pukul 23\.59 WIB$/);
   });

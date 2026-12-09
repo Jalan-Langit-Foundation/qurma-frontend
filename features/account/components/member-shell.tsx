@@ -1,7 +1,12 @@
 import "server-only";
 import * as React from "react";
-import { MAIN_CONTENT_ID, SkipLink } from "@/components/layout";
+import {
+  MAIN_CONTENT_ID,
+  MemberPageSkeleton,
+  SkipLink,
+} from "@/components/layout";
 import { getSidebarModel } from "../api/sidebar.api";
+import { ActiveAccountGate } from "./active-account-gate";
 import { MemberSidebar } from "./member-sidebar";
 
 async function SidebarSlot() {
@@ -39,7 +44,9 @@ export function MemberShell({ children }: { children: React.ReactNode }) {
         <SidebarSlot />
       </React.Suspense>
       <main id={MAIN_CONTENT_ID} className="min-w-0 flex-1 pb-12">
-        {children}
+        <React.Suspense fallback={<MemberPageSkeleton />}>
+          <ActiveAccountGate>{children}</ActiveAccountGate>
+        </React.Suspense>
       </main>
     </div>
   );

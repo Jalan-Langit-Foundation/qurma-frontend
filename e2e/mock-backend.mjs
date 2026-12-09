@@ -12,6 +12,29 @@ const USER = {
 const PASSWORD = "rahasia123";
 let lastRegistration = null;
 let lastSavingRequest = null;
+let lastInitialDeposit = null;
+
+const pendingAccounts = new Map();
+const userFor = (token) => {
+  const pending = pendingAccounts.get(token);
+  return pending
+    ? {
+        ...USER,
+        name: pending.name,
+        participant_code: "QRM-27-000124",
+        account_status: pending.status,
+      }
+    : { ...USER, participant_code: "QRM-27-000001", account_status: "active" };
+};
+
+async function readRaw(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  return Buffer.concat(chunks).toString("latin1");
+}
+
+const multipartField = (raw, name) =>
+  raw.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`))?.[1] ?? null;
 
 const months = [
   "2026-11",
@@ -88,7 +111,6 @@ const packages = [
 const ok = (data, message = "OK") => ({ success: true, message, data });
 const fail = (message) => ({ success: false, message, errors: null });
 
-/** Token aktif. Setiap login memberi token baru (dipakai banner "muncul lagi tiap login"). */
 const tokens = new Set();
 let loginCount = 0;
 
@@ -150,7 +172,12 @@ const routes = {
     lastRegistration = body;
     const token = `${USER.id}|e2e-token-${++loginCount}`;
     tokens.add(token);
-    return [201, ok({ token, user: { ...USER, name: body.name } })];
+    pendingAccounts.set(token, {
+      name: body.name,
+      status: "unpaid",
+      submission: null,
+    });
+    return [201, ok({ token, user: userFor(token) })];
   },
   "POST /api/savings": async (req) => {
     lastSavingRequest = await readJson(req);
@@ -158,13 +185,58 @@ const routes = {
   },
   "GET /api/_test/last-registration": () => [
     200,
-    ok({ registration: lastRegistration, saving: lastSavingRequest }),
+    ok({
+      registration: lastRegistration,
+      saving: lastSavingRequest,
+      initial_deposit: lastInitialDeposit,
+    }),
   ],
+  "POST /api/registration/initial-deposit": async (req, token) => {
+    const pending = pendingAccounts.get(token);
+    if (!pending) return [409, fail("Akun sudah aktif.")];
+    const raw = await readRaw(req);
+    lastInitialDeposit = {
+      saving_id: multipartField(raw, "saving_id"),
+      method: multipartField(raw, "method"),
+      amount: multipartField(raw, "amount"),
+      has_proof: /name="proof"; filename="[^"]+"/.test(raw),
+    };
+    pending.status = "pending_verification";
+    pending.submission = {
+      id: 1,
+      code: "TRX-20261208-0001",
+      method: lastInitialDeposit.method,
+      amount: Number(lastInitialDeposit.amount),
+      status: "pending",
+      note: null,
+      submitted_at: "2026-12-08T10:00:00+07:00",
+    };
+    return [
+      201,
+      ok({
+        submission: pending.submission,
+        account_status: pending.status,
+        participant_code: "QRM-27-000124",
+      }),
+    ];
+  },
+  "GET /api/registration/status": (req, token) => {
+    const pending = pendingAccounts.get(token);
+    return [
+      200,
+      ok({
+        account_status: pending?.status ?? "active",
+        participant_code: userFor(token).participant_code,
+        status_note: null,
+        latest_submission: pending?.submission ?? null,
+      }),
+    ];
+  },
   "POST /api/auth/logout": (req, token) => {
     tokens.delete(token);
     return [200, ok(null, "Logout berhasil")];
   },
-  "GET /api/auth/me": () => [200, ok({ user: USER })],
+  "GET /api/auth/me": (req, token) => [200, ok({ user: userFor(token) })],
   "GET /api/user/dashboard": () => [
     200,
     ok({
@@ -203,7 +275,13 @@ const routes = {
       total_paid: 920000,
       schedule,
       deposits: [
-        { id: 1, amount: 230000, paid_at: "2026-11-05", note: null },
+        {
+          id: 1,
+          code: "TRX-20261105-0001",
+          amount: 230000,
+          paid_at: "2026-11-05",
+          note: null,
+        },
         { id: 2, amount: 230000, paid_at: "2026-12-08", note: null },
         { id: 3, amount: 230000, paid_at: "2027-01-10", note: null },
         { id: 4, amount: 230000, paid_at: "2027-02-03", note: null },

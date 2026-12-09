@@ -47,11 +47,10 @@ function RegisterFormView({ next }: { next: string | null }) {
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
-    // Data yang sudah diisi tetap ada saat kembali dari langkah berikutnya
+
     defaultValues: account ?? EMPTY_ACCOUNT,
   });
 
-  // Galat dari backend saat konfirmasi akhir (mis. email sudah terdaftar)
   React.useEffect(() => {
     if (accountErrors)
       applyFieldErrors(accountErrors, REGISTER_FIELDS, setError);

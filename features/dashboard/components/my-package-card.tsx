@@ -69,7 +69,11 @@ export function MyPackageCard({
                 a.n. {data.mudhohiName}
               </p>
             )}
-            <p className="text-xs text-white/80">ID Tabungan {data.idLabel}</p>
+            <p className="text-xs text-white/80">
+              {data.participantCode
+                ? `ID Peserta ${data.participantCode}`
+                : `ID Tabungan ${data.idLabel}`}
+            </p>
           </div>
         </div>
       </div>
@@ -101,7 +105,16 @@ export function MyPackageCard({
                     key={deposit.id}
                     className="flex justify-between gap-3 text-xs"
                   >
-                    <span className="text-body">{deposit.dateLabel}</span>
+                    <span className="min-w-0">
+                      <span className="block text-body">
+                        {deposit.dateLabel}
+                      </span>
+                      {deposit.code && (
+                        <span className="block font-medium text-muted tabular-nums">
+                          {deposit.code}
+                        </span>
+                      )}
+                    </span>
                     <span className="font-semibold text-ink">
                       {formatRupiah(deposit.amount)}
                     </span>

@@ -12,6 +12,8 @@ const user = {
   email: "budi@mail.com",
   phone: "081234567890",
   role: "user" as const,
+  participantCode: "QRM-27-000123",
+  accountStatus: "active" as const,
 };
 
 const saving: SavingSummaryDto = {
@@ -41,6 +43,7 @@ const saving: SavingSummaryDto = {
   },
 };
 
+// Contoh persis dari API Contract bagian 7
 const insights: DashboardInsightsDto = {
   month_summary: {
     month: "2027-02",

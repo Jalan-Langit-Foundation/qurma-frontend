@@ -29,7 +29,6 @@ const journeyMilestonesDtoSchema = z.object({
 export const savingSummaryDtoSchema = z.object({
   id: z.number(),
   package: z.object({ code: z.string(), name: z.string() }),
-  // Opsional sampai backend mengirimnya (tabungan lama tidak punya data ini)
   qurban_for: z.enum(QURBAN_FOR_VALUES).nullish(),
   mudhohi_name: z.string().nullish(),
   program_year: z.number(),
@@ -64,6 +63,7 @@ export type ScheduleItemDto = z.infer<typeof scheduleItemDtoSchema>;
 
 export const depositItemDtoSchema = z.object({
   id: z.number(),
+  code: z.string().nullish(),
   amount: apiNumber,
   paid_at: z.string().min(1),
   note: z.string().nullable(),

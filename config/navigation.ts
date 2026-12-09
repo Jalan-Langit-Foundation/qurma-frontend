@@ -9,6 +9,8 @@ export const ROUTES = {
   register: "/register",
   registerTerms: "/register/persetujuan",
   registerReview: "/register/rekap",
+  initialDeposit: "/pendaftaran/setoran-awal",
+  registrationStatus: "/pendaftaran/status",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
   savingSchedule: "/tabungan/jadwal",
@@ -23,6 +25,7 @@ export const ROUTES = {
 } as const;
 
 export const PROTECTED_ROUTE_PREFIXES = [
+  "/pendaftaran",
   ROUTES.dashboard,
   "/tabungan",
   "/qurban",

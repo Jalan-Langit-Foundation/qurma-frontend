@@ -2,13 +2,10 @@ import type { StaticImageData } from "next/image";
 import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
 import {
   formatWeightRange,
-  type PackageId,
+  PACKAGE_PHOTOS,
   type QurbanPackage,
 } from "@/features/packages";
 import { formatRupiah } from "@/lib/format";
-import dombaMedium from "@/public/images/programs/qurban/domba-medium.webp";
-import dombaPremium from "@/public/images/programs/qurban/domba-premium.webp";
-import dombaStandar from "@/public/images/programs/qurban/domba-standar.webp";
 
 export interface DombaOption {
   id: string;
@@ -25,21 +22,6 @@ interface TunaikanStep {
   description: string;
 }
 
-const DOMBA_PHOTOS: Record<PackageId, { src: StaticImageData; alt: string }> = {
-  standar: {
-    src: dombaStandar,
-    alt: "Domba putih kategori bobot 20–25 kg berdiri di kandang peternak mitra",
-  },
-  medium: {
-    src: dombaMedium,
-    alt: "Domba berbulu cokelat muda kategori bobot 26–29 kg di kandang peternak mitra",
-  },
-  premium: {
-    src: dombaPremium,
-    alt: "Domba berbulu tebal kategori bobot 30–35 kg di kandang peternak mitra",
-  },
-};
-
 export const buildDombaOptions = (
   packages: readonly QurbanPackage[],
 ): DombaOption[] =>
@@ -54,7 +36,7 @@ export const buildDombaOptions = (
       badge: pkg.note,
       weightLabel: `Target bobot ${weight}`,
       priceLabel: price,
-      photo: DOMBA_PHOTOS[pkg.id],
+      photo: PACKAGE_PHOTOS[pkg.id],
       whatsappUrl: buildWhatsappUrl(
         WHATSAPP_MESSAGES.fullPayment({ packageName: name, weight, price }),
       ),

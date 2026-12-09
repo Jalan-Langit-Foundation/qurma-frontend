@@ -41,6 +41,7 @@ export function toSaving(dto: SavingSummaryDto): Saving {
     totalPaid: dto.total_paid,
     paidThisMonth: dto.paid_this_month,
     remainingAmount: dto.remaining_amount,
+
     progressPercent: progress.percent,
     tenorMonths: dto.tenor_months,
     startMonth: toYearMonth(dto.start_month, "start_month"),
@@ -79,6 +80,7 @@ export function toInstallment(dto: ScheduleItemDto): Installment {
 function toDepositRecord(dto: DepositItemDto): DepositRecord {
   return {
     id: dto.id,
+    code: dto.code?.trim() || null,
     amount: dto.amount,
     paidAt: dto.paid_at,
     note: dto.note,

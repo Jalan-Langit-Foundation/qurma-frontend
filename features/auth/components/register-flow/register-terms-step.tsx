@@ -34,14 +34,14 @@ export function RegisterTermsStep({
   const router = useRouter();
   const { next } = useAuthParams();
   const ready = useRegisterGuard("persetujuan", next);
-  const { saveConsent } = useRegisterFlow();
+  const { consent, saveConsent } = useRegisterFlow();
   const labels = buildConsentLabels(deadlineAt);
 
-  // Tidak pernah tercentang otomatis, juga saat kembali dari Rekap Order
   const [agreeTerms, setAgreeTerms] = React.useState(false);
   const [agreeTransfer, setAgreeTransfer] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
-  const [hasRead, setHasRead] = React.useState(false);
+
+  const [hasRead, setHasRead] = React.useState(consent !== null);
   const markRead = React.useCallback(() => setHasRead(true), []);
 
   if (!ready) return null;
@@ -70,7 +70,12 @@ export function RegisterTermsStep({
       mode="register"
       next={next}
       size="md"
-      steps={<RegisterSteps current="persetujuan" />}
+      steps={
+        <RegisterSteps
+          current="persetujuan"
+          links={{ data: registerStepHref("data", next) }}
+        />
+      }
       title="Baca & setujui Syarat & Ketentuan"
       description="Gulir kotak S&K hingga 100%, lalu berikan dua persetujuan di bawahnya."
     >

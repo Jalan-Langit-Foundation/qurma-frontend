@@ -65,11 +65,21 @@ export interface DashboardView {
     mudhohiName: string | null;
     weightLabel: string | null;
     idLabel: string;
+    /** ID Peserta QURMA (diutamakan); null bila backend belum mengirim */
+    participantCode: string | null;
     target: number;
     collected: number;
     remaining: number;
 
-    deposits: { id: number; dateLabel: string; amount: number }[] | null;
+    deposits:
+      | {
+          id: number;
+          /** ID Transaksi; null untuk setoran lama tanpa kode */
+          code: string | null;
+          dateLabel: string;
+          amount: number;
+        }[]
+      | null;
   };
   plan: {
     monthlyAmount: number;
@@ -269,6 +279,7 @@ export function buildPackageView(
   saving: Saving,
   packages: readonly QurbanPackage[],
   deposits: readonly DepositRecord[] | null,
+  participantCode: string | null = null,
 ): DashboardView["package"] {
   const pkg = saving.packageId
     ? getPackageById(packages, saving.packageId)
@@ -279,12 +290,14 @@ export function buildPackageView(
     mudhohiName: saving.mudhohiName,
     weightLabel: pkg ? `Target bobot ${formatWeightRange(pkg)}` : null,
     idLabel: formatSavingId(saving.id),
+    participantCode,
     target: saving.targetAmount,
     collected: saving.totalPaid,
     remaining: saving.remainingAmount,
     deposits:
       deposits?.map((deposit) => ({
         id: deposit.id,
+        code: deposit.code,
         dateLabel: formatTanggal(deposit.paidAt),
         amount: deposit.amount,
       })) ?? null,
@@ -313,7 +326,12 @@ export function buildDashboardView(
       },
       { icon: "status", label: status.label, tone: status.tone },
     ],
-    package: buildPackageView(saving, packages, ledger?.deposits ?? []),
+    package: buildPackageView(
+      saving,
+      packages,
+      ledger?.deposits ?? [],
+      member.participantCode ?? null,
+    ),
     plan: buildPlan(saving, ledger),
     gauge: buildGauge(saving),
     lastDeposit: buildLastDeposit(ledger),

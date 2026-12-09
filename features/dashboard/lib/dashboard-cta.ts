@@ -9,6 +9,7 @@ import type { Saving } from "@/features/savings";
 export interface DashboardMember {
   name: string;
   email: string;
+  participantCode?: string | null;
 }
 
 export interface DashboardCta {

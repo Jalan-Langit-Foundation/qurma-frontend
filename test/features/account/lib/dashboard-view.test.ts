@@ -59,8 +59,14 @@ const ledger: SavingLedger = {
     isFinal: index === 6,
   })),
   deposits: [
-    { id: 2, amount: 275_000, paidAt: "2026-11-04", note: null },
-    { id: 1, amount: 275_000, paidAt: "2026-10-03", note: null },
+    {
+      id: 2,
+      code: "TRX-20261104-0002",
+      amount: 275_000,
+      paidAt: "2026-11-04",
+      note: null,
+    },
+    { id: 1, code: null, amount: 275_000, paidAt: "2026-10-03", note: null },
   ],
 };
 
@@ -282,12 +288,33 @@ describe("buildPackageView", () => {
     expect(view.weightLabel).toBe("Target bobot 20–25 kg");
   });
 
-  it("dengan rincian → tanggal diformat", () => {
+  it("dengan rincian → tanggal diformat, ID Transaksi ikut", () => {
     const view = buildPackageView(makeSaving(), FALLBACK_PACKAGES, [
-      { id: 1, amount: 230_000, paidAt: "2026-11-05", note: null },
+      {
+        id: 1,
+        code: "TRX-20261105-0001",
+        amount: 230_000,
+        paidAt: "2026-11-05",
+        note: null,
+      },
     ]);
     expect(view.deposits).toEqual([
-      { id: 1, dateLabel: "5 November 2026", amount: 230_000 },
+      {
+        id: 1,
+        code: "TRX-20261105-0001",
+        dateLabel: "5 November 2026",
+        amount: 230_000,
+      },
     ]);
+  });
+
+  it("ID Peserta ditampilkan bila tersedia (dibedakan dari ID Transaksi)", () => {
+    expect(
+      buildPackageView(makeSaving(), FALLBACK_PACKAGES, null, "QRM-27-000123")
+        .participantCode,
+    ).toBe("QRM-27-000123");
+    expect(
+      buildPackageView(makeSaving(), FALLBACK_PACKAGES, null).participantCode,
+    ).toBeNull();
   });
 });

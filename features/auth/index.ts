@@ -4,4 +4,7 @@ export { RegisterForm } from "./components/register-form";
 export { RegisterFlowProvider } from "./components/register-flow/register-flow-provider";
 export { RegisterReviewStep } from "./components/register-flow/register-review-step";
 export { RegisterTermsStep } from "./components/register-flow/register-terms-step";
-export type { AuthUser } from "./lib/types";
+export { AuthCard } from "./components/auth-card";
+export { RegisterSteps } from "./components/register-flow/register-steps";
+export { ACCOUNT_STATUSES } from "./lib/types";
+export type { AccountStatus, AuthUser } from "./lib/types";

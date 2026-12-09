@@ -58,14 +58,23 @@ async function send(
   { method = "GET", body, token, query, timeoutMs }: BackendRequestOptions,
 ): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  const isFormData = body instanceof FormData;
+  if (body !== undefined && !isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
   if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
     return await fetch(buildUrl(path, query), {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+            ? body
+            : JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs ?? serverEnv.apiTimeoutMs),
     });

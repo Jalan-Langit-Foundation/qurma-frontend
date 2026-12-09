@@ -1,11 +1,15 @@
 import { z } from "zod";
+import { ACCOUNT_STATUSES } from "../lib/types";
 
+/** User dari backend (POST /auth/login, /auth/register, GET /auth/me). */
 export const userDtoSchema = z.object({
   id: z.number().int(),
   name: z.string(),
   email: z.string(),
   phone: z.string(),
   role: z.enum(["user", "admin"]),
+  participant_code: z.string().nullish(),
+  account_status: z.enum(ACCOUNT_STATUSES).nullish(),
 });
 export type UserDto = z.infer<typeof userDtoSchema>;
 

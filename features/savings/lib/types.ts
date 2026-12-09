@@ -41,6 +41,7 @@ export interface Installment {
 
 export interface DepositRecord {
   id: number;
+  code: string | null;
   amount: number;
   paidAt: string;
   note: string | null;

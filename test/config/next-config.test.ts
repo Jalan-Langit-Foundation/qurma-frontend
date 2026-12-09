@@ -16,4 +16,8 @@ describe("next.config performa", () => {
     expect(nextConfig.cacheComponents).toBe(true);
     expect(nextConfig.poweredByHeader).toBe(false);
   });
+
+  it("server action menerima unggahan bukti setoran (maks. 5 MB + form)", () => {
+    expect(nextConfig.experimental?.serverActions?.bodySizeLimit).toBe("6mb");
+  });
 });

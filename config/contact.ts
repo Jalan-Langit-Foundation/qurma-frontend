@@ -24,6 +24,16 @@ export interface FullPaymentMessageDetails {
   price: string;
 }
 
+export interface InitialDepositMessageDetails {
+  name: string;
+  participantCode: string | null;
+  submissionCode: string;
+  packageName: string | null;
+  mudhohiName: string | null;
+  methodLabel: string;
+  amount: string;
+}
+
 export interface UpgradeMessageDetails {
   fromPackage: string;
   toPackage: string;
@@ -33,13 +43,12 @@ export interface UpgradeMessageDetails {
 export interface MemberMessageDetails {
   name: string;
   email: string;
-
+  participantCode?: string | null;
   saving?: { id: number; packageName: string; mudhohiName?: string | null };
 }
 
-/** Identitas member untuk pesan WhatsApp; tabungan ikut bila ada. */
 export function toMemberMessageDetails(
-  user: { name: string; email: string },
+  user: { name: string; email: string; participantCode?: string | null },
   saving?: {
     id: number;
     packageName: string;
@@ -49,6 +58,7 @@ export function toMemberMessageDetails(
   return {
     name: user.name,
     email: user.email,
+    participantCode: user.participantCode ?? null,
     ...(saving
       ? {
           saving: {
@@ -61,8 +71,15 @@ export function toMemberMessageDetails(
   };
 }
 
-function memberIdentity({ name, email, saving }: MemberMessageDetails) {
-  const lines = [`Nama: ${name}`, `Email akun: ${email}`];
+function memberIdentity({
+  name,
+  email,
+  participantCode,
+  saving,
+}: MemberMessageDetails) {
+  const lines = [`Nama: ${name}`];
+  if (participantCode) lines.push(`ID Peserta: ${participantCode}`);
+  lines.push(`Email akun: ${email}`);
   if (saving) {
     lines.push(`Paket: ${saving.packageName} (ID tabungan #${saving.id})`);
     if (saving.mudhohiName)
@@ -99,6 +116,25 @@ export const WHATSAPP_MESSAGES = {
       "Tanggal setoran: ",
       "",
       `Bukti setorannya saya lampirkan ya. ${THANKS}`,
+    ].join("\n"),
+
+  initialDepositConfirmation: (details: InitialDepositMessageDetails) =>
+    [
+      `${GREETING} saya sudah mengirim setoran awal ${SAVING_PROGRAM} dan bukti transaksinya lewat website.`,
+      "",
+      `Nama: ${details.name}`,
+      ...(details.participantCode
+        ? [`ID Peserta: ${details.participantCode}`]
+        : []),
+      `ID Transaksi: ${details.submissionCode}`,
+      ...(details.packageName ? [`Paket: ${details.packageName}`] : []),
+      ...(details.mudhohiName
+        ? [`Atas nama (mudhohi): ${details.mudhohiName}`]
+        : []),
+      `Metode: ${details.methodLabel}`,
+      `Nominal: ${details.amount}`,
+      "",
+      `Mohon dibantu verifikasinya. ${THANKS}`,
     ].join("\n"),
 
   profileChange: (details: MemberMessageDetails) =>

@@ -44,10 +44,6 @@ function toActionError(error: unknown): AuthActionError {
   return { ok: false, message: toUserMessage(error) };
 }
 
-/**
- * Login penabung.
- * Sukses → token disimpan di cookie HttpOnly → redirect ke ?next= atau dashboard.
- */
 export async function loginAction(
   input: LoginFormData,
   next: string | null,
@@ -67,7 +63,6 @@ export async function loginAction(
       password: parsed.data.password,
     });
 
-    // Admin mengelola data lewat panel Filament, bukan lewat website ini
     if (session.user.role === "admin") {
       await logoutRequest(session.token);
       const panelHint = serverEnv.adminPanelUrl
@@ -84,15 +79,9 @@ export async function loginAction(
     return toActionError(error);
   }
 
-  // redirect() harus di luar try/catch
   redirect(getSafeRedirectPath(next));
 }
 
-/**
- * Konfirmasi akhir alur daftar 3 langkah ("Konfirmasi & Buat Akun"):
- * buat akun (token langsung diberikan backend), simpan sesi, lalu buat
- * tabungan sesuai paket & rencana setoran di Rekap Order.
- */
 export async function registerOrderAction(
   order: RegisterOrder,
 ): Promise<AuthActionError> {
@@ -140,16 +129,14 @@ export async function registerOrderAction(
       sedekah_transfer_consent: consent.sedekahTransfer,
     });
     token = session.token;
-    // Akun baru → sesi bertahan 30 hari agar tidak langsung keluar
+
     await setSessionToken(token, { remember: true });
   } catch (error) {
     return toActionError(error);
   }
 
-  // Akun sudah dibuat. Bila tabungan gagal dibuat, lanjutkan di /tabungan/baru
-  let savingCreated = false;
   try {
-    const result = await createSaving(
+    await createSaving(
       {
         packageId,
         startMonth: start.value,
@@ -163,19 +150,13 @@ export async function registerOrderAction(
       },
       token,
     );
-    savingCreated = result.status === "created";
   } catch (error) {
     console.error("[auth] tabungan gagal dibuat setelah daftar:", error);
   }
 
-  redirect(
-    savingCreated
-      ? ROUTES.dashboard
-      : `${ROUTES.newSaving}?paket=${encodeURIComponent(packageId)}`,
-  );
+  redirect(ROUTES.initialDeposit);
 }
 
-/** Keluar: cabut token di backend, hapus cookie, kembali ke halaman login. */
 export async function logoutAction(): Promise<void> {
   const token = await getSessionToken();
   if (token) await logoutRequest(token);

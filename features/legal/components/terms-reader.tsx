@@ -9,6 +9,7 @@ import { TermsBody } from "./terms-body";
 
 interface TermsReaderProps {
   terms: TermsDocument;
+
   onReadComplete?: () => void;
   className?: string;
 }
@@ -70,7 +71,7 @@ export function TermsReader({
         role="region"
         aria-label={`${terms.title} (gulir untuk membaca)`}
         tabIndex={0}
-        className="max-h-[55vh] overflow-y-auto overscroll-contain px-4 py-5 focus-ring sm:max-h-[440px] sm:px-6"
+        className="relative max-h-[55vh] overflow-y-auto overscroll-contain px-4 py-5 focus-ring sm:max-h-[440px] sm:px-6"
       >
         <TermsBody terms={terms} size="compact" />
       </div>

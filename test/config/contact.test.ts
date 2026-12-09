@@ -8,9 +8,34 @@ import {
 const user = { name: "Budi Santoso", email: "budi@mail.com" };
 
 describe("toMemberMessageDetails", () => {
-  it("tanpa tabungan → hanya nama & email", () => {
-    expect(toMemberMessageDetails(user, null)).toEqual(user);
-    expect(toMemberMessageDetails(user)).toEqual(user);
+  it("tanpa tabungan → hanya nama, email, & ID Peserta", () => {
+    const expected = { ...user, participantCode: null };
+    expect(toMemberMessageDetails(user, null)).toEqual(expected);
+    expect(toMemberMessageDetails(user)).toEqual(expected);
+  });
+
+  it("ID Peserta ikut sebagai referensi CS di pesan WhatsApp", () => {
+    const text = WHATSAPP_MESSAGES.memberQuestion(
+      toMemberMessageDetails({ ...user, participantCode: "QRM-27-000123" }),
+    );
+    expect(text).toContain("ID Peserta: QRM-27-000123");
+  });
+
+  it("konfirmasi setoran awal memuat ID Peserta & ID Transaksi terpisah", () => {
+    const text = WHATSAPP_MESSAGES.initialDepositConfirmation({
+      name: "Budi Santoso",
+      participantCode: "QRM-27-000123",
+      submissionCode: "TRX-20261208-0001",
+      packageName: "Domba Medium",
+      mudhohiName: "Siti Aminah",
+      methodLabel: "Transfer BSI",
+      amount: "Rp500.000",
+    });
+    expect(text).toContain(`Assalamu'alaikum ${CS_CONTACT.salutation},`);
+    expect(text).toContain("ID Peserta: QRM-27-000123");
+    expect(text).toContain("ID Transaksi: TRX-20261208-0001");
+    expect(text).toContain("Metode: Transfer BSI");
+    expect(text).toContain("Nominal: Rp500.000");
   });
 
   it("dengan tabungan → id & nama paket ikut, field lain diabaikan", () => {
@@ -22,6 +47,7 @@ describe("toMemberMessageDetails", () => {
     };
     expect(toMemberMessageDetails(authUser, saving)).toEqual({
       ...user,
+      participantCode: null,
       saving: { id: 7, packageName: "Domba Medium", mudhohiName: null },
     });
   });

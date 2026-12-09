@@ -12,6 +12,7 @@ interface AuthCardProps {
   next: string | null;
   size?: "sm" | "md";
   steps?: React.ReactNode;
+  showTabs?: boolean;
   children: React.ReactNode;
 }
 
@@ -22,6 +23,7 @@ export function AuthCard({
   next,
   size = "sm",
   steps,
+  showTabs = true,
   children,
 }: AuthCardProps) {
   return (
@@ -39,7 +41,7 @@ export function AuthCard({
             size === "md" ? "max-w-[640px]" : "max-w-[460px]",
           )}
         >
-          <AuthTabs mode={mode} next={next} />
+          {showTabs && <AuthTabs mode={mode} next={next} />}
           {steps}
 
           <div className="space-y-1.5">

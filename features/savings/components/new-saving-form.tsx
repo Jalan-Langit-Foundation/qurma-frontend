@@ -111,7 +111,6 @@ function NewSavingFormView({
             mudhohiName,
           }),
         {
-          // Sudah punya tabungan aktif → bukan kesalahan, arahkan ke dashboard
           toFeedback: ({ message, hasActiveSaving }) => ({
             variant: hasActiveSaving ? "info" : "error",
             message,

@@ -20,7 +20,9 @@ export async function PackagesPage() {
 
   const member = toMemberMessageDetails(user, saving);
   const suggestion = resolveUpgradeSuggestion(saving, insights, packages);
-  const packageView = saving ? buildPackageView(saving, packages, null) : null;
+  const packageView = saving
+    ? buildPackageView(saving, packages, null, user.participantCode)
+    : null;
 
   return (
     <MemberContainer>
