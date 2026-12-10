@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   buildDashboardView,
-  buildPackageView,
-  buildPaymentsView,
-  toGaugeArcs,
-  formatSavingId,
   getFirstName,
 } from "@/features/dashboard/lib/dashboard-view";
+import { toGaugeArcs } from "@/features/dashboard/lib/view/gauge-view";
+import {
+  buildPackageView,
+  formatSavingId,
+} from "@/features/dashboard/lib/view/package-view";
+import { buildPaymentsView } from "@/features/dashboard/lib/view/payments-view";
 import { FALLBACK_PACKAGES } from "@/features/packages";
 import { buildJourneyStepsFromStage } from "@/features/savings";
 import type { Saving, SavingLedger } from "@/features/savings";

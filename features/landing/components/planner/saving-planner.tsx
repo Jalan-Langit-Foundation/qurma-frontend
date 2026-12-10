@@ -46,8 +46,6 @@ function SavingPlannerView({
 
   const cta = getSavingCta(selectedPackage, plan, enrollment.state === "open");
 
-  // Simulasi tetap tampil walau pendaftaran ditutup (CTA beralih ke WhatsApp CS);
-  // kalkulator hanya diganti panel setelah batas pelunasan terlewati.
   const closed = savingWindow === "closed";
 
   return (

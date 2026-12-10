@@ -22,7 +22,7 @@ describe("status aktivasi akun (arahan Direktur 8 Des 2026)", () => {
     expect(isAccountActive("verified")).toBe(false);
     expect(isAccountActive("pending_verification")).toBe(false);
     expect(isAccountActive("unpaid")).toBe(false);
-    // Backend lama belum mengirim status → peserta lama tidak terkunci
+
     expect(isAccountActive(null)).toBe(true);
   });
 

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { WhatsappLink } from "@/components/layout";
 import { BentoCard } from "@/components/ui/bento-card";
-import { CS_CONTACT, WHATSAPP_MESSAGES } from "@/config/contact";
+import { CS_CONTACT } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { SubmissionStatusBadge } from "@/features/payments";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export function PaymentHistoryCard({
   className,
 }: {
   data: DashboardView["payments"];
+  /** ID Transaksi yang baru dikirim (disorot) */
   highlightCode?: string | null;
   className?: string;
 }) {

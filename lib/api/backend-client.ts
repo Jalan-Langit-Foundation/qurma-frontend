@@ -58,7 +58,7 @@ async function send(
   { method = "GET", body, token, query, timeoutMs }: BackendRequestOptions,
 ): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  // FormData (unggah berkas): biarkan fetch mengisi boundary multipart sendiri
+
   const isFormData = body instanceof FormData;
   if (body !== undefined && !isFormData) {
     headers["Content-Type"] = "application/json";
@@ -122,7 +122,7 @@ export async function backendRequest<T>(
   const json = await readJson(response);
 
   if (response.ok && isApiBody(json) && json.success) return json.data as T;
-  // 204 / body kosong
+
   if (response.ok && json === null) return undefined as T;
   throw toApiError(response, json, method, path);
 }

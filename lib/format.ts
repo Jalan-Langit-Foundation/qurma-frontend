@@ -11,6 +11,12 @@ export function formatRupiah(amount: number): string {
   return `${sign}Rp${formatted}`;
 }
 
+const NUMBER = new Intl.NumberFormat(LOCALE);
+
+export function formatAngka(value: number): string {
+  return NUMBER.format(value);
+}
+
 const SHORT_NUMBER = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: 3,
 });

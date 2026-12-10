@@ -7,7 +7,7 @@ import { WhatsappLink } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormAlert } from "@/components/ui/form-alert";
-import { WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { TermsReader, type TermsDocument } from "@/features/legal";
 import { formatTanggal } from "@/lib/format";
 import { useAuthParams } from "../../hooks/use-auth-params";

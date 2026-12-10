@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { MemberPage, WhatsappLink } from "@/components/layout";
 import { buttonClassName } from "@/components/ui/button-styles";
-import { WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { ROUTES } from "@/config/navigation";
 import { PROGRAM } from "@/config/program";
 import { formatBulanTahun } from "@/lib/format";

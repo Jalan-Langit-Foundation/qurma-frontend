@@ -1,6 +1,6 @@
 import { KeyRound } from "lucide-react";
 import { BentoCard } from "@/components/ui/bento-card";
-import { WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { ACCOUNT_SECTION_IDS } from "@/config/navigation";
 import { ChangePasswordForm } from "./change-password-form";
 import { CsHelp } from "./cs-help";

@@ -50,7 +50,7 @@ function resolveLink(
         ? null
         : item.href(savingId)
       : item.href;
-  // Tautan ke anchor (#jadwal, #paket) tidak ikut menandai halaman aktif
+
   const ownPath =
     typeof item.href === "string" && !item.href.includes("#")
       ? [item.href]

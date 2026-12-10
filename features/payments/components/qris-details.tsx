@@ -77,19 +77,6 @@ const QRIS_QUICK_STEPS = [
   "Bayar, lalu simpan bukti untuk diunggah di bawah.",
 ] as const;
 
-/** Kunci gulir halaman di belakang selama tampilan layar penuh terbuka. */
-function useLockPageScroll(locked: boolean) {
-  React.useEffect(() => {
-    if (!locked) return;
-    const root = document.documentElement;
-    const previous = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = previous;
-    };
-  }, [locked]);
-}
-
 /**
  * QRIS resmi: dipindai langsung, diperbesar layar penuh (memudahkan kamera
  * HP membaca dari layar laptop), atau disimpan untuk diunggah dari galeri.
@@ -97,7 +84,6 @@ function useLockPageScroll(locked: boolean) {
 export function QrisDetails() {
   const [zoomed, setZoomed] = React.useState(false);
   const dialogRef = useModalDialog(zoomed);
-  useLockPageScroll(zoomed);
   const titleId = React.useId();
   const descriptionId = React.useId();
   const close = () => setZoomed(false);

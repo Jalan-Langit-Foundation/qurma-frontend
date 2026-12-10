@@ -8,7 +8,7 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { CS_CONTACT } from "@/config/contact";
 import type { PaymentMethod } from "@/config/payment";
-import { formatRupiah } from "@/lib/format";
+import { formatAngka, formatRupiah } from "@/lib/format";
 import type { DepositAction } from "../lib/deposit-action";
 import {
   AMOUNT_INPUT_ID,
@@ -36,7 +36,7 @@ interface DepositProofFormProps {
 
 const formatAmountInput = (value: string) => {
   const amount = parseRupiahInput(value);
-  return amount ? amount.toLocaleString("id-ID") : "";
+  return amount ? formatAngka(amount) : "";
 };
 
 /**
@@ -133,7 +133,7 @@ export function DepositProofForm({
         label={amountLabel}
         inputMode="numeric"
         autoComplete="off"
-        placeholder={min.toLocaleString("id-ID")}
+        placeholder={formatAngka(min)}
         leftIcon={
           <span className="font-heading text-sm font-semibold">Rp</span>
         }

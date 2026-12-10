@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import {
   formatWeightRange,
   PACKAGE_PHOTOS,

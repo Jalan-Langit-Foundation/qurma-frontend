@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  CS_CONTACT,
-  toMemberMessageDetails,
-  WHATSAPP_MESSAGES,
-} from "@/config/contact";
+import { CS_CONTACT } from "@/config/contact";
+import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 
 const user = { name: "Budi Santoso", email: "budi@mail.com" };
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatAngka,
   formatBulanTahun,
   formatDaftar,
   formatPersen,
@@ -9,6 +10,11 @@ import {
 } from "@/lib/format";
 
 describe("format", () => {
+  it("formatAngka", () => {
+    expect(formatAngka(1_250_000)).toBe("1.250.000");
+    expect(formatAngka(0)).toBe("0");
+  });
+
   it("formatRupiah", () => {
     expect(formatRupiah(1_900_000)).toBe("Rp1.900.000");
     expect(formatRupiah(-500)).toBe("-Rp500");

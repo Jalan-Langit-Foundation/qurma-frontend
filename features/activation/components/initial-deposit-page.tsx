@@ -7,11 +7,9 @@ import { getCurrentSaving } from "@/features/savings/server";
 import { FormAlert } from "@/components/ui/form-alert";
 import { WhatsappLink } from "@/components/layout";
 import { Clock3 } from "lucide-react";
-import {
-  CS_CONTACT,
-  toMemberMessageDetails,
-  WHATSAPP_MESSAGES,
-} from "@/config/contact";
+import { CS_CONTACT } from "@/config/contact";
+import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { Button } from "@/components/ui/button";
 import {
   canSubmitInitialDeposit,
@@ -41,7 +39,7 @@ export async function InitialDepositPage() {
   return (
     <AuthFrame
       size="md"
-      // Tanpa tab Masuk/Daftar & tautan ke langkah 1–3: akun sudah dibuat
+
       header={<RegisterSteps current="setoran" />}
       title={resubmit ? "Perbarui setoran awal" : "Konfirmasi setoran awal"}
       description="Pilih metode pembayaran, isi nominal yang Anda bayarkan, lalu unggah buktinya. Akun aktif setelah setoran diverifikasi Finance."

@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
-import { WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { FIELD_LIMITS } from "@/lib/validation";
 import { loginAction } from "../actions";

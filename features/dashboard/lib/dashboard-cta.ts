@@ -1,8 +1,6 @@
-import {
-  buildWhatsappUrl,
-  toMemberMessageDetails,
-  WHATSAPP_MESSAGES,
-} from "@/config/contact";
+import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { ROUTES } from "@/config/navigation";
 import type { Saving } from "@/features/savings";
 
@@ -29,7 +27,6 @@ export function buildSavingCta(
   switch (saving.status) {
     case "active":
     case "overdue":
-      // Setoran diajukan dengan bukti di website, lalu dikonfirmasi ke CS
       return {
         label: "Tambah Setoran",
         href: ROUTES.addDeposit,

@@ -1,4 +1,5 @@
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { ROUTES } from "@/config/navigation";
 import type { QurbanPackage } from "@/features/packages";
 import type { DepositPlan } from "@/features/savings";

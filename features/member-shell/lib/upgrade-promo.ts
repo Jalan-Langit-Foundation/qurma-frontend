@@ -1,10 +1,10 @@
-import type { MemberMessageDetails } from "@/config/contact";
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
+import type { MemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import type { UpgradeSuggestion } from "@/features/dashboard/lib/types";
 import type { PackageId } from "@/features/packages";
 import { formatRupiah } from "@/lib/format";
 
-/** Isi banner "naik paket" di sidebar (data biasa untuk komponen client). */
 export interface UpgradePromo {
   toPackageId: PackageId | null;
   fromName: string;
@@ -12,7 +12,6 @@ export interface UpgradePromo {
   toName: string;
   toPrice: number;
   additionalAmount: number;
-  /** Upgrade dikerjakan CS QURMA di panel admin → tombol membuka WhatsApp */
   whatsappHref: string;
 }
 

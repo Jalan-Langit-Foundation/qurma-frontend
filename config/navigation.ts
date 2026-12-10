@@ -1,5 +1,6 @@
 import type { NavLink } from "@/types/navigation";
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "./contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { SITE_CONFIG } from "./site";
 
 export const ROUTES = {
@@ -8,12 +9,10 @@ export const ROUTES = {
   register: "/register",
   registerTerms: "/register/persetujuan",
   registerReview: "/register/rekap",
-
   initialDeposit: "/pendaftaran/setoran-awal",
   activationStatus: "/pendaftaran/status",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
-
   addDeposit: "/tabungan/setor",
   savingSchedule: "/tabungan/jadwal",
   savingPackages: "/tabungan/paket",

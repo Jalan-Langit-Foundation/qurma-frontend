@@ -293,7 +293,7 @@ const routes = {
           amount_behind: 0,
           months_ahead: 0,
         },
-        // null: frontend tetap menawarkan paket berikutnya dari katalog
+
         upgrade_suggestion: null,
       },
     }),

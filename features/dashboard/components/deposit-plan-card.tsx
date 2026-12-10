@@ -5,7 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { BentoCard } from "@/components/ui/bento-card";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DashboardView, PlanBar } from "../lib/dashboard-view";
+import type { DashboardView } from "../lib/dashboard-view";
+import type { PlanBar } from "../lib/view/plan-view";
 
 const HATCH = {
   backgroundImage:

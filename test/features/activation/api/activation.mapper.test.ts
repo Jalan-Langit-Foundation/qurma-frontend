@@ -25,7 +25,7 @@ describe("GET /registration/status", () => {
       latestSubmission: {
         id: 9,
         code: "TRX-20261208-0001",
-        // Endpoint registrasi tidak mengirim kind → setoran awal
+
         kind: "initial",
         method: "bsi",
         amount: 500_000,

@@ -1,8 +1,6 @@
-import {
-  buildWhatsappUrl,
-  toMemberMessageDetails,
-  WHATSAPP_MESSAGES,
-} from "@/config/contact";
+import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import type { MemberNavGroup } from "@/config/navigation";
 import { resolveUpgradeSuggestion } from "@/features/dashboard/lib/upgrade-offer";
 import type { DashboardInsights } from "@/features/dashboard/lib/types";

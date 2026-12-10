@@ -2,11 +2,8 @@ import * as React from "react";
 import { Clock } from "lucide-react";
 import { BentoCard } from "@/components/ui/bento-card";
 import { formatRupiah } from "@/lib/format";
-import {
-  toGaugeArcs,
-  type DashboardView,
-  type GaugeSegment,
-} from "../lib/dashboard-view";
+import type { DashboardView } from "../lib/dashboard-view";
+import { toGaugeArcs, type GaugeSegment } from "../lib/view/gauge-view";
 
 const ARC = "M 30 150 A 120 120 0 0 1 270 150";
 const GAP = 2;

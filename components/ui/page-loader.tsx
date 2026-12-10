@@ -49,8 +49,7 @@ function PageLoaderContent() {
 
   React.useLayoutEffect(() => {
     routeKeyRef.current = routeKey;
-    // Meninggalkan rute: batalkan timer & lupakan overlay rute ini, agar tidak
-    // muncul lagi saat kembali ke rute yang sama (mis. Jadwal → Ringkasan)
+
     return () => {
       clearTimers();
       setShownFor(null);
@@ -65,7 +64,6 @@ function PageLoaderContent() {
       const startedAt = routeKeyRef.current;
       timersRef.current.push(
         setTimeout(() => {
-          // Halaman sudah berganti → tidak perlu overlay
           if (routeKeyRef.current !== startedAt) return;
           setIsMounted(true);
           setShownFor(startedAt);

@@ -54,7 +54,7 @@ export async function updateProfileAction(
 
   try {
     const user = await updateProfile(parsed.data);
-    // Nama di dashboard & halaman lain ikut diperbarui
+
     refresh();
     return { ok: true, message: "Profil berhasil diperbarui.", data: user };
   } catch (error) {

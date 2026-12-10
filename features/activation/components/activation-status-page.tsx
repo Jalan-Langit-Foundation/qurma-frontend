@@ -4,11 +4,9 @@ import { WhatsappLink } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { buttonClassName } from "@/components/ui/button-styles";
 import { FormAlert } from "@/components/ui/form-alert";
-import {
-  CS_CONTACT,
-  toMemberMessageDetails,
-  WHATSAPP_MESSAGES,
-} from "@/config/contact";
+import { CS_CONTACT } from "@/config/contact";
+import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { ROUTES } from "@/config/navigation";
 import { PAYMENT_CHANNELS } from "@/config/payment";
 import { AuthFrame } from "@/features/auth";

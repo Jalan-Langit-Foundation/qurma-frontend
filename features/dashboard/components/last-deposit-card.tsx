@@ -2,7 +2,8 @@ import * as React from "react";
 import { BentoCard } from "@/components/ui/bento-card";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DashboardView, MonthBar } from "../lib/dashboard-view";
+import type { DashboardView } from "../lib/dashboard-view";
+import type { MonthBar } from "../lib/view/last-deposit-view";
 
 const STATUS_TEXT: Record<MonthBar["status"], string> = {
   paid: "lunas",

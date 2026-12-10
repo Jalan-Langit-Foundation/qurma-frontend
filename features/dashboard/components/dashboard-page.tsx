@@ -64,7 +64,7 @@ export async function DashboardPage({
     executionNote,
     submissions,
   );
-  // CTA setoran jadi kartu utama di bawah salam; CTA lain tetap di header
+
   const depositCta = view.cta.icon === "deposit" ? view.cta : null;
   const justSubmitted =
     submittedCode !== null &&
