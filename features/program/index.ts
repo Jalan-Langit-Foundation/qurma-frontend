@@ -3,20 +3,21 @@ export type {
   MonthString,
   ProgramInfo,
   ProgramSchedule,
-  RegistrationStatus,
+  EnrollmentStatus,
 } from "./lib/types";
 export { FALLBACK_SCHEDULE } from "./lib/fallback";
 
+// Tanggal & status yang ditetapkan CS QURMA
 export {
   getPaymentDeadline,
   isPastPaymentDeadline,
   type PaymentDeadline,
 } from "./lib/payment-deadline";
-export type { SavingRegistration } from "./lib/registration";
+export type { EnrollmentWindow } from "./lib/enrollment-window";
 
 // Komponen client
 export {
   ProgramProvider,
   useProgramSchedule,
-  useSavingRegistration,
+  useEnrollmentWindow,
 } from "./components/program-provider";

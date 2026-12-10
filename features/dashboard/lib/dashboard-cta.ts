@@ -9,6 +9,7 @@ import type { Saving } from "@/features/savings";
 export interface DashboardMember {
   name: string;
   email: string;
+  /** ID Peserta QURMA; ikut di pesan WhatsApp sebagai referensi CS */
   participantCode?: string | null;
 }
 
@@ -28,6 +29,7 @@ export function buildSavingCta(
   switch (saving.status) {
     case "active":
     case "overdue":
+      // Setoran diajukan dengan bukti di website, lalu dikonfirmasi ke CS
       return {
         label: "Tambah Setoran",
         href: ROUTES.addDeposit,
@@ -51,8 +53,8 @@ export function buildSavingCta(
   }
 }
 
-export function buildEmptyStateCta(registrationOpen: boolean): DashboardCta {
-  return registrationOpen
+export function buildEmptyStateCta(enrollmentOpen: boolean): DashboardCta {
+  return enrollmentOpen
     ? {
         label: "Mulai Tabungan",
         href: ROUTES.newSaving,

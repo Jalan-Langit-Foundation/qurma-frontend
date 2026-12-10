@@ -2,29 +2,29 @@
 
 import * as React from "react";
 import { FALLBACK_SCHEDULE } from "../lib/fallback";
-import type { SavingRegistration } from "../lib/registration";
+import type { EnrollmentWindow } from "../lib/enrollment-window";
 import type { ProgramSchedule } from "../lib/types";
 
 interface ProgramContextValue {
   schedule: ProgramSchedule;
   /** Status pendaftaran tabungan online (saklar .env + pengaturan admin) */
-  registration: SavingRegistration;
+  enrollment: EnrollmentWindow;
 }
 
 const ProgramContext = React.createContext<ProgramContextValue>({
   schedule: FALLBACK_SCHEDULE,
-  registration: { state: "not_opened" },
+  enrollment: { state: "not_opened" },
 });
 
 /** Bagikan jadwal program & status pendaftaran dari server ke komponen client. */
 export function ProgramProvider({
   schedule,
-  registration,
+  enrollment,
   children,
 }: ProgramContextValue & { children: React.ReactNode }) {
   const value = React.useMemo(
-    () => ({ schedule, registration }),
-    [schedule, registration],
+    () => ({ schedule, enrollment }),
+    [schedule, enrollment],
   );
   return (
     <ProgramContext.Provider value={value}>{children}</ProgramContext.Provider>
@@ -36,6 +36,6 @@ export function useProgramSchedule(): ProgramSchedule {
   return React.useContext(ProgramContext).schedule;
 }
 
-export function useSavingRegistration(): SavingRegistration {
-  return React.useContext(ProgramContext).registration;
+export function useEnrollmentWindow(): EnrollmentWindow {
+  return React.useContext(ProgramContext).enrollment;
 }

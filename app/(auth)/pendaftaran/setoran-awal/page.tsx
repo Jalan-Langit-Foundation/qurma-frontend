@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageLoader } from "@/components/ui/page-loader";
-import { InitialDepositPage } from "@/features/registration/server";
+import { InitialDepositPage } from "@/features/activation/server";
 
 export const metadata: Metadata = {
   title: "Setoran Awal",

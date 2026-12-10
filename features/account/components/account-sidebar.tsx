@@ -1,6 +1,6 @@
 import { ShieldCheck, UserRound } from "lucide-react";
 import { ACCOUNT_SECTION_IDS } from "@/config/navigation";
-import { getInitials } from "../lib/initials";
+import { getInitials } from "@/lib/initials";
 
 const SECTIONS = [
   { id: ACCOUNT_SECTION_IDS.personal, label: "Data Pribadi", icon: UserRound },

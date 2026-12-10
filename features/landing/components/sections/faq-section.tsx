@@ -17,7 +17,7 @@ export async function FaqSection() {
   const { label, headline, description, groups, contact } = buildFaqContent(
     packages,
     getPaymentDeadline(schedule),
-    env.savingRegistrationOpen,
+    env.enrollmentOpen,
   );
 
   return (

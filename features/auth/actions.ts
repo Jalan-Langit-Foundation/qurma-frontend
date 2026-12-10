@@ -11,7 +11,7 @@ import {
 } from "@/lib/server/session";
 import { zodFieldErrors } from "@/lib/validation";
 import { isPackageId } from "@/features/packages";
-import { getProgram, getSavingRegistration } from "@/features/program/server";
+import { getProgram, getEnrollmentWindow } from "@/features/program/server";
 import {
   createSaving,
   currentYearMonth,
@@ -44,6 +44,10 @@ function toActionError(error: unknown): AuthActionError {
   return { ok: false, message: toUserMessage(error) };
 }
 
+/**
+ * Login penabung.
+ * Sukses → token disimpan di cookie HttpOnly → redirect ke ?next= atau dashboard.
+ */
 export async function loginAction(
   input: LoginFormData,
   next: string | null,
@@ -63,6 +67,7 @@ export async function loginAction(
       password: parsed.data.password,
     });
 
+    // Admin mengelola data lewat panel Filament, bukan lewat website ini
     if (session.user.role === "admin") {
       await logoutRequest(session.token);
       const panelHint = serverEnv.adminPanelUrl
@@ -79,9 +84,16 @@ export async function loginAction(
     return toActionError(error);
   }
 
+  // redirect() harus di luar try/catch
   redirect(getSafeRedirectPath(next));
 }
 
+/**
+ * Konfirmasi Rekap Order ("Konfirmasi & Buat Akun"): buat akun berstatus
+ * pending (token langsung diberikan backend), simpan sesi, buat tabungan,
+ * lalu lanjut ke langkah 4 Setoran Awal. Akun aktif setelah Finance
+ * memverifikasi setoran awal.
+ */
 export async function registerOrderAction(
   order: RegisterOrder,
 ): Promise<AuthActionError> {
@@ -95,13 +107,13 @@ export async function registerOrderAction(
     return { ok: false, message: "Paket qurban tidak ditemukan." };
   }
 
-  const registration = await getSavingRegistration();
-  if (registration.state !== "open") {
+  const enrollment = await getEnrollmentWindow();
+  if (enrollment.state !== "open") {
     return {
       ok: false,
       message:
-        registration.state === "closed"
-          ? `Pendaftaran Tabungan Qurban sudah ditutup (batas pendaftaran: ${formatTanggal(registration.deadline)}).`
+        enrollment.state === "closed"
+          ? `Pendaftaran Tabungan Qurban sudah ditutup (batas pendaftaran: ${formatTanggal(enrollment.deadline)}).`
           : "Pendaftaran tabungan online belum dibuka. Silakan hubungi CS QURMA melalui WhatsApp.",
     };
   }
@@ -129,12 +141,14 @@ export async function registerOrderAction(
       sedekah_transfer_consent: consent.sedekahTransfer,
     });
     token = session.token;
-
+    // Akun baru → sesi bertahan 30 hari agar tidak langsung keluar
     await setSessionToken(token, { remember: true });
   } catch (error) {
     return toActionError(error);
   }
 
+  // Akun sudah dibuat. Bila tabungan gagal dibuat, langkah 4 menampilkan
+  // arahan menghubungi CS (pendaftaran tetap tersimpan).
   try {
     await createSaving(
       {

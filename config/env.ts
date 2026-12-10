@@ -63,12 +63,13 @@ const enableDesignSystemFlag = readFlag(
   "NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM",
   process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
 );
-const savingRegistrationOpenFlag = readFlag(
+const enrollmentOpenFlag = readFlag(
   "NEXT_PUBLIC_SAVING_REGISTRATION_OPEN",
   process.env.NEXT_PUBLIC_SAVING_REGISTRATION_OPEN,
 );
 
 const features = {
+  /** Halaman Profil Akun: PUT /user/profile, PUT /user/password */
   profile: readFlag(
     "NEXT_PUBLIC_FEATURE_PROFILE",
     process.env.NEXT_PUBLIC_FEATURE_PROFILE,
@@ -86,8 +87,10 @@ export const env = {
   siteUrl: readSiteUrl(),
 
   whatsappNumber: readWhatsappNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
+
   enableDesignSystem: !isProduction || enableDesignSystemFlag,
-  savingRegistrationOpen: savingRegistrationOpenFlag,
+
+  enrollmentOpen: enrollmentOpenFlag,
 
   features,
 } as const;

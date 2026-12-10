@@ -49,6 +49,18 @@ describe("PageLoader", () => {
     expect(overlay()).toBeNull();
   });
 
+  it("tidak muncul lagi saat kembali ke rute asal", () => {
+    const { rerender } = render(<App />);
+    fireEvent.click(screen.getByText("Jadwal"));
+    act(() => vi.advanceTimersByTime(200));
+
+    nav.pathname = "/tabungan/jadwal";
+    rerender(<App />);
+    nav.pathname = "/dashboard";
+    rerender(<App />);
+    expect(overlay()).toHaveClass("opacity-0", "pointer-events-none");
+  });
+
   it("tidak tertahan bila navigasi tidak pernah selesai", () => {
     render(<App />);
     fireEvent.click(screen.getByText("Jadwal"));

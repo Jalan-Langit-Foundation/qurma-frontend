@@ -5,7 +5,7 @@ import { PageLoader } from "@/components/ui/page-loader";
 import { SITE_CONFIG } from "@/config/site";
 import { PackagesProvider } from "@/features/packages";
 import { ProgramProvider } from "@/features/program";
-import { getProgram, getSavingRegistration } from "@/features/program/server";
+import { getProgram, getEnrollmentWindow } from "@/features/program/server";
 import { MOTION_BOOT_SCRIPT } from "@/lib/motion";
 
 import "./globals.css";
@@ -81,9 +81,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [program, registration] = await Promise.all([
+  const [program, enrollment] = await Promise.all([
     getProgram(),
-    getSavingRegistration(),
+    getEnrollmentWindow(),
   ]);
 
   return (
@@ -100,10 +100,7 @@ export default async function RootLayout({
         <PageLoader />
         <ScrollToTopOnRefresh />
         <PackagesProvider packages={program.packages}>
-          <ProgramProvider
-            schedule={program.schedule}
-            registration={registration}
-          >
+          <ProgramProvider schedule={program.schedule} enrollment={enrollment}>
             {children}
           </ProgramProvider>
         </PackagesProvider>

@@ -22,7 +22,7 @@ describe("config/env", () => {
       NEXT_PUBLIC_SAVING_REGISTRATION_OPEN: "true",
       NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: undefined,
     });
-    expect(env.savingRegistrationOpen).toBe(true);
+    expect(env.enrollmentOpen).toBe(true);
   });
 
   it("menolak URL tidak valid", async () => {

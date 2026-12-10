@@ -26,7 +26,7 @@ export interface ProgramSchedule {
 }
 
 /** Status pendaftaran tabungan dari backend */
-export interface RegistrationStatus {
+export interface EnrollmentStatus {
   open: boolean;
   /** Batas pendaftaran, "YYYY-MM-DD" */
   deadline: string;
@@ -36,7 +36,7 @@ export interface ProgramInfo {
   packages: readonly QurbanPackage[];
   schedule: ProgramSchedule;
   /** null bila API tidak bisa dihubungi */
-  registration: RegistrationStatus | null;
+  enrollment: EnrollmentStatus | null;
   /** Asal data: API atau cadangan lokal (config/program.ts) */
   source: "api" | "fallback";
 }

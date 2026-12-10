@@ -12,13 +12,13 @@ export interface SavingCta {
   note: string;
 }
 
-/** `registrationOpen`: saklar .env + status pendaftaran dari backend. */
+/** `enrollmentOpen`: saklar .env + status pendaftaran dari backend. */
 export function getSavingCta(
   pkg: QurbanPackage,
   plan: DepositPlan | null,
-  registrationOpen: boolean,
+  enrollmentOpen: boolean,
 ): SavingCta {
-  if (registrationOpen) {
+  if (enrollmentOpen) {
     const next = `${ROUTES.newSaving}?paket=${pkg.id}`;
     return {
       href: `${ROUTES.register}?next=${encodeURIComponent(next)}`,

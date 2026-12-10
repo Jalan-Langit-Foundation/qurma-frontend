@@ -36,12 +36,6 @@ function PageLoaderContent() {
   const searchParams = useSearchParams();
   const routeKey = `${pathname}?${searchParams.toString()}`;
 
-  /**
-   * Rute tempat overlay dimunculkan. Overlay hanya terlihat selama rute belum
-   * berganti, jadi begitu halaman baru tampil overlay otomatis hilang, tanpa
-   * perlu state "sembunyikan" yang bisa kalah urutan dengan timer tampil saat
-   * navigasi berjalan dalam transition.
-   */
   const [shownFor, setShownFor] = React.useState<string | null>(null);
   const [isMounted, setIsMounted] = React.useState(false);
   const isVisible = shownFor === routeKey;
@@ -55,7 +49,12 @@ function PageLoaderContent() {
 
   React.useLayoutEffect(() => {
     routeKeyRef.current = routeKey;
-    return clearTimers;
+    // Meninggalkan rute: batalkan timer & lupakan overlay rute ini, agar tidak
+    // muncul lagi saat kembali ke rute yang sama (mis. Jadwal → Ringkasan)
+    return () => {
+      clearTimers();
+      setShownFor(null);
+    };
   }, [routeKey, clearTimers]);
 
   React.useEffect(() => {

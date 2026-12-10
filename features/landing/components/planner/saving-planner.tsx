@@ -6,7 +6,7 @@ import {
   usePackages,
   type QurbanPackage,
 } from "@/features/packages";
-import { useSavingRegistration } from "@/features/program";
+import { useEnrollmentWindow } from "@/features/program";
 import {
   calculateDepositPlan,
   estimateDepositAmounts,
@@ -36,7 +36,7 @@ function SavingPlannerView({
 }: SavingPlannerViewProps) {
   const packages = usePackages();
   const savingWindow = useSavingWindow();
-  const registration = useSavingRegistration();
+  const enrollment = useEnrollmentWindow();
   const plan = calculateDepositPlan(selectedPackage.target, depositCount);
 
   const depositEstimates = React.useMemo(
@@ -44,12 +44,10 @@ function SavingPlannerView({
     [packages, depositCount],
   );
 
-  const cta = getSavingCta(
-    selectedPackage,
-    plan,
-    registration.state === "open",
-  );
+  const cta = getSavingCta(selectedPackage, plan, enrollment.state === "open");
 
+  // Simulasi tetap tampil walau pendaftaran ditutup (CTA beralih ke WhatsApp CS);
+  // kalkulator hanya diganti panel setelah batas pelunasan terlewati.
   const closed = savingWindow === "closed";
 
   return (

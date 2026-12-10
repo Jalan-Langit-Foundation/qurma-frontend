@@ -17,4 +17,4 @@ export {
 } from "./api/savings.dto";
 
 export { NewSavingPage } from "./components/new-saving-page";
-export { RegistrationClosed } from "./components/registration-closed";
+export { EnrollmentClosed } from "./components/enrollment-closed";

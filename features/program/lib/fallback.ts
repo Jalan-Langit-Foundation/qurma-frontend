@@ -16,6 +16,6 @@ export const FALLBACK_SCHEDULE: ProgramSchedule = {
 export const FALLBACK_PROGRAM: ProgramInfo = {
   packages: FALLBACK_PACKAGES,
   schedule: FALLBACK_SCHEDULE,
-  registration: null,
+  enrollment: null,
   source: "fallback",
 };

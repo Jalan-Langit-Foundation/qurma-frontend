@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageLoader } from "@/components/ui/page-loader";
-import { RegistrationStatusPage } from "@/features/registration/server";
+import { ActivationStatusPage } from "@/features/activation/server";
 
 export const metadata: Metadata = {
   title: "Status Pendaftaran",
@@ -16,7 +16,7 @@ export default function Page({
 }) {
   return (
     <Suspense fallback={<PageLoader />}>
-      <RegistrationStatusPage searchParams={searchParams} />
+      <ActivationStatusPage searchParams={searchParams} />
     </Suspense>
   );
 }

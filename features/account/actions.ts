@@ -5,7 +5,6 @@ import { env } from "@/config/env";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
 import { zodFieldErrors } from "@/lib/validation";
 import { changePassword, updateProfile } from "./api/account.api";
-import { dismissUpgradePromo } from "./api/upgrade-promo";
 import {
   changePasswordSchema,
   profileSchema,
@@ -55,7 +54,7 @@ export async function updateProfileAction(
 
   try {
     const user = await updateProfile(parsed.data);
-
+    // Nama di dashboard & halaman lain ikut diperbarui
     refresh();
     return { ok: true, message: "Profil berhasil diperbarui.", data: user };
   } catch (error) {
@@ -88,9 +87,4 @@ export async function changePasswordAction(
   } catch (error) {
     return toFailure(error);
   }
-}
-
-/** Tutup banner upgrade di sidebar sampai login berikutnya. */
-export async function dismissUpgradePromoAction(): Promise<void> {
-  await dismissUpgradePromo();
 }

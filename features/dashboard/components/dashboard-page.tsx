@@ -4,7 +4,7 @@ import { MemberContainer } from "@/components/layout";
 import { FormAlert } from "@/components/ui/form-alert";
 import { getPaymentSubmissions } from "@/features/payments/server";
 import { getExecutionNote } from "@/features/fulfillment/server";
-import { getProgram, getSavingRegistration } from "@/features/program/server";
+import { getProgram, getEnrollmentWindow } from "@/features/program/server";
 import { getSavingLedger } from "@/features/savings/server";
 import { buildDashboardView, getFirstName } from "../lib/dashboard-view";
 import { loadDashboard } from "../lib/load-dashboard";
@@ -18,6 +18,10 @@ import { MyPackageCard } from "./my-package-card";
 import { PaymentHistoryCard } from "./payment-history-card";
 import { ProgressGaugeCard } from "./progress-gauge-card";
 
+/**
+ * Halaman /dashboard (Ringkasan). Jadwal setoran dan perbandingan paket
+ * punya halaman sendiri: /tabungan/jadwal dan /tabungan/paket.
+ */
 export async function DashboardPage({
   searchParams,
 }: {
@@ -33,7 +37,7 @@ export async function DashboardPage({
     typeof params.setoran === "string" ? params.setoran : null;
 
   if (!saving) {
-    const registration = await getSavingRegistration();
+    const enrollment = await getEnrollmentWindow();
     return (
       <MemberContainer>
         <DashboardGreeting
@@ -41,7 +45,7 @@ export async function DashboardPage({
           subtitle="Selamat datang di area penabung QURMA."
         />
         <div className="mt-8">
-          <EmptySavingState packages={packages} registration={registration} />
+          <EmptySavingState packages={packages} enrollment={enrollment} />
         </div>
       </MemberContainer>
     );

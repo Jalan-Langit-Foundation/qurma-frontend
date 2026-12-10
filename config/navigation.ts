@@ -8,10 +8,12 @@ export const ROUTES = {
   register: "/register",
   registerTerms: "/register/persetujuan",
   registerReview: "/register/rekap",
+
   initialDeposit: "/pendaftaran/setoran-awal",
-  registrationStatus: "/pendaftaran/status",
+  activationStatus: "/pendaftaran/status",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
+
   addDeposit: "/tabungan/setor",
   savingSchedule: "/tabungan/jadwal",
   savingPackages: "/tabungan/paket",

@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/features/auth/server";
 import { ROUTES } from "@/config/navigation";
 import { isPackageId } from "@/features/packages";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
-import { getProgram, getSavingRegistration } from "@/features/program/server";
+import { getProgram, getEnrollmentWindow } from "@/features/program/server";
 import { formatTanggal } from "@/lib/format";
 import { createSaving } from "./api/savings.api";
 import {
@@ -30,18 +30,18 @@ export async function createSavingAction(input: {
   qurbanFor: string;
   mudhohiName: string;
 }): Promise<CreateSavingActionError> {
-  const registration = await getSavingRegistration();
-  if (registration.state === "not_opened") {
+  const enrollment = await getEnrollmentWindow();
+  if (enrollment.state === "not_opened") {
     return {
       ok: false,
       message:
         "Pendaftaran tabungan online belum dibuka. Silakan hubungi CS QURMA melalui WhatsApp.",
     };
   }
-  if (registration.state === "closed") {
+  if (enrollment.state === "closed") {
     return {
       ok: false,
-      message: `Pendaftaran Tabungan Qurban sudah ditutup (batas pendaftaran: ${formatTanggal(registration.deadline)}).`,
+      message: `Pendaftaran Tabungan Qurban sudah ditutup (batas pendaftaran: ${formatTanggal(enrollment.deadline)}).`,
     };
   }
 
@@ -73,6 +73,7 @@ export async function createSavingAction(input: {
     };
   }
 
+  // Atas nama sendiri → nama mudhohi = nama akun saat ini
   const user =
     mudhohi.data.qurban_for === "self" ? await getCurrentUser() : null;
   const mudhohiName = resolveMudhohiName(
