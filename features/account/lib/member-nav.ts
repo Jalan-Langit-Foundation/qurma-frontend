@@ -1,4 +1,3 @@
-import type { FeatureName } from "@/config/env";
 import type {
   MemberNavGroup,
   MemberNavIcon,
@@ -51,7 +50,7 @@ function resolveLink(
         ? null
         : item.href(savingId)
       : item.href;
-
+  // Tautan ke anchor (#jadwal, #paket) tidak ikut menandai halaman aktif
   const ownPath =
     typeof item.href === "string" && !item.href.includes("#")
       ? [item.href]
@@ -70,17 +69,14 @@ function resolveLink(
   };
 }
 
-/** Susun menu sidebar dari config + kondisi tabungan + saklar fitur. */
+/** Susun menu sidebar dari config + kondisi tabungan. */
 export function buildMemberNav(
   groups: readonly MemberNavGroup[],
   ctx: MemberNavContext,
-  features: Readonly<Record<FeatureName, boolean>>,
 ): MemberNavSection[] {
   const sections = groups.map((group) => ({
     label: group.label,
-    links: group.items
-      .filter((item) => !item.feature || features[item.feature])
-      .flatMap((item) => resolveLink(item, ctx) ?? []),
+    links: group.items.flatMap((item) => resolveLink(item, ctx) ?? []),
   }));
 
   return [

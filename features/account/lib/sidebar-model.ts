@@ -3,7 +3,6 @@ import {
   toMemberMessageDetails,
   WHATSAPP_MESSAGES,
 } from "@/config/contact";
-import type { FeatureName } from "@/config/env";
 import type { MemberNavGroup } from "@/config/navigation";
 import { resolveUpgradeSuggestion } from "@/features/dashboard/lib/upgrade-offer";
 import type { DashboardInsights } from "@/features/dashboard/lib/types";
@@ -29,7 +28,6 @@ export interface SidebarModelInput {
   insights: Pick<DashboardInsights, "upgradeSuggestion"> | null;
   packages: readonly QurbanPackage[];
   navGroups: readonly MemberNavGroup[];
-  features: Readonly<Record<FeatureName, boolean>>;
   promoDismissed: boolean;
   collapsed: boolean;
 }
@@ -57,7 +55,6 @@ export function buildSidebarModel({
   insights,
   packages,
   navGroups,
-  features,
   promoDismissed,
   collapsed,
 }: SidebarModelInput): SidebarModel {
@@ -67,11 +64,7 @@ export function buildSidebarModel({
 
   return {
     user: { name: user.name, email: user.email },
-    sections: buildMemberNav(
-      navGroups,
-      buildNavContext(saving, helpHref),
-      features,
-    ),
+    sections: buildMemberNav(navGroups, buildNavContext(saving, helpHref)),
     promo:
       suggestion && !promoDismissed ? toUpgradePromo(suggestion, member) : null,
     initialCollapsed: collapsed,

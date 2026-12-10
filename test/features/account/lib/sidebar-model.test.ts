@@ -6,11 +6,6 @@ import type { Saving } from "@/features/savings";
 import { buildJourneyStepsFromStage } from "@/features/savings/lib/journey";
 
 const user = { name: "Budi Santoso", email: "budi@mail.com" };
-const features = {
-  profile: false,
-  transactions: false,
-  dashboardSummary: true,
-};
 
 const saving = (patch: Partial<Saving> = {}): Saving => ({
   id: 7,
@@ -42,7 +37,6 @@ const build = (patch: Partial<Parameters<typeof buildSidebarModel>[0]> = {}) =>
     insights: null,
     packages: FALLBACK_PACKAGES,
     navGroups: MEMBER_NAV_GROUPS,
-    features,
     promoDismissed: false,
     collapsed: false,
     ...patch,

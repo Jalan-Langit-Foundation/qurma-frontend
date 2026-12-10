@@ -1,4 +1,5 @@
-import { MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { WhatsappLink } from "@/components/layout";
 import { BentoCard } from "@/components/ui/bento-card";
 import { CS_CONTACT, WHATSAPP_MESSAGES } from "@/config/contact";
@@ -6,6 +7,7 @@ import { SubmissionStatusBadge } from "@/features/payments";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DashboardView } from "../lib/dashboard-view";
+import { DEPOSIT_HISTORY, PAYMENT_HISTORY } from "../lib/history-copy";
 
 export function PaymentHistoryCard({
   data,
@@ -13,15 +15,24 @@ export function PaymentHistoryCard({
   className,
 }: {
   data: DashboardView["payments"];
-  /** ID Transaksi yang baru dikirim (disorot) */
   highlightCode?: string | null;
   className?: string;
 }) {
   return (
     <BentoCard
-      title="Riwayat Pembayaran"
-      description="Saldo hanya bertambah dari pembayaran berstatus Terverifikasi."
-      className={className}
+      id={PAYMENT_HISTORY.anchor}
+      title={PAYMENT_HISTORY.title}
+      description={PAYMENT_HISTORY.description}
+      className={cn("scroll-mt-6", className)}
+      action={
+        <Link
+          href={DEPOSIT_HISTORY.href}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full text-xs font-semibold text-brand-strong hover:underline focus-ring"
+        >
+          {DEPOSIT_HISTORY.title}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      }
     >
       {data.items.length === 0 ? (
         <p className="text-sm text-body">

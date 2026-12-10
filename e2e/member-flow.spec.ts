@@ -91,6 +91,14 @@ test.describe("Area penabung", () => {
       page.getByText(/menunggu verifikasi Finance, belum dihitung di saldo/),
     ).toBeVisible();
 
+    // Riwayat Pembayaran (pengajuan) ↔ Riwayat Setoran (dana masuk saldo)
+    await history.getByRole("link", { name: "Riwayat Setoran" }).click();
+    await expect(page).toHaveURL("/tabungan/jadwal#riwayat-setoran");
+    const deposits = page.getByRole("region", { name: "Riwayat Setoran" });
+    await expect(deposits.getByText("TRX-20261105-0001")).toBeVisible();
+    await deposits.getByRole("link", { name: "Riwayat Pembayaran" }).click();
+    await expect(page).toHaveURL("/dashboard#riwayat-pembayaran");
+
     await ctaCard.getByRole("link", { name: "Tambah Setoran" }).click();
     await expect(page).toHaveURL("/tabungan/setor");
     await expect(

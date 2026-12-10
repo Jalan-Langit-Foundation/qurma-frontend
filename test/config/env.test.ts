@@ -43,7 +43,6 @@ describe("config/env", () => {
   it("fitur yang menunggu backend default mati, ringkasan dashboard default menyala", async () => {
     const env = await loadEnv({ NEXT_PUBLIC_SITE_URL: "https://qurma.id" });
     expect(env.features.profile).toBe(false);
-    expect(env.features.transactions).toBe(false);
     expect(env.features.dashboardSummary).toBe(true);
   });
 
@@ -61,7 +60,7 @@ describe("config/env", () => {
       NEXT_PUBLIC_FEATURE_PROFILE: "true",
     });
     expect(env.features.profile).toBe(true);
-    expect(env.features.transactions).toBe(false);
+    expect(env.features.dashboardSummary).toBe(true);
   });
 
   it("nomor WhatsApp dirapikan ke format 62…", async () => {

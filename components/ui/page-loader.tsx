@@ -36,9 +36,15 @@ function PageLoaderContent() {
   const searchParams = useSearchParams();
   const routeKey = `${pathname}?${searchParams.toString()}`;
 
-  const [prevRouteKey, setPrevRouteKey] = React.useState(routeKey);
+  /**
+   * Rute tempat overlay dimunculkan. Overlay hanya terlihat selama rute belum
+   * berganti, jadi begitu halaman baru tampil overlay otomatis hilang, tanpa
+   * perlu state "sembunyikan" yang bisa kalah urutan dengan timer tampil saat
+   * navigasi berjalan dalam transition.
+   */
+  const [shownFor, setShownFor] = React.useState<string | null>(null);
   const [isMounted, setIsMounted] = React.useState(false);
-  const [isVisible, setIsVisible] = React.useState(false);
+  const isVisible = shownFor === routeKey;
   const timersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
   const routeKeyRef = React.useRef(routeKey);
 
@@ -46,11 +52,6 @@ function PageLoaderContent() {
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
   }, []);
-
-  if (prevRouteKey !== routeKey) {
-    setPrevRouteKey(routeKey);
-    setIsVisible(false);
-  }
 
   React.useLayoutEffect(() => {
     routeKeyRef.current = routeKey;
@@ -65,11 +66,12 @@ function PageLoaderContent() {
       const startedAt = routeKeyRef.current;
       timersRef.current.push(
         setTimeout(() => {
+          // Halaman sudah berganti → tidak perlu overlay
           if (routeKeyRef.current !== startedAt) return;
           setIsMounted(true);
-          setIsVisible(true);
+          setShownFor(startedAt);
         }, SHOW_DELAY_MS),
-        setTimeout(() => setIsVisible(false), SAFETY_TIMEOUT_MS),
+        setTimeout(() => setShownFor(null), SAFETY_TIMEOUT_MS),
       );
     };
 

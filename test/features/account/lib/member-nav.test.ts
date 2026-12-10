@@ -1,18 +1,12 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MEMBER_NAV_GROUPS, type MemberNavGroup } from "@/config/navigation";
+import { MEMBER_NAV_GROUPS } from "@/config/navigation";
 import {
   buildMemberNav,
   isMemberNavLinkActive,
   type MemberNavContext,
 } from "@/features/account/lib/member-nav";
-
-const allOff = {
-  profile: false,
-  transactions: false,
-  dashboardSummary: false,
-};
 
 const withSaving: MemberNavContext = {
   savingId: 7,
@@ -22,7 +16,7 @@ const withSaving: MemberNavContext = {
 };
 
 const links = (ctx: MemberNavContext, groups = MEMBER_NAV_GROUPS) =>
-  buildMemberNav(groups, ctx, allOff).flatMap((section) => section.links);
+  buildMemberNav(groups, ctx).flatMap((section) => section.links);
 
 describe("buildMemberNav", () => {
   it("punya tabungan → menu lengkap + badge bulan setoran berikutnya", () => {
@@ -69,7 +63,7 @@ describe("buildMemberNav", () => {
   });
 
   it("grup Bantuan berisi tautan WhatsApp CS", () => {
-    const sections = buildMemberNav(MEMBER_NAV_GROUPS, withSaving, allOff);
+    const sections = buildMemberNav(MEMBER_NAV_GROUPS, withSaving);
     expect(sections.map((section) => section.label)).toEqual([
       "Tabungan",
       "Bantuan",
@@ -78,28 +72,6 @@ describe("buildMemberNav", () => {
       external: true,
       href: withSaving.helpHref,
     });
-  });
-
-  it("menu dengan saklar fitur hanya tampil bila fiturnya menyala", () => {
-    const groups: MemberNavGroup[] = [
-      {
-        label: "Tabungan",
-        items: [
-          {
-            id: "baru",
-            label: "Baru",
-            href: "/dashboard",
-            icon: "receipt",
-            feature: "profile",
-          },
-        ],
-      },
-    ];
-    expect(links(withSaving, groups).map((link) => link.id)).toEqual(["chat"]);
-    expect(
-      buildMemberNav(groups, withSaving, { ...allOff, profile: true })[0]
-        ?.links,
-    ).toHaveLength(1);
   });
 });
 

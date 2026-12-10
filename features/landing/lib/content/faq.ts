@@ -30,9 +30,13 @@ const cancellationAnswer = (deadline: string) =>
 const unpaidAnswer = (deadline: string) =>
   `Jika tabungan belum lunas pada ${deadline}, saldo terverifikasi dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} sesuai persetujuan khusus yang Anda centang saat pendaftaran. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama Anda. Agar tidak terjadi, hubungi CS QURMA untuk menyusun ulang rencana setoran sebelum batas pelunasan.`;
 
+/**
+ * Jawaban seputar saldo & setoran mengikuti fitur yang benar-benar ada:
+ * dashboard akun hanya tersedia bila pendaftaran website dibuka.
+ */
 const saldoAnswer = (memberArea: boolean) =>
   memberArea
-    ? "Masuk ke akun QURMA. Di dashboard Ringkasan tampil saldo terverifikasi, progres tabungan, dan Riwayat Pembayaran beserta statusnya: Menunggu Verifikasi, Perlu Klarifikasi, atau Terverifikasi. Saldo hanya bertambah setelah Finance memastikan dana masuk. Ada pertanyaan? Tekan tombol WhatsApp di dashboard untuk menghubungi CS QURMA."
+    ? "Masuk ke akun QURMA. Di dashboard Ringkasan tampil saldo terverifikasi, progres tabungan, dan Riwayat Pembayaran, yaitu bukti yang Anda ajukan beserta statusnya: Menunggu Verifikasi, Perlu Klarifikasi, atau Terverifikasi. Saldo hanya bertambah setelah Finance memastikan dana masuk; dana tersebut tercatat di Riwayat Setoran pada halaman Jadwal. Ada pertanyaan? Tekan tombol WhatsApp di dashboard untuk menghubungi CS QURMA."
     : "Untuk tahap awal, informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp setelah setoran Anda diverifikasi tim Finance. Cukup kirim pesan ke CS dengan nama sesuai pendaftaran.";
 
 const addDepositItem = (memberArea: boolean): AccordionItem[] =>

@@ -26,6 +26,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (isGuestOnly(pathname) && hasSession) {
+    // Sudah masuk: lanjutkan ke tujuan ?next (hanya path internal), selain itu dashboard
     const next = getSafeRedirectPath(request.nextUrl.searchParams.get("next"));
     return NextResponse.redirect(new URL(next, request.url));
   }
@@ -41,7 +42,6 @@ export const config = {
     "/qurban/:path*",
     "/report/:path*",
     "/akun/:path*",
-    "/transaksi/:path*",
     "/login",
     "/register/:path*",
   ],

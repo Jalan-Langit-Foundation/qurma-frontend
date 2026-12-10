@@ -1,7 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
-import { env } from "@/config/env";
 import { MEMBER_NAV_GROUPS } from "@/config/navigation";
 import { getCurrentUser } from "@/features/auth/server";
 import { loadDashboard } from "@/features/dashboard/server";
@@ -38,7 +37,6 @@ export async function getSidebarModel(): Promise<SidebarModel> {
     insights,
     packages,
     navGroups: MEMBER_NAV_GROUPS,
-    features: env.features,
     promoDismissed,
     collapsed: store.get(SIDEBAR_COOKIE)?.value === SIDEBAR_COLLAPSED,
   });

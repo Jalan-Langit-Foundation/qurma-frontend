@@ -3,12 +3,7 @@ import { redirect } from "next/navigation";
 import { ROUTES } from "@/config/navigation";
 import { getSessionToken } from "@/lib/server/session";
 import { ApiError } from "./api-error";
-import {
-  backendRequest,
-  backendRequestWithMeta,
-  type BackendRequestOptions,
-  type BackendResult,
-} from "./backend-client";
+import { backendRequest, type BackendRequestOptions } from "./backend-client";
 
 type AuthedOptions = Omit<BackendRequestOptions, "token">;
 
@@ -31,15 +26,6 @@ export function authedRequest<T>(
   options: AuthedOptions = {},
 ): Promise<T> {
   return withSession((token) => backendRequest<T>(path, { ...options, token }));
-}
-
-export function authedRequestWithMeta<T, M = unknown>(
-  path: string,
-  options: AuthedOptions = {},
-): Promise<BackendResult<T, M>> {
-  return withSession((token) =>
-    backendRequestWithMeta<T, M>(path, { ...options, token }),
-  );
 }
 
 export async function nullIfNotFound<T>(

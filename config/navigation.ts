@@ -1,4 +1,3 @@
-import type { FeatureName } from "./env";
 import type { NavLink } from "@/types/navigation";
 import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "./contact";
 import { SITE_CONFIG } from "./site";
@@ -22,7 +21,6 @@ export const ROUTES = {
   account: "/akun",
   terms: "/syarat-ketentuan",
   fullPayment: "/tunaikan-qurbanmu",
-  transactions: "/transaksi",
 } as const;
 
 export const PROTECTED_ROUTE_PREFIXES = [
@@ -32,7 +30,6 @@ export const PROTECTED_ROUTE_PREFIXES = [
   "/qurban",
   "/report",
   ROUTES.account,
-  ROUTES.transactions,
 ] as const;
 
 export const GUEST_ONLY_ROUTES = [
@@ -100,7 +97,6 @@ export interface MemberNavItem {
   lockedHint?: string;
   /** Badge bulan setoran berikutnya */
   showNextMonth?: boolean;
-  feature?: FeatureName;
   activePrefixes?: readonly string[];
 }
 

@@ -64,7 +64,7 @@ describe("proxy", () => {
     expect(location(proxy(request("/login")))).toBeNull();
   });
 
-  it.each(["/akun", "/transaksi?page=2"])(
+  it.each(["/akun", "/tabungan/setor?x=1"])(
     "halaman member baru %s juga dijaga",
     (path) => {
       expect(location(proxy(request(path)))).toMatch(/\/login\?next=/);

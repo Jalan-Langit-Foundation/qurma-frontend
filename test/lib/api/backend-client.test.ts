@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/api-error";
-import {
-  backendRequest,
-  backendRequestWithMeta,
-} from "@/lib/api/backend-client";
+import { backendRequest } from "@/lib/api/backend-client";
 import { serverEnv } from "@/lib/server/env";
 
 const API = serverEnv.apiBaseUrl;
@@ -163,43 +160,17 @@ describe("backendRequest", () => {
   });
 });
 
-describe("backendRequestWithMeta", () => {
-  it("mengembalikan data beserta meta yang sejajar dengan data", async () => {
-    mockFetch(async () =>
-      jsonResponse(200, {
-        success: true,
-        message: "Daftar transaksi",
-        data: { total_amount: 920_000, transactions: [] },
-        meta: { current_page: 1, per_page: 2, total: 4, last_page: 2 },
-      }),
-    );
-
-    const result = await backendRequestWithMeta("/transactions");
-    expect(result).toEqual({
-      data: { total_amount: 920_000, transactions: [] },
-      meta: { current_page: 1, per_page: 2, total: 4, last_page: 2 },
-    });
-  });
-
-  it("tanpa meta → meta null", async () => {
-    mockFetch(async () =>
-      jsonResponse(200, { success: true, message: "OK", data: { id: 1 } }),
-    );
-    expect((await backendRequestWithMeta("/auth/me")).meta).toBeNull();
-  });
-});
-
 describe("backendRequest query", () => {
   it("menambahkan query dan mengabaikan nilai kosong", async () => {
     const fetchMock = mockFetch(async () =>
       jsonResponse(200, { success: true, message: "ok", data: {} }),
     );
 
-    await backendRequest("/transactions", {
+    await backendRequest("/savings", {
       query: { page: 2, per_page: 10, saving_id: undefined },
     });
 
     const [url] = fetchMock.mock.calls[0] as [string];
-    expect(url).toBe(`${API}/transactions?page=2&per_page=10`);
+    expect(url).toBe(`${API}/savings?page=2&per_page=10`);
   });
 });
