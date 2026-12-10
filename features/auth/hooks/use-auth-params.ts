@@ -7,5 +7,6 @@ export function useAuthParams() {
   return {
     next: searchParams.get("next"),
     expired: searchParams.get("expired") === "1",
+    passwordReset: searchParams.get("reset") === "1",
   };
 }

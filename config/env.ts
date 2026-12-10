@@ -46,6 +46,7 @@ function readWhatsappNumber(raw: string | undefined): string {
   return number;
 }
 
+/** "true" | "false" | kosong (= `fallback`). Nilai lain dianggap salah ketik dan ditolak. */
 function readFlag(
   name: string,
   value: string | undefined,
@@ -59,6 +60,7 @@ function readFlag(
   );
 }
 
+// process.env.NEXT_PUBLIC_* harus ditulis lengkap agar diganti nilainya saat build
 const enableDesignSystemFlag = readFlag(
   "NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM",
   process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
@@ -69,7 +71,11 @@ const enrollmentOpenFlag = readFlag(
 );
 
 const features = {
-  /** Halaman Profil Akun: PUT /user/profile, PUT /user/password */
+  passwordReset: readFlag(
+    "NEXT_PUBLIC_FEATURE_PASSWORD_RESET",
+    process.env.NEXT_PUBLIC_FEATURE_PASSWORD_RESET,
+  ),
+
   profile: readFlag(
     "NEXT_PUBLIC_FEATURE_PROFILE",
     process.env.NEXT_PUBLIC_FEATURE_PROFILE,

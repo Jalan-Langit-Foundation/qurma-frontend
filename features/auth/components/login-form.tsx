@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock, Mail } from "lucide-react";
@@ -10,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { ROUTES } from "@/config/navigation";
 import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { FIELD_LIMITS } from "@/lib/validation";
@@ -24,12 +26,28 @@ const EXPIRED_FEEDBACK = {
   message: "Sesi Anda telah berakhir. Silakan masuk kembali.",
 } as const;
 
+const PASSWORD_RESET_FEEDBACK = {
+  variant: "success",
+  message: "Kata sandi baru tersimpan. Silakan masuk dengan kata sandi baru.",
+} as const;
+
 interface LoginFormViewProps {
   next: string | null;
   expired: boolean;
+  passwordReset: boolean;
+  /** Saklar NEXT_PUBLIC_FEATURE_PASSWORD_RESET: halaman lupa sandi vs WhatsApp CS */
+  passwordResetEnabled: boolean;
 }
 
-function LoginFormView({ next, expired }: LoginFormViewProps) {
+const FORGOT_LINK_CLASS =
+  "rounded text-sm font-semibold text-brand-strong hover:underline focus-ring";
+
+function LoginFormView({
+  next,
+  expired,
+  passwordReset,
+  passwordResetEnabled,
+}: LoginFormViewProps) {
   const {
     register,
     handleSubmit,
@@ -41,11 +59,16 @@ function LoginFormView({ next, expired }: LoginFormViewProps) {
   });
 
   const { feedback, clearFeedback, run } = useActionFeedback({
-    initial: expired ? EXPIRED_FEEDBACK : null,
+    initial: passwordReset
+      ? PASSWORD_RESET_FEEDBACK
+      : expired
+        ? EXPIRED_FEEDBACK
+        : null,
     setError,
     fields: FIELDS,
   });
 
+  // Bila berhasil, action langsung mengarahkan ke dashboard
   const onSubmit = (data: LoginFormData) => run(() => loginAction(data, next));
 
   return (
@@ -104,13 +127,19 @@ function LoginFormView({ next, expired }: LoginFormViewProps) {
           />
 
           {/* Reset kata sandi belum tersedia di API → dibantu admin via WhatsApp */}
-          <WhatsappLink
-            message={WHATSAPP_MESSAGES.forgotPassword}
-            srHint="hubungi CS QURMA via WhatsApp, tab baru"
-            className="rounded text-sm font-semibold text-brand-strong hover:underline focus-ring"
-          >
-            Lupa kata sandi?
-          </WhatsappLink>
+          {passwordResetEnabled ? (
+            <Link href={ROUTES.forgotPassword} className={FORGOT_LINK_CLASS}>
+              Lupa kata sandi?
+            </Link>
+          ) : (
+            <WhatsappLink
+              message={WHATSAPP_MESSAGES.forgotPassword}
+              srHint="hubungi CS QURMA via WhatsApp, tab baru"
+              className={FORGOT_LINK_CLASS}
+            >
+              Lupa kata sandi?
+            </WhatsappLink>
+          )}
         </div>
 
         <Button
@@ -127,15 +156,39 @@ function LoginFormView({ next, expired }: LoginFormViewProps) {
   );
 }
 
-function LoginFormWithParams() {
-  const { next, expired } = useAuthParams();
-  return <LoginFormView next={next} expired={expired} />;
+function LoginFormWithParams({
+  passwordResetEnabled,
+}: {
+  passwordResetEnabled: boolean;
+}) {
+  const { next, expired, passwordReset } = useAuthParams();
+  return (
+    <LoginFormView
+      next={next}
+      expired={expired}
+      passwordReset={passwordReset}
+      passwordResetEnabled={passwordResetEnabled}
+    />
+  );
 }
 
-export function LoginForm() {
+export function LoginForm({
+  passwordResetEnabled = false,
+}: {
+  passwordResetEnabled?: boolean;
+}) {
   return (
-    <React.Suspense fallback={<LoginFormView next={null} expired={false} />}>
-      <LoginFormWithParams />
+    <React.Suspense
+      fallback={
+        <LoginFormView
+          next={null}
+          expired={false}
+          passwordReset={false}
+          passwordResetEnabled={passwordResetEnabled}
+        />
+      }
+    >
+      <LoginFormWithParams passwordResetEnabled={passwordResetEnabled} />
     </React.Suspense>
   );
 }

@@ -13,7 +13,11 @@ export const metadata: Metadata = {
   description: "Pilih paket qurban dan bulan mulai menabung.",
 };
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const enrollment = await getEnrollmentWindow();
 
   if (enrollment.state === "closed") {
@@ -41,7 +45,7 @@ export default async function Page() {
 
   return (
     <Suspense fallback={<MemberPageSkeleton />}>
-      <NewSavingPage />
+      <NewSavingPage searchParams={searchParams} />
     </Suspense>
   );
 }

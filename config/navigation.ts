@@ -9,10 +9,15 @@ export const ROUTES = {
   register: "/register",
   registerTerms: "/register/persetujuan",
   registerReview: "/register/rekap",
+  /** Langkah 4: butuh sesi (akun dibuat di langkah 3), bukan halaman tamu */
   initialDeposit: "/pendaftaran/setoran-awal",
   activationStatus: "/pendaftaran/status",
+  forgotPassword: "/lupa-kata-sandi",
+  /** Path tetap: dipakai backend di tautan email reset kata sandi */
+  resetPassword: "/reset-password",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
+  /** Tambah Setoran (unggah bukti, menunggu verifikasi Finance) */
   addDeposit: "/tabungan/setor",
   savingSchedule: "/tabungan/jadwal",
   savingPackages: "/tabungan/paket",
@@ -35,6 +40,7 @@ export const PROTECTED_ROUTE_PREFIXES = [
 
 export const GUEST_ONLY_ROUTES = [
   ROUTES.login,
+  ROUTES.forgotPassword,
   ROUTES.register,
   ROUTES.registerTerms,
   ROUTES.registerReview,

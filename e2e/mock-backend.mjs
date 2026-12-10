@@ -9,7 +9,9 @@ const USER = {
   phone: "081234567890",
   role: "user",
 };
-const PASSWORD = "rahasia123";
+let PASSWORD = "rahasia123";
+/** Token yang "dikirim" lewat email lupa kata sandi (e2e) */
+const RESET_TOKEN = "reset-token-e2e";
 let lastRegistration = null;
 let lastSavingRequest = null;
 let lastInitialDeposit = null;
@@ -188,6 +190,40 @@ const routes = {
     tokens.add(token);
     return [200, ok({ token, user: USER }, "Login berhasil")];
   },
+  "POST /api/auth/forgot-password": async (req) => {
+    const { email } = await readJson(req);
+    if (!email) {
+      return [
+        422,
+        {
+          success: false,
+          message: "Data tidak valid",
+          errors: { email: ["Email wajib diisi"] },
+        },
+      ];
+    }
+    return [
+      200,
+      { success: true, message: "Jika email terdaftar, tautan telah dikirim." },
+    ];
+  },
+  "POST /api/auth/reset-password": async (req) => {
+    const body = await readJson(req);
+    if (body.token !== RESET_TOKEN || body.email !== USER.email) {
+      return [
+        422,
+        {
+          success: false,
+          message: "Data tidak valid",
+          errors: {
+            token: ["Tautan atur ulang tidak valid atau sudah kedaluwarsa."],
+          },
+        },
+      ];
+    }
+    PASSWORD = body.password;
+    return [200, { success: true, message: "Kata sandi berhasil diubah." }];
+  },
   "POST /api/auth/register": async (req) => {
     const body = await readJson(req);
     if (body.email === "sudah@mail.com") {
@@ -293,7 +329,7 @@ const routes = {
           amount_behind: 0,
           months_ahead: 0,
         },
-
+        // null: frontend tetap menawarkan paket berikutnya dari katalog
         upgrade_suggestion: null,
       },
     }),
@@ -364,6 +400,8 @@ const PUBLIC = new Set([
   "GET /api/program",
   "POST /api/auth/login",
   "POST /api/auth/register",
+  "POST /api/auth/forgot-password",
+  "POST /api/auth/reset-password",
   "GET /api/_test/last-registration",
 ]);
 

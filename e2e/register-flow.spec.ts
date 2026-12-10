@@ -224,6 +224,7 @@ test.describe("Daftar 3 langkah", () => {
     const { data } = await res.json();
     expect(data.registration).toMatchObject({
       email: "siti@mail.com",
+      terms_accepted: true,
       sedekah_transfer_consent: true,
       terms_version: expect.any(String),
     });

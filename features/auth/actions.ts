@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { env } from "@/config/env";
 import { ROUTES } from "@/config/navigation";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
 import { serverEnv } from "@/lib/server/env";
@@ -19,13 +20,28 @@ import {
   resolveMudhohiName,
 } from "@/features/savings/server";
 import { formatTanggal } from "@/lib/format";
-import { loginRequest, logoutRequest, registerRequest } from "./api/auth.api";
+import {
+  forgotPasswordRequest,
+  loginRequest,
+  logoutRequest,
+  registerRequest,
+  resetPasswordRequest,
+} from "./api/auth.api";
+import {
+  FORGOT_PASSWORD_SENT_MESSAGE,
+  isResetTokenError,
+  RESET_LINK_INVALID_MESSAGE,
+} from "./lib/password-reset";
 import { getSafeRedirectPath } from "./lib/redirect";
 import {
+  forgotPasswordSchema,
   loginSchema,
   registerOrderSchema,
+  resetPasswordSchema,
+  type ForgotPasswordFormData,
   type LoginFormData,
   type RegisterOrder,
+  type ResetPasswordFormData,
 } from "./lib/schemas";
 import type { AuthActionError } from "./lib/types";
 
@@ -136,6 +152,7 @@ export async function registerOrderAction(
       phone: account.phone,
       password: account.password,
       password_confirmation: account.password_confirmation,
+      terms_accepted: consent.terms,
       terms_version: consent.termsVersion,
       terms_accepted_at: consent.acceptedAt,
       sedekah_transfer_consent: consent.sedekahTransfer,
@@ -171,9 +188,81 @@ export async function registerOrderAction(
   redirect(ROUTES.initialDeposit);
 }
 
+/** Keluar: cabut token di backend, hapus cookie, kembali ke halaman login. */
 export async function logoutAction(): Promise<void> {
   const token = await getSessionToken();
   if (token) await logoutRequest(token);
   await clearSessionToken();
   redirect(ROUTES.login);
+}
+
+const PASSWORD_RESET_OFF: AuthActionError = {
+  ok: false,
+  message:
+    "Atur ulang kata sandi lewat email belum tersedia. Silakan hubungi CS QURMA.",
+};
+
+/** Lupa kata sandi: kirim tautan atur ulang ke email. */
+export async function forgotPasswordAction(
+  input: ForgotPasswordFormData,
+): Promise<{ ok: true; message: string } | AuthActionError> {
+  if (!env.features.passwordReset) return PASSWORD_RESET_OFF;
+
+  const parsed = forgotPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: INVALID_INPUT_MESSAGE,
+      fieldErrors: zodFieldErrors(parsed.error),
+    };
+  }
+
+  try {
+    await forgotPasswordRequest(parsed.data.email);
+  } catch (error) {
+    return toActionError(error);
+  }
+  return { ok: true, message: FORGOT_PASSWORD_SENT_MESSAGE };
+}
+
+export type ResetPasswordResult = AuthActionError & { linkInvalid?: boolean };
+
+/**
+ * Simpan kata sandi baru dari tautan email. Sukses → ke halaman masuk dengan
+ * pesan berhasil (backend mengeluarkan semua sesi lama).
+ */
+export async function resetPasswordAction(
+  link: { token: string; email: string },
+  input: ResetPasswordFormData,
+): Promise<ResetPasswordResult> {
+  if (!env.features.passwordReset) return PASSWORD_RESET_OFF;
+
+  const parsed = resetPasswordSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: INVALID_INPUT_MESSAGE,
+      fieldErrors: zodFieldErrors(parsed.error),
+    };
+  }
+
+  try {
+    await resetPasswordRequest({
+      email: link.email,
+      token: link.token,
+      ...parsed.data,
+    });
+  } catch (error) {
+    const failure = toActionError(error);
+    if (isResetTokenError(failure.fieldErrors)) {
+      return {
+        ok: false,
+        message: RESET_LINK_INVALID_MESSAGE,
+        linkInvalid: true,
+      };
+    }
+    return failure;
+  }
+
+  redirect(`${ROUTES.login}?reset=1`);
 }

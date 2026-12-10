@@ -8,6 +8,7 @@ import {
   userResponseDtoSchema,
   type LoginRequestDto,
   type RegisterRequestDto,
+  type ResetPasswordRequestDto,
 } from "./auth.dto";
 import { toAuthUser } from "./auth.mapper";
 
@@ -41,10 +42,30 @@ export async function registerRequest(
   return toSession(data, "POST /auth/register");
 }
 
+/** Kirim tautan reset ke email. Backend selalu menjawab sama (email tidak bisa ditebak). */
+export async function forgotPasswordRequest(email: string): Promise<void> {
+  await backendRequest<null>("/auth/forgot-password", {
+    method: "POST",
+    body: { email },
+  });
+}
+
+export async function resetPasswordRequest(
+  input: ResetPasswordRequestDto,
+): Promise<void> {
+  await backendRequest<null>("/auth/reset-password", {
+    method: "POST",
+    body: input,
+  });
+}
+
+/** Mencabut token di backend. Gagal pun tidak masalah: cookie tetap dihapus. */
 export async function logoutRequest(token: string): Promise<void> {
   try {
     await backendRequest<null>("/auth/logout", { method: "POST", token });
-  } catch {}
+  } catch {
+    // Token mungkin sudah tidak berlaku; tidak perlu ditampilkan ke pengguna
+  }
 }
 
 export async function fetchCurrentUser(): Promise<AuthUser> {

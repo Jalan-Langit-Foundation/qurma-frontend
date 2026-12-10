@@ -21,6 +21,22 @@ export const loginSchema = z.object({
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 
+export const forgotPasswordSchema = z.object({ email: emailSchema });
+
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z
+  .object({
+    password: newPasswordSchema,
+    password_confirmation: passwordConfirmationSchema,
+  })
+  .refine((data) => data.password === data.password_confirmation, {
+    message: "Konfirmasi kata sandi tidak cocok",
+    path: ["password_confirmation"],
+  });
+
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+
 /**
  * Langkah 1 pendaftaran: data akun + atas nama siapa qurban dilaksanakan.
  * Persetujuan S&K ada di langkah 2.

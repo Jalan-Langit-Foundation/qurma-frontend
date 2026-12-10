@@ -43,6 +43,7 @@ describe("config/env", () => {
   it("fitur yang menunggu backend default mati, ringkasan dashboard default menyala", async () => {
     const env = await loadEnv({ NEXT_PUBLIC_SITE_URL: "https://qurma.id" });
     expect(env.features.profile).toBe(false);
+    expect(env.features.passwordReset).toBe(false);
     expect(env.features.dashboardSummary).toBe(true);
   });
 
@@ -52,6 +53,15 @@ describe("config/env", () => {
       NEXT_PUBLIC_FEATURE_DASHBOARD_SUMMARY: "false",
     });
     expect(env.features.dashboardSummary).toBe(false);
+  });
+
+  it("lupa kata sandi lewat email dinyalakan lewat flag", async () => {
+    const env = await loadEnv({
+      NEXT_PUBLIC_SITE_URL: "https://qurma.id",
+      NEXT_PUBLIC_FEATURE_PASSWORD_RESET: "true",
+    });
+    expect(env.features.passwordReset).toBe(true);
+    expect(env.features.profile).toBe(false);
   });
 
   it("fitur bisa dinyalakan satu per satu", async () => {
