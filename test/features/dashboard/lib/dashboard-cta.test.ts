@@ -14,19 +14,14 @@ const saving = {
 
 describe("buildSavingCta", () => {
   it.each(["active", "overdue"] as const)(
-    "status %s → konfirmasi setoran via WhatsApp",
+    "status %s → Tambah Setoran (unggah bukti di website)",
     (status) => {
-      const cta = buildSavingCta({ ...saving, status }, member);
-      expect(cta).toMatchObject({
-        label: "Konfirmasi Setoran",
-        external: true,
+      expect(buildSavingCta({ ...saving, status }, member)).toEqual({
+        label: "Tambah Setoran",
+        href: ROUTES.addDeposit,
+        external: false,
         icon: "deposit",
       });
-      expect(cta.href).toMatch(/^https:\/\/wa\.me\//);
-      expect(decodeURIComponent(cta.href)).toContain("ID tabungan #7");
-      expect(decodeURIComponent(cta.href)).toContain(
-        "Atas nama (mudhohi): Siti Aminah",
-      );
     },
   );
 

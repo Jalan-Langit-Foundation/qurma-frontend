@@ -20,6 +20,7 @@ async function fillAccount(page: Page, email: string) {
   }).toPass({ timeout: 15_000 });
 }
 
+/** Gulir kotak S&K sampai akhir → progress 100%, persetujuan aktif. */
 async function readTermsToEnd(page: Page) {
   const reader = page.getByRole("region", { name: /gulir untuk membaca/ });
   await reader.evaluate((el) => el.scrollTo(0, el.scrollHeight));
@@ -53,17 +54,19 @@ test.describe("Daftar 3 langkah", () => {
 
     await fillAccount(page, "siti@mail.com");
 
+    // Default atas nama sendiri → nama mudhohi = nama pendaftar
     await expect(
       page.getByRole("radio", { name: /atas nama sendiri/ }),
     ).toBeChecked();
     await expect(page.getByText("Nama mudhohi:")).toContainText("Siti Aminah");
 
+    // Atas nama orang lain → kolom nama mudhohi wajib
     await page.getByRole("radio", { name: /atas nama orang lain/ }).check();
     await page
       .getByRole("button", { name: "Lanjut: Baca & Setujui S&K" })
       .click();
     await expect(page.getByText("Nama mudhohi wajib diisi")).toBeVisible();
-
+    // Pakai role textbox: label radio juga memuat teks "nama mudhohi"
     await page
       .getByRole("textbox", { name: "Nama Mudhohi" })
       .fill("Hj. Fatimah");
@@ -73,11 +76,13 @@ test.describe("Daftar 3 langkah", () => {
       .click();
     await expect(page).toHaveURL(/\/register\/persetujuan/);
 
+    // Kedua persetujuan tidak tercentang otomatis
     const terms = page.getByLabel(/menyetujui Syarat & Ketentuan/);
     const transfer = page.getByLabel(/dialihkan menjadi Sedekah Daging/);
     await expect(terms).not.toBeChecked();
     await expect(transfer).not.toBeChecked();
 
+    // Belum dibaca 100% → persetujuan & tombol terkunci
     await expect(
       page.getByRole("progressbar", { name: /S&K/ }),
     ).toHaveAttribute("aria-valuenow", "0");
@@ -90,6 +95,7 @@ test.describe("Daftar 3 langkah", () => {
     await readTermsToEnd(page);
     await expect(terms).toBeEnabled();
 
+    // Tanpa persetujuan khusus → diarahkan konsultasi CS
     await terms.check({ force: true });
     await page.getByRole("button", { name: "Setujui & Lanjutkan" }).click();
     await expect(
@@ -103,19 +109,25 @@ test.describe("Daftar 3 langkah", () => {
     await page.getByRole("button", { name: "Setujui & Lanjutkan" }).click();
     await expect(page).toHaveURL(/\/register\/rekap/);
 
+    // Rekap Order menampilkan nama mudhohi
+    // exact: label radio "Berqurban atas nama orang lain" juga memuat teks ini
     await expect(
       page.getByText("Atas nama orang lain", { exact: true }),
     ).toBeVisible();
     await expect(page.getByText("Hj. Fatimah", { exact: true })).toBeVisible();
 
+    // Paket mengikuti pilihan sebelum daftar
     await expect(page.getByText("Rp2.200.000").first()).toBeVisible();
     await expect(
       page.getByText("Tabungan Qurban", { exact: true }),
     ).toBeVisible();
 
+    // Ganti paket → nominal ikut berubah
+    // Tiga kartu paket terlihat sekaligus (tanpa dropdown)
     const packageCards = page.getByRole("radiogroup", { name: "Paket domba" });
     await expect(packageCards.getByRole("radio")).toHaveCount(3);
-
+    // Klik kartunya seperti pengguna. check({ force }) pada input sr-only
+    // mengeklik pojok kartu yang terpotong rounded → tidak mengenai kartu.
     await packageCards.getByText("Domba Premium", { exact: true }).click();
     await expect(
       packageCards.getByRole("radio", { name: /Domba Premium/ }),
@@ -125,6 +137,7 @@ test.describe("Daftar 3 langkah", () => {
     await page.getByText("3×", { exact: true }).click();
     await expect(page.getByText("Rp1.000.000", { exact: true })).toBeVisible();
 
+    // Kembali ke langkah 1: data tetap ada
     await page.getByRole("link", { name: "Ubah data" }).click();
     await expect(page.getByLabel("Nama Lengkap")).toHaveValue("Siti Aminah");
     await page
@@ -135,6 +148,7 @@ test.describe("Daftar 3 langkah", () => {
 
     await page.getByRole("button", { name: "Konfirmasi & Buat Akun" }).click();
 
+    // Langkah 4: Setoran Awal (akun dibuat, belum aktif)
     await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
     await expect(
       page
@@ -143,6 +157,7 @@ test.describe("Daftar 3 langkah", () => {
     ).toContainText("Setoran");
     await expect(page.getByText("QRM-27-000124")).toBeVisible();
 
+    // Dua kartu metode; detail mengikuti pilihan
     await expect(page.getByText("2422420005")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Salin Rekening" }),
@@ -152,11 +167,12 @@ test.describe("Daftar 3 langkah", () => {
     await expect(page.getByRole("link", { name: "Simpan QRIS" })).toBeVisible();
     await expect(page.getByText("2422420005")).toBeHidden();
 
+    // Tanpa nominal & bukti → pesan wajib
     const submit = page.getByRole("button", {
       name: "Buka WhatsApp Teh Ayu & Konfirmasi",
     });
     await submit.click();
-    await expect(page.getByText("Isi nominal setoran awal.")).toBeVisible();
+    await expect(page.getByText("Isi nominal setoran.")).toBeVisible();
     await expect(page.getByText("Unggah bukti transaksi.")).toBeVisible();
 
     await page.getByLabel("Nominal Setoran Awal").fill("500000");
@@ -168,9 +184,10 @@ test.describe("Daftar 3 langkah", () => {
       mimeType: "image/png",
       buffer: Buffer.from("bukti-transfer"),
     });
-
+    // exact: tombol hapus punya teks sr-only "Hapus bukti bukti.png"
     await expect(page.getByText("bukti.png", { exact: true })).toBeVisible();
 
+    // WhatsApp dibuka di tab baru SETELAH pengajuan tersimpan
     await page
       .context()
       .route(/wa\.me/, (route) =>
@@ -185,11 +202,13 @@ test.describe("Daftar 3 langkah", () => {
     );
     await popup.close();
 
+    // Halaman Menunggu Verifikasi
     await expect(page).toHaveURL(/\/pendaftaran\/status/);
     await expect(
       page.getByRole("heading", { name: "Menunggu Verifikasi" }),
     ).toBeVisible();
-
+    // filter visible: halaman langkah sebelumnya tetap ada di DOM
+    // (tersembunyi) karena Next.js menyimpan riwayat rute
     await expect(
       page.getByText("TRX-20261208-0001").filter({ visible: true }).first(),
     ).toBeVisible();
@@ -197,6 +216,7 @@ test.describe("Daftar 3 langkah", () => {
       page.getByText("Hj. Fatimah", { exact: true }).filter({ visible: true }),
     ).toBeVisible();
 
+    // Akun belum aktif → dashboard dialihkan ke halaman status
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/pendaftaran\/status/);
 

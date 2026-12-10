@@ -1,3 +1,8 @@
+import { PAYMENT_CHANNELS } from "@/config/payment";
+import {
+  summarizePendingSubmissions,
+  type PaymentSubmission,
+} from "@/features/payments";
 import {
   formatWeightRange,
   getPackageById,
@@ -90,6 +95,14 @@ export interface DashboardView {
     percent: number;
     collected: number;
     segments: GaugeSegment[];
+    /** Pengajuan menunggu verifikasi: TIDAK termasuk `collected` */
+    pendingAmount: number;
+  };
+  payments: {
+    pendingAmount: number;
+    pendingCount: number;
+    /** Pengajuan terbaru (maks. 5), terbaru di atas */
+    items: PaymentHistoryItem[];
   };
   lastDeposit: {
     amount: number;
@@ -124,7 +137,8 @@ function buildSubtitle(saving: Saving): string {
         ? `Setoran berikutnya ${formatYearMonth(saving.nextInstallment.month)} sebesar ${formatRupiah(saving.nextInstallment.amount)}.`
         : "Tabungan Anda berjalan sesuai rencana.";
     case "overdue":
-      return "Ada setoran yang terlambat. Konfirmasikan ke CS QURMA agar progres tetap aman.";
+      // Setoran QURMA fleksibel: tidak ada label "terlambat" (arahan Direktur)
+      return "Setoran fleksibel: tambahkan kapan saja sesuai kemampuanmu sebelum batas pelunasan.";
     case "completed":
       return "Alhamdulillah, tabungan Anda sudah lunas. Pantau persiapan domba di sini.";
     case "cancelled":
@@ -189,7 +203,7 @@ function buildGauge(saving: Saving) {
   const segments: GaugeSegment[] = [
     {
       key: "collected",
-      label: "Terkumpul",
+      label: "Terverifikasi",
       amount: collected,
       ratio: ratio(collected, target),
     },
@@ -304,6 +318,38 @@ export function buildPackageView(
   };
 }
 
+export interface PaymentHistoryItem {
+  code: string;
+  kindLabel: string;
+  dateLabel: string;
+  methodLabel: string;
+  amount: number;
+  status: PaymentSubmission["status"];
+  note: string | null;
+}
+
+const PAYMENT_HISTORY_LIMIT = 5;
+
+/** Riwayat pengajuan + total yang masih menunggu verifikasi. */
+export function buildPaymentsView(
+  submissions: readonly PaymentSubmission[],
+): DashboardView["payments"] {
+  const pending = summarizePendingSubmissions(submissions);
+  const items = [...submissions]
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+    .slice(0, PAYMENT_HISTORY_LIMIT)
+    .map((submission) => ({
+      code: submission.code,
+      kindLabel: submission.kind === "initial" ? "Setoran awal" : "Setoran",
+      dateLabel: formatTanggal(submission.submittedAt),
+      methodLabel: PAYMENT_CHANNELS[submission.method].label,
+      amount: submission.amount,
+      status: submission.status,
+      note: submission.note,
+    }));
+  return { pendingAmount: pending.amount, pendingCount: pending.count, items };
+}
+
 export function buildDashboardView(
   saving: Saving,
   ledger: SavingLedger | null,
@@ -311,8 +357,11 @@ export function buildDashboardView(
   packages: readonly QurbanPackage[],
   /** Status persiapan dari admin (lihat getExecutionNote) */
   executionNote: string | null = null,
+  /** Pengajuan pembayaran (pending/klarifikasi/terverifikasi) */
+  submissions: readonly PaymentSubmission[] = [],
 ): DashboardView {
   const status = getSavingStatus(saving.status);
+  const payments = buildPaymentsView(submissions);
 
   return {
     firstName: getFirstName(member.name),
@@ -333,7 +382,8 @@ export function buildDashboardView(
       member.participantCode ?? null,
     ),
     plan: buildPlan(saving, ledger),
-    gauge: buildGauge(saving),
+    gauge: { ...buildGauge(saving), pendingAmount: payments.pendingAmount },
+    payments,
     lastDeposit: buildLastDeposit(ledger),
     journey: buildJourney(saving, executionNote),
   };

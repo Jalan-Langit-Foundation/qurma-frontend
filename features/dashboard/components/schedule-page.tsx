@@ -14,7 +14,8 @@ import { NoSavingNotice } from "./no-saving-notice";
 const HEADER = {
   eyebrow: "Tabungan",
   title: "Jadwal Setoran",
-  description: "Setoran dicatat CS QURMA setelah bukti pembayaran diterima.",
+  description:
+    "Jadwal ini simulasi perencanaan, bukan tagihan. Setoran tercatat setelah diverifikasi Finance.",
 } as const;
 
 /** Halaman /tabungan/jadwal: rencana, jadwal per bulan, dan riwayat setoran. */

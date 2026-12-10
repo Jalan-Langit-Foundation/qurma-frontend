@@ -1,20 +1,6 @@
-import type {
-  InitialDepositSubmission,
-  RegistrationStatus,
-} from "../lib/types";
-import type { RegistrationStatusDto, SubmissionDto } from "./registration.dto";
-
-export function toSubmission(dto: SubmissionDto): InitialDepositSubmission {
-  return {
-    id: dto.id,
-    code: dto.code,
-    method: dto.method,
-    amount: dto.amount,
-    status: dto.status,
-    note: dto.note?.trim() || null,
-    submittedAt: dto.submitted_at,
-  };
-}
+import { toPaymentSubmission } from "@/features/payments/api/payment.mapper";
+import type { RegistrationStatus } from "../lib/types";
+import type { RegistrationStatusDto } from "./registration.dto";
 
 export function toRegistrationStatus(
   dto: RegistrationStatusDto,
@@ -24,7 +10,7 @@ export function toRegistrationStatus(
     participantCode: dto.participant_code ?? null,
     note: dto.status_note?.trim() || null,
     latestSubmission: dto.latest_submission
-      ? toSubmission(dto.latest_submission)
+      ? toPaymentSubmission(dto.latest_submission, "initial")
       : null,
   };
 }

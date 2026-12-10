@@ -1,16 +1,15 @@
 import "server-only";
+import { toDepositFormData } from "@/features/payments/api/payment.api";
+import { toPaymentSubmission } from "@/features/payments/api/payment.mapper";
+import type { PaymentSubmission, ValidDepositInput } from "@/features/payments";
 import { authedRequest } from "@/lib/api/authed-request";
 import { parseResponse } from "@/lib/api/response-schema";
-import type { ValidInitialDeposit } from "../lib/initial-deposit";
-import type {
-  InitialDepositSubmission,
-  RegistrationStatus,
-} from "../lib/types";
+import type { RegistrationStatus } from "../lib/types";
 import {
   registrationStatusDtoSchema,
   submitInitialDepositDtoSchema,
 } from "./registration.dto";
-import { toRegistrationStatus, toSubmission } from "./registration.mapper";
+import { toRegistrationStatus } from "./registration.mapper";
 
 export async function getRegistrationStatus(): Promise<RegistrationStatus> {
   const data = await authedRequest<unknown>("/registration/status");
@@ -25,17 +24,12 @@ export async function getRegistrationStatus(): Promise<RegistrationStatus> {
 
 export async function submitInitialDeposit(
   savingId: number,
-  input: ValidInitialDeposit,
-): Promise<InitialDepositSubmission> {
-  const form = new FormData();
-  form.set("saving_id", String(savingId));
-  form.set("method", input.method);
-  form.set("amount", String(input.amount));
-  form.set("proof", input.proof, input.proof.name);
-
+  input: ValidDepositInput,
+): Promise<PaymentSubmission> {
   const data = await authedRequest<unknown>("/registration/initial-deposit", {
     method: "POST",
-    body: form,
+    body: toDepositFormData(input, { saving_id: String(savingId) }),
+
     timeoutMs: 60_000,
   });
   const { submission } = parseResponse(
@@ -43,5 +37,5 @@ export async function submitInitialDeposit(
     data,
     "POST /registration/initial-deposit",
   );
-  return toSubmission(submission);
+  return toPaymentSubmission(submission, "initial");
 }

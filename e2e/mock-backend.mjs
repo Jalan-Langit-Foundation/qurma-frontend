@@ -13,7 +13,36 @@ const PASSWORD = "rahasia123";
 let lastRegistration = null;
 let lastSavingRequest = null;
 let lastInitialDeposit = null;
+let lastPaymentSubmission = null;
 
+/** Riwayat pengajuan pembayaran tabungan contoh (akun aktif). */
+const paymentSubmissions = [
+  {
+    id: 2,
+    code: "TRX-20261205-0002",
+    kind: "topup",
+    method: "qris",
+    amount: 250000,
+    status: "needs_clarification",
+    note: "Nominal di bukti berbeda dengan yang diisi.",
+    submitted_at: "2026-12-05T09:00:00+07:00",
+  },
+  {
+    id: 1,
+    code: "TRX-20261105-0001",
+    kind: "initial",
+    method: "bsi",
+    amount: 230000,
+    status: "verified",
+    note: null,
+    submitted_at: "2026-11-05T09:00:00+07:00",
+  },
+];
+
+/**
+ * Akun hasil daftar berstatus pending sampai setoran awal diverifikasi.
+ * Kunci: token sesi akun baru → status aktivasi & pengajuan terakhir.
+ */
 const pendingAccounts = new Map();
 const userFor = (token) => {
   const pending = pendingAccounts.get(token);
@@ -33,6 +62,7 @@ async function readRaw(req) {
   return Buffer.concat(chunks).toString("latin1");
 }
 
+/** Ambil nilai field teks dari body multipart (cukup untuk mock). */
 const multipartField = (raw, name) =>
   raw.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`))?.[1] ?? null;
 
@@ -111,6 +141,7 @@ const packages = [
 const ok = (data, message = "OK") => ({ success: true, message, data });
 const fail = (message) => ({ success: false, message, errors: null });
 
+/** Token aktif. Setiap login memberi token baru (dipakai banner "muncul lagi tiap login"). */
 const tokens = new Set();
 let loginCount = 0;
 
@@ -189,6 +220,7 @@ const routes = {
       registration: lastRegistration,
       saving: lastSavingRequest,
       initial_deposit: lastInitialDeposit,
+      payment_submission: lastPaymentSubmission,
     }),
   ],
   "POST /api/registration/initial-deposit": async (req, token) => {
@@ -267,6 +299,30 @@ const routes = {
     }),
   ],
   "GET /api/savings/current": () => [200, ok({ saving })],
+  "GET /api/savings/1/payment-submissions": () => [
+    200,
+    ok({ submissions: paymentSubmissions }),
+  ],
+  "POST /api/savings/1/payment-submissions": async (req) => {
+    const raw = await readRaw(req);
+    lastPaymentSubmission = {
+      method: multipartField(raw, "method"),
+      amount: multipartField(raw, "amount"),
+      has_proof: /name="proof"; filename="[^"]+"/.test(raw),
+    };
+    const submission = {
+      id: paymentSubmissions.length + 1,
+      code: `TRX-20261209-000${paymentSubmissions.length + 1}`,
+      kind: "topup",
+      method: lastPaymentSubmission.method,
+      amount: Number(lastPaymentSubmission.amount),
+      status: "pending",
+      note: null,
+      submitted_at: "2026-12-09T10:00:00+07:00",
+    };
+    paymentSubmissions.unshift(submission);
+    return [201, ok({ submission })];
+  },
   "GET /api/savings/1/deposits": () => [
     200,
     ok({

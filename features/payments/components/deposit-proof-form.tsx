@@ -7,24 +7,31 @@ import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { CS_CONTACT } from "@/config/contact";
-import { ROUTES } from "@/config/navigation";
 import type { PaymentMethod } from "@/config/payment";
 import { formatRupiah } from "@/lib/format";
-import { submitInitialDepositAction } from "../actions";
+import type { DepositAction } from "../lib/deposit-action";
 import {
   AMOUNT_INPUT_ID,
-  minInitialDeposit,
+  minDepositAmount,
   parseRupiahInput,
-  validateInitialDeposit,
-  type InitialDepositField,
-} from "../lib/initial-deposit";
+  validateDepositInput,
+  type DepositField,
+} from "../lib/deposit-input";
 import { BankTransferDetails } from "./bank-transfer-details";
 import { PaymentMethodPicker } from "./payment-method-picker";
 import { ProofUpload } from "./proof-upload";
 
-interface InitialDepositFormProps {
+interface DepositProofFormProps {
+  /** Sisa harga paket; batas atas nominal setoran */
   remaining: number;
+  /** Panel QRIS dirender di server (gambar statis) */
   qrisPanel: React.ReactNode;
+  /** Server action penyimpan pengajuan (setoran awal / Tambah Setoran) */
+  action: DepositAction;
+  /** Label kolom nominal, mis. "Nominal Setoran Awal" */
+  amountLabel: string;
+  /** Tujuan setelah tersimpan; ID Transaksi ditambahkan di belakangnya */
+  successUrlPrefix: string;
 }
 
 const formatAmountInput = (value: string) => {
@@ -32,27 +39,35 @@ const formatAmountInput = (value: string) => {
   return amount ? amount.toLocaleString("id-ID") : "";
 };
 
-export function InitialDepositForm({
+/**
+ * Pilih metode, isi nominal, unggah bukti (setoran awal & Tambah Setoran).
+ * Tombol akhir menyimpan pengajuan dulu, BARU membuka WhatsApp CS dengan
+ * ID Transaksi.
+ */
+export function DepositProofForm({
   remaining,
   qrisPanel,
-}: InitialDepositFormProps) {
+  action,
+  amountLabel,
+  successUrlPrefix,
+}: DepositProofFormProps) {
   const router = useRouter();
   const [method, setMethod] = React.useState<PaymentMethod>("bsi");
   const [amount, setAmount] = React.useState("");
   const [proof, setProof] = React.useState<File | null>(null);
   const [errors, setErrors] = React.useState<
-    Partial<Record<InitialDepositField, string>>
+    Partial<Record<DepositField, string>>
   >({});
   const [message, setMessage] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
-  const min = minInitialDeposit(remaining);
+  const min = minDepositAmount(remaining);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     setMessage(null);
 
-    const local = validateInitialDeposit(
+    const local = validateDepositInput(
       { method, amount: parseRupiahInput(amount), proof },
       remaining,
     );
@@ -62,6 +77,8 @@ export function InitialDepositForm({
     }
     setErrors({});
 
+    // Jendela dibuka sinkron saat klik agar tidak diblokir browser; alamat
+    // WhatsApp baru diisi setelah pengajuan tersimpan.
     const popup = window.open("", "_blank");
 
     const formData = new FormData();
@@ -70,7 +87,7 @@ export function InitialDepositForm({
     formData.set("proof", local.data.proof);
 
     startTransition(async () => {
-      const result = await submitInitialDepositAction(formData);
+      const result = await action(formData);
       if (!result.ok) {
         popup?.close();
         setErrors(result.fieldErrors ?? {});
@@ -81,9 +98,9 @@ export function InitialDepositForm({
         popup.opener = null;
         popup.location.href = result.whatsappUrl;
       }
-
+      // Popup diblokir → tombol WhatsApp tetap tersedia di halaman tujuan
       router.push(
-        `${ROUTES.registrationStatus}?terkirim=${encodeURIComponent(result.submissionCode)}`,
+        `${successUrlPrefix}${encodeURIComponent(result.submissionCode)}`,
       );
     });
   };
@@ -113,7 +130,7 @@ export function InitialDepositForm({
       <Input
         id={AMOUNT_INPUT_ID}
         name="amount"
-        label="Nominal Setoran Awal"
+        label={amountLabel}
         inputMode="numeric"
         autoComplete="off"
         placeholder={min.toLocaleString("id-ID")}

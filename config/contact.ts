@@ -24,7 +24,8 @@ export interface FullPaymentMessageDetails {
   price: string;
 }
 
-export interface InitialDepositMessageDetails {
+export interface DepositSubmissionMessageDetails {
+  kind: "initial" | "topup";
   name: string;
   participantCode: string | null;
   submissionCode: string;
@@ -118,9 +119,12 @@ export const WHATSAPP_MESSAGES = {
       `Bukti setorannya saya lampirkan ya. ${THANKS}`,
     ].join("\n"),
 
-  initialDepositConfirmation: (details: InitialDepositMessageDetails) =>
+  /** Dibuka SETELAH pengajuan & bukti tersimpan, agar CS bisa melacak ID Transaksi */
+  depositSubmissionConfirmation: (details: DepositSubmissionMessageDetails) =>
     [
-      `${GREETING} saya sudah mengirim setoran awal ${SAVING_PROGRAM} dan bukti transaksinya lewat website.`,
+      details.kind === "initial"
+        ? `${GREETING} saya sudah mengirim setoran awal ${SAVING_PROGRAM} dan bukti transaksinya lewat website.`
+        : `${GREETING} saya sudah menambah setoran ${SAVING_PROGRAM} dan mengunggah bukti transaksinya lewat dashboard.`,
       "",
       `Nama: ${details.name}`,
       ...(details.participantCode
@@ -135,6 +139,16 @@ export const WHATSAPP_MESSAGES = {
       `Nominal: ${details.amount}`,
       "",
       `Mohon dibantu verifikasinya. ${THANKS}`,
+    ].join("\n"),
+
+  /** Peserta menanggapi pengajuan berstatus Perlu Klarifikasi */
+  paymentClarification: (submissionCode: string) =>
+    [
+      `${GREETING} pengajuan pembayaran ${SAVING_PROGRAM} saya berstatus Perlu Klarifikasi.`,
+      "",
+      `ID Transaksi: ${submissionCode}`,
+      "",
+      `Mohon info apa yang perlu saya lengkapi. ${THANKS}`,
     ].join("\n"),
 
   profileChange: (details: MemberMessageDetails) =>

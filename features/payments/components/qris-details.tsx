@@ -26,7 +26,7 @@ const QRIS_STEPS = [
   },
   {
     title: "Isi nominal & bayar",
-    body: "Gunakan nominal yang sama dengan yang Anda isi di form setoran awal.",
+    body: "Gunakan nominal yang sama dengan yang Anda isi di form setoran.",
   },
   {
     title: "Simpan bukti pembayaran",

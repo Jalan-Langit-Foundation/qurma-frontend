@@ -3,39 +3,21 @@
 import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
 import { PAYMENT_CHANNELS } from "@/config/payment";
 import { getCurrentUser } from "@/features/auth/server";
+import {
+  depositFieldErrors,
+  readDepositFormData,
+  validateDepositInput,
+  type DepositActionResult,
+} from "@/features/payments";
 import { getCurrentSaving } from "@/features/savings/server";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
 import { formatRupiah } from "@/lib/format";
 import { submitInitialDeposit } from "./api/registration.api";
 import { canSubmitInitialDeposit } from "./lib/account-status";
-import {
-  parseRupiahInput,
-  validateInitialDeposit,
-  type InitialDepositField,
-} from "./lib/initial-deposit";
 
-export type SubmitInitialDepositResult =
-  | {
-      ok: true;
-      /** ID Transaksi yang disimpan backend */
-      submissionCode: string;
-      /** Pesan WhatsApp berisi ID Peserta & ID Transaksi */
-      whatsappUrl: string;
-    }
-  | {
-      ok: false;
-      message: string;
-      fieldErrors?: Partial<Record<InitialDepositField, string>>;
-    };
-
-/**
- * Langkah 4: simpan pengajuan setoran awal + bukti. WhatsApp CS baru dibuka
- * oleh klien SETELAH fungsi ini berhasil, jadi CS selalu bisa menemukan
- * transaksi lewat ID Transaksi di pesan.
- */
 export async function submitInitialDepositAction(
   formData: FormData,
-): Promise<SubmitInitialDepositResult> {
+): Promise<DepositActionResult> {
   const [user, saving] = await Promise.all([
     getCurrentUser(),
     getCurrentSaving(),
@@ -56,13 +38,8 @@ export async function submitInitialDepositAction(
     };
   }
 
-  const proof = formData.get("proof");
-  const validation = validateInitialDeposit(
-    {
-      method: String(formData.get("method") ?? ""),
-      amount: parseRupiahInput(String(formData.get("amount") ?? "")),
-      proof: proof instanceof File ? proof : null,
-    },
+  const validation = validateDepositInput(
+    readDepositFormData(formData),
     saving.remainingAmount,
   );
   if (!validation.ok) {
@@ -75,7 +52,8 @@ export async function submitInitialDepositAction(
 
   try {
     const submission = await submitInitialDeposit(saving.id, validation.data);
-    const message = WHATSAPP_MESSAGES.initialDepositConfirmation({
+    const message = WHATSAPP_MESSAGES.depositSubmissionConfirmation({
+      kind: "initial",
       name: user.name,
       participantCode: user.participantCode,
       submissionCode: submission.code,
@@ -93,20 +71,10 @@ export async function submitInitialDepositAction(
     if (!(error instanceof ApiError)) {
       console.error("[registration] setoran awal gagal disimpan:", error);
     }
-    const fieldErrors =
-      error instanceof ApiError
-        ? pickFieldErrors(error.fieldErrors)
-        : undefined;
-    return { ok: false, message: toUserMessage(error), fieldErrors };
+    return {
+      ok: false,
+      message: toUserMessage(error),
+      fieldErrors: depositFieldErrors(error),
+    };
   }
-}
-
-function pickFieldErrors(
-  errors: Record<string, string>,
-): Partial<Record<InitialDepositField, string>> | undefined {
-  const picked: Partial<Record<InitialDepositField, string>> = {};
-  for (const field of ["method", "amount", "proof"] as const) {
-    if (errors[field]) picked[field] = errors[field];
-  }
-  return Object.keys(picked).length > 0 ? picked : undefined;
 }

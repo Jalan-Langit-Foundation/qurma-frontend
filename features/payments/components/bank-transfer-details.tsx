@@ -7,6 +7,7 @@ import { PAYMENT_CHANNELS } from "@/config/payment";
 
 const BSI = PAYMENT_CHANNELS.bsi;
 
+/** Detail rekening BSI + tombol Salin Rekening. */
 export function BankTransferDetails() {
   const [copied, setCopied] = React.useState(false);
 
@@ -21,6 +22,7 @@ export function BankTransferDetails() {
       await navigator.clipboard.writeText(BSI.accountNumber);
       setCopied(true);
     } catch {
+      // Clipboard ditolak (mis. bukan HTTPS): nomor tetap bisa dipilih manual
       setCopied(false);
     }
   };

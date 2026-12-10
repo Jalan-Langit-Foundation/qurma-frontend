@@ -7,7 +7,7 @@ import type { DashboardView, MonthBar } from "../lib/dashboard-view";
 const STATUS_TEXT: Record<MonthBar["status"], string> = {
   paid: "lunas",
   next: "berikutnya",
-  overdue: "terlambat",
+  overdue: "belum disetor",
   scheduled: "belum jatuh tempo",
 };
 
@@ -52,7 +52,7 @@ function MonthlyBars({ months }: { months: MonthBar[] }) {
             <span
               className={cn(
                 "relative flex h-14 w-full items-end overflow-hidden rounded-lg",
-                month.status === "overdue" ? "bg-red-50" : "bg-surface",
+                "bg-surface",
                 month.status === "next" && "ring-1 ring-brand ring-inset",
               )}
             >
@@ -69,9 +69,7 @@ function MonthlyBars({ months }: { months: MonthBar[] }) {
                 "text-[11px]",
                 month.status === "next"
                   ? "font-semibold text-brand-strong"
-                  : month.status === "overdue"
-                    ? "font-semibold text-red-600"
-                    : "text-muted",
+                  : "text-muted",
               )}
             >
               {month.label}

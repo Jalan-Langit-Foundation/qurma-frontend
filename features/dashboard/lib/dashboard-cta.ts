@@ -29,9 +29,9 @@ export function buildSavingCta(
     case "active":
     case "overdue":
       return {
-        label: "Konfirmasi Setoran",
-        href: buildWhatsappUrl(WHATSAPP_MESSAGES.depositConfirmation(details)),
-        external: true,
+        label: "Tambah Setoran",
+        href: ROUTES.addDeposit,
+        external: false,
         icon: "deposit",
       };
     case "completed":

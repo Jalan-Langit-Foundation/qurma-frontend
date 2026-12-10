@@ -17,8 +17,8 @@ import {
   canSubmitInitialDeposit,
   isAccountActive,
 } from "../lib/account-status";
-import { InitialDepositForm } from "./initial-deposit-form";
-import { QrisDetails } from "./qris-details";
+import { DepositProofForm, QrisDetails } from "@/features/payments";
+import { submitInitialDepositAction } from "../actions";
 import { RegistrationSummary } from "./registration-summary";
 
 /** Langkah 4 dari 4: Konfirmasi Setoran Awal. */
@@ -58,9 +58,12 @@ export async function InitialDepositPage() {
       />
 
       {saving ? (
-        <InitialDepositForm
+        <DepositProofForm
           remaining={saving.remainingAmount}
           qrisPanel={<QrisDetails />}
+          action={submitInitialDepositAction}
+          amountLabel="Nominal Setoran Awal"
+          successUrlPrefix={`${ROUTES.registrationStatus}?terkirim=`}
         />
       ) : (
         <FormAlert

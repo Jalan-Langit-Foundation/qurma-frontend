@@ -31,6 +31,7 @@ export function DepositPlanCard({
   return (
     <BentoCard
       title="Rencana Setoran"
+      description="Simulasi, bukan tagihan. Setor fleksibel sesuai kemampuan."
       className={className}
       action={
         showScheduleLink && (

@@ -7,7 +7,7 @@ const SAVING_STATUS: Record<
   { label: string; tone: SavingStatusTone }
 > = {
   active: { label: "Berjalan", tone: "info" },
-  overdue: { label: "Ada Setoran Terlambat", tone: "warning" },
+  overdue: { label: "Berjalan", tone: "info" },
   completed: { label: "Lunas", tone: "success" },
   cancelled: { label: "Dibatalkan", tone: "neutral" },
 };

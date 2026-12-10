@@ -1,26 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
-  minInitialDeposit,
+  minDepositAmount,
   parseRupiahInput,
-  validateInitialDeposit,
-} from "@/features/registration/lib/initial-deposit";
+  validateDepositInput,
+} from "@/features/payments/lib/deposit-input";
 
 const image = (size = 200_000, type = "image/jpeg") =>
   new File([new Uint8Array(size)], "bukti.jpg", { type });
 
-describe("setoran awal", () => {
+describe("input setoran (setoran awal & Tambah Setoran)", () => {
   it("nominal dari input berformat rupiah", () => {
     expect(parseRupiahInput("Rp1.250.000")).toBe(1_250_000);
     expect(parseRupiahInput("")).toBe(0);
   });
 
   it("minimum = minimum setoran, kecuali sisa harga lebih kecil", () => {
-    expect(minInitialDeposit(2_200_000)).toBe(100_000);
-    expect(minInitialDeposit(60_000)).toBe(60_000);
+    expect(minDepositAmount(2_200_000)).toBe(100_000);
+    expect(minDepositAmount(60_000)).toBe(60_000);
   });
 
   it("data lengkap & valid diterima", () => {
-    const result = validateInitialDeposit(
+    const result = validateDepositInput(
       { method: "qris", amount: 500_000, proof: image() },
       2_200_000,
     );
@@ -28,7 +28,7 @@ describe("setoran awal", () => {
   });
 
   it("metode, nominal, dan bukti wajib", () => {
-    const result = validateInitialDeposit(
+    const result = validateDepositInput(
       { method: "gopay", amount: 0, proof: null },
       2_200_000,
     );
@@ -36,7 +36,7 @@ describe("setoran awal", () => {
       ok: false,
       fieldErrors: {
         method: "Pilih metode pembayaran.",
-        amount: "Isi nominal setoran awal.",
+        amount: "Isi nominal setoran.",
         proof: "Unggah bukti transaksi.",
       },
     });
@@ -44,7 +44,7 @@ describe("setoran awal", () => {
 
   it("nominal di bawah minimum atau melebihi sisa ditolak", () => {
     expect(
-      validateInitialDeposit(
+      validateDepositInput(
         { method: "bsi", amount: 50_000, proof: image() },
         2_200_000,
       ),
@@ -53,7 +53,7 @@ describe("setoran awal", () => {
       fieldErrors: { amount: expect.stringMatching(/minimal Rp100\.000/) },
     });
     expect(
-      validateInitialDeposit(
+      validateDepositInput(
         { method: "bsi", amount: 3_000_000, proof: image() },
         2_200_000,
       ),
@@ -65,7 +65,7 @@ describe("setoran awal", () => {
 
   it("bukti harus gambar/PDF dan maksimal 5 MB", () => {
     expect(
-      validateInitialDeposit(
+      validateDepositInput(
         { method: "bsi", amount: 500_000, proof: image(1000, "text/plain") },
         2_200_000,
       ),
@@ -74,7 +74,7 @@ describe("setoran awal", () => {
       fieldErrors: { proof: expect.stringMatching(/Format/) },
     });
     expect(
-      validateInitialDeposit(
+      validateDepositInput(
         { method: "bsi", amount: 500_000, proof: image(6 * 1024 * 1024) },
         2_200_000,
       ),

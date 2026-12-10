@@ -12,6 +12,7 @@ import {
 import { ROUTES } from "@/config/navigation";
 import { PAYMENT_CHANNELS } from "@/config/payment";
 import { AuthCard } from "@/features/auth";
+import { SUBMISSION_STATUS_INFO } from "@/features/payments";
 import { getCurrentUser } from "@/features/auth/server";
 import { getCurrentSaving } from "@/features/savings/server";
 import { formatRupiah, formatTanggal } from "@/lib/format";
@@ -23,12 +24,6 @@ import {
 } from "../lib/account-status";
 import { RegistrationSummary } from "./registration-summary";
 import { StatusTimeline } from "./status-timeline";
-
-const SUBMISSION_STATUS_LABELS = {
-  pending: "Menunggu verifikasi",
-  needs_clarification: "Perlu klarifikasi",
-  verified: "Terverifikasi",
-} as const;
 
 /** Halaman Menunggu Verifikasi / status aktivasi akun. */
 export async function RegistrationStatusPage({
@@ -51,7 +46,8 @@ export async function RegistrationStatusPage({
     typeof terkirim === "string" && submission?.code === terkirim;
 
   const whatsappMessage = submission
-    ? WHATSAPP_MESSAGES.initialDepositConfirmation({
+    ? WHATSAPP_MESSAGES.depositSubmissionConfirmation({
+        kind: "initial",
         name: user.name,
         participantCode,
         submissionCode: submission.code,
@@ -138,7 +134,7 @@ export async function RegistrationStatusPage({
             <div>
               <dt className="text-xs text-muted">Status</dt>
               <dd className="font-semibold text-ink">
-                {SUBMISSION_STATUS_LABELS[submission.status]}
+                {SUBMISSION_STATUS_INFO[submission.status].label}
               </dd>
             </div>
           </dl>

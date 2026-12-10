@@ -13,6 +13,7 @@ export const ROUTES = {
   registrationStatus: "/pendaftaran/status",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
+  addDeposit: "/tabungan/setor",
   savingSchedule: "/tabungan/jadwal",
   savingPackages: "/tabungan/paket",
   sessionExpired: "/session/expired",

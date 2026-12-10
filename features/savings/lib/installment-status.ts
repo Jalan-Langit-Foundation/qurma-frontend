@@ -1,7 +1,7 @@
 export type InstallmentStatus = "paid" | "overdue" | "next" | "scheduled";
 
 export type InstallmentStatusLabel =
-  "Lunas" | "Terlambat" | "Pelunasan" | "Berikutnya" | "Terjadwal";
+  "Lunas" | "Belum Disetor" | "Pelunasan" | "Berikutnya" | "Terjadwal";
 
 export function getInstallmentStatusLabel(
   status: InstallmentStatus,
@@ -11,7 +11,7 @@ export function getInstallmentStatusLabel(
     case "paid":
       return "Lunas";
     case "overdue":
-      return "Terlambat";
+      return "Belum Disetor";
     case "next":
       return isFinal ? "Pelunasan" : "Berikutnya";
     case "scheduled":

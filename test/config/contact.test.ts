@@ -22,7 +22,8 @@ describe("toMemberMessageDetails", () => {
   });
 
   it("konfirmasi setoran awal memuat ID Peserta & ID Transaksi terpisah", () => {
-    const text = WHATSAPP_MESSAGES.initialDepositConfirmation({
+    const text = WHATSAPP_MESSAGES.depositSubmissionConfirmation({
+      kind: "initial",
       name: "Budi Santoso",
       participantCode: "QRM-27-000123",
       submissionCode: "TRX-20261208-0001",
@@ -36,6 +37,23 @@ describe("toMemberMessageDetails", () => {
     expect(text).toContain("ID Transaksi: TRX-20261208-0001");
     expect(text).toContain("Metode: Transfer BSI");
     expect(text).toContain("Nominal: Rp500.000");
+    expect(text).toContain("setoran awal");
+  });
+
+  it("Tambah Setoran memakai kalimat pembuka berbeda", () => {
+    const text = WHATSAPP_MESSAGES.depositSubmissionConfirmation({
+      kind: "topup",
+      name: "Budi Santoso",
+      participantCode: "QRM-27-000123",
+      submissionCode: "TRX-20261209-0003",
+      packageName: "Domba Medium",
+      mudhohiName: null,
+      methodLabel: "QRIS JLF",
+      amount: "Rp300.000",
+    });
+    expect(text).toContain("menambah setoran");
+    expect(text).toContain("ID Transaksi: TRX-20261209-0003");
+    expect(text).not.toContain("Atas nama (mudhohi)");
   });
 
   it("dengan tabungan → id & nama paket ikut, field lain diabaikan", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildDashboardView,
   buildPackageView,
+  buildPaymentsView,
   toGaugeArcs,
   formatSavingId,
   getFirstName,
@@ -97,13 +98,22 @@ describe("buildDashboardView", () => {
     expect(view.subtitle).toContain("Desember 2026");
   });
 
-  it("tabungan berjalan → CTA konfirmasi setoran via WhatsApp", () => {
-    expect(view.cta).toMatchObject({
-      label: "Konfirmasi Setoran",
-      external: true,
+  it("tabungan berjalan → CTA Tambah Setoran (halaman unggah bukti)", () => {
+    expect(view.cta).toEqual({
+      label: "Tambah Setoran",
+      href: "/tabungan/setor",
+      external: false,
       icon: "deposit",
     });
-    expect(view.cta.href).toMatch(/^https:\/\/wa\.me\//);
+  });
+
+  it("tanpa pengajuan → riwayat kosong, tidak ada saldo menunggu", () => {
+    expect(view.payments).toEqual({
+      pendingAmount: 0,
+      pendingCount: 0,
+      items: [],
+    });
+    expect(view.gauge.pendingAmount).toBe(0);
   });
 
   it("kartu paket: target bobot dari katalog, ID, rincian setoran", () => {
@@ -316,5 +326,43 @@ describe("buildPackageView", () => {
     expect(
       buildPackageView(makeSaving(), FALLBACK_PACKAGES, null).participantCode,
     ).toBeNull();
+  });
+});
+
+describe("buildPaymentsView", () => {
+  it("riwayat terbaru di atas; saldo menunggu terpisah dari terverifikasi", () => {
+    const view = buildPaymentsView([
+      {
+        id: 1,
+        code: "TRX-20261201-0001",
+        kind: "initial",
+        method: "bsi",
+        amount: 500_000,
+        status: "verified",
+        note: null,
+        submittedAt: "2026-12-01T09:00:00+07:00",
+      },
+      {
+        id: 2,
+        code: "TRX-20261209-0002",
+        kind: "topup",
+        method: "qris",
+        amount: 300_000,
+        status: "needs_clarification",
+        note: "Nominal di bukti berbeda.",
+        submittedAt: "2026-12-09T09:00:00+07:00",
+      },
+    ]);
+    expect(view.pendingAmount).toBe(300_000);
+    expect(view.items.map((item) => item.code)).toEqual([
+      "TRX-20261209-0002",
+      "TRX-20261201-0001",
+    ]);
+    expect(view.items[0]).toMatchObject({
+      kindLabel: "Setoran",
+      methodLabel: "QRIS JLF",
+      note: "Nominal di bukti berbeda.",
+    });
+    expect(view.items[1]?.kindLabel).toBe("Setoran awal");
   });
 });

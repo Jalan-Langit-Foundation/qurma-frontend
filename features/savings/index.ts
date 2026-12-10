@@ -21,7 +21,11 @@ export {
 
 // Status & perjalanan
 export type { InstallmentStatus } from "./lib/installment-status";
-export { getSavingStatus, type SavingStatusTone } from "./lib/saving-status";
+export {
+  getSavingStatus,
+  isSavingInProgress,
+  type SavingStatusTone,
+} from "./lib/saving-status";
 export {
   buildJourneySteps,
   buildJourneyStepsFromStage,

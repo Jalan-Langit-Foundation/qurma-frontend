@@ -1,9 +1,9 @@
 import * as React from "react";
 import {
   AlertCircle,
-  AlertTriangle,
   Calendar,
   CheckCircle2,
+  Circle,
   Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,10 +41,10 @@ const styles: Record<
     dot: "bg-amber-500",
     icon: AlertCircle,
   },
-  Terlambat: {
-    container: "border-rose-200 bg-rose-50 text-rose-800",
-    dot: "bg-rose-500",
-    icon: AlertTriangle,
+  "Belum Disetor": {
+    container: "border-slate-200 bg-white text-slate-600",
+    dot: "bg-slate-300",
+    icon: Circle,
   },
 };
 

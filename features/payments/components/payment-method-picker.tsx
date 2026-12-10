@@ -20,6 +20,7 @@ interface PaymentMethodPickerProps {
   disabled?: boolean;
 }
 
+/** Dua kartu berdampingan (bukan dropdown): Transfer BSI | QRIS JLF. */
 export function PaymentMethodPicker({
   value,
   onChange,
