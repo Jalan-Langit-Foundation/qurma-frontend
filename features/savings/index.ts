@@ -24,6 +24,7 @@ export type { InstallmentStatus } from "./lib/installment-status";
 export {
   getSavingStatus,
   isSavingInProgress,
+  isSavingPaidOff,
   type SavingStatusTone,
 } from "./lib/saving-status";
 export {

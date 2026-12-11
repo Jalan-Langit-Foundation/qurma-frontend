@@ -1,12 +1,15 @@
 import {
   formatWeightRange,
   getPackageById,
+  type PackageId,
   type QurbanPackage,
 } from "@/features/packages";
 import type { DepositRecord, Saving } from "@/features/savings";
 import { formatTanggal } from "@/lib/format";
 
 export interface PackageView {
+  /** Untuk foto contoh domba; null bila paket tidak dikenali */
+  packageId: PackageId | null;
   name: string;
   /** Nama mudhohi; null bila backend belum mengirim */
   mudhohiName: string | null;
@@ -45,6 +48,7 @@ export function buildPackageView(
     : undefined;
 
   return {
+    packageId: pkg?.id ?? null,
     name: saving.packageName,
     mudhohiName: saving.mudhohiName,
     weightLabel: pkg ? `Target bobot ${formatWeightRange(pkg)}` : null,

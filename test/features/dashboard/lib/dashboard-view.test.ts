@@ -134,6 +134,11 @@ describe("buildDashboardView", () => {
     ]);
     expect(Math.max(...view.plan.bars.map((bar) => bar.height))).toBe(1);
     expect(view.plan.note).toContain("Rp250.000");
+    expect(view.plan).toMatchObject({
+      completed: false,
+      headlineAmount: 275_000,
+      headlineCaption: "setoran per bulan",
+    });
   });
 
   it("gauge: porsi terkumpul + bulan depan + sisa = 1", () => {
@@ -244,6 +249,12 @@ describe("buildDashboardView", () => {
       note: "Sedang disiapkan peternak mitra",
     });
     expect(done.plan.bars.map((bar) => bar.key)).toEqual(["paid", "remaining"]);
+    expect(done.plan).toMatchObject({
+      completed: true,
+      headlineAmount: 1_900_000,
+      headlineCaption: "terkumpul · tabungan sudah lunas",
+      note: null,
+    });
   });
 
   it("dibatalkan → CTA chat CS QURMA; tanpa ledger → setoran terakhir null", () => {
@@ -298,6 +309,16 @@ describe("buildPackageView", () => {
     const view = buildPackageView(makeSaving(), FALLBACK_PACKAGES, null);
     expect(view.deposits).toBeNull();
     expect(view.weightLabel).toBe("Target bobot 20–25 kg");
+    expect(view.packageId).toBe("standar");
+  });
+
+  it("paket tidak dikenali → packageId null (tanpa foto)", () => {
+    const view = buildPackageView(
+      makeSaving({ packageId: null }),
+      FALLBACK_PACKAGES,
+      null,
+    );
+    expect(view.packageId).toBeNull();
   });
 
   it("dengan rincian → tanggal diformat, ID Transaksi ikut", () => {

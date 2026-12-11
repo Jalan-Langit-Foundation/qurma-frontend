@@ -16,9 +16,15 @@ export interface PlanBar {
 }
 
 export interface PlanView {
-  monthlyAmount: number;
+  completed: boolean;
+  headlineAmount: number;
+  headlineCaption: string;
   note: string | null;
   bars: PlanBar[];
+}
+
+function isSavingPaidOff(saving: Saving): boolean {
+  return saving.status === "completed" || saving.remainingAmount <= 0;
 }
 
 /** Kartu "Rencana Setoran": sudah disetor, bulan berikutnya, dan sisa. */
@@ -61,11 +67,27 @@ export function buildPlanView(
     height: ratio(bar.amount, tallest),
   }));
 
+  if (isSavingPaidOff(saving)) {
+    return {
+      completed: true,
+      headlineAmount: saving.totalPaid,
+      headlineCaption: "terkumpul · tabungan sudah lunas",
+      note: null,
+      bars,
+    };
+  }
+
   const note =
     saving.lastInstallmentAmount > 0 &&
     saving.lastInstallmentAmount !== saving.monthlyAmount
       ? `Setoran terakhir ${formatRupiah(saving.lastInstallmentAmount)} (${formatYearMonth(saving.endMonth)})`
       : null;
 
-  return { monthlyAmount: saving.monthlyAmount, note, bars };
+  return {
+    completed: false,
+    headlineAmount: saving.monthlyAmount,
+    headlineCaption: "setoran per bulan",
+    note,
+    bars,
+  };
 }

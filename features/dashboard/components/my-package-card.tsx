@@ -1,10 +1,13 @@
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/config/navigation";
 import { ChevronDown } from "lucide-react";
 import { BentoCard } from "@/components/ui/bento-card";
 import { buttonClassName } from "@/components/ui/button-styles";
+import { PACKAGE_PHOTOS } from "@/features/packages";
 import { formatRupiah } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { DashboardView } from "../lib/dashboard-view";
 
 function Row({
@@ -36,12 +39,16 @@ export function MyPackageCard({
   data,
   className,
   showPackagesLink = true,
+  showPhoto = false,
 }: {
   data: DashboardView["package"];
   className?: string;
-  /** false di halaman Paket sendiri */
   showPackagesLink?: boolean;
+  showPhoto?: boolean;
 }) {
+  const photo =
+    showPhoto && data.packageId ? PACKAGE_PHOTOS[data.packageId] : null;
+
   return (
     <BentoCard title="Paket Saya" className={className}>
       <div className="relative mb-5 pt-3">
@@ -49,16 +56,45 @@ export function MyPackageCard({
           aria-hidden="true"
           className="absolute inset-x-4 top-0 h-full rounded-3xl bg-brand-sky"
         />
-        <div className="relative flex min-h-44 flex-col justify-between rounded-3xl bg-brand p-5 text-white">
-          <div className="flex items-start justify-between gap-2">
+        <div
+          className={cn(
+            "relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl bg-brand p-5 text-white",
+            photo && "min-h-56",
+          )}
+        >
+          {photo && (
+            <>
+              <Image
+                src={photo.src}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 420px, 100vw"
+                quality={70}
+                className="object-cover object-right"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-brand via-brand/85 to-brand/10"
+              />
+              <span className="absolute right-4 bottom-3 text-[10px] font-medium text-white/80">
+                Foto contoh
+              </span>
+            </>
+          )}
+          <div className="relative flex items-start justify-between gap-2">
             <span className="font-heading text-lg font-bold tracking-wide">
               QURMA
             </span>
-            <span className="rounded-full bg-white/20 px-3 py-1 font-heading text-[11px] font-semibold tracking-wider uppercase">
+            <span
+              className={cn(
+                "rounded-full bg-white/20 px-3 py-1 font-heading text-[11px] font-semibold tracking-wider uppercase",
+                photo && "bg-night/35 backdrop-blur-sm",
+              )}
+            >
               {data.name}
             </span>
           </div>
-          <div className="space-y-1">
+          <div className="relative space-y-1">
             {data.weightLabel && (
               <p className="font-heading text-xl font-semibold">
                 {data.weightLabel}
