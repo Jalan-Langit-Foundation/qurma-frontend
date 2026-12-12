@@ -11,10 +11,9 @@ import { formatRupiah } from "@/lib/format";
 import { createPaymentSubmission } from "./api/payment.api";
 import {
   depositFieldErrors,
-  readDepositFormData,
+  validateDepositSubmission,
   type DepositActionResult,
 } from "./lib/deposit-action";
-import { validateDepositInput } from "./lib/deposit-input";
 
 export async function submitDepositAction(
   formData: FormData,
@@ -32,8 +31,8 @@ export async function submitDepositAction(
     };
   }
 
-  const validation = validateDepositInput(
-    readDepositFormData(formData),
+  const validation = await validateDepositSubmission(
+    formData,
     saving.remainingAmount,
   );
   if (!validation.ok) {

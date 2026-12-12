@@ -9,15 +9,14 @@ const USER = {
   phone: "081234567890",
   role: "user",
 };
+const RATE_LIMITED_EMAIL = "batas@mail.com";
 let PASSWORD = "rahasia123";
-/** Token yang "dikirim" lewat email lupa kata sandi (e2e) */
 const RESET_TOKEN = "reset-token-e2e";
 let lastRegistration = null;
 let lastSavingRequest = null;
 let lastInitialDeposit = null;
 let lastPaymentSubmission = null;
 
-/** Riwayat pengajuan pembayaran tabungan contoh (akun aktif). */
 const paymentSubmissions = [
   {
     id: 2,
@@ -183,6 +182,14 @@ const routes = {
   ],
   "POST /api/auth/login": async (req) => {
     const { email, password } = await readJson(req);
+    // Simulasi rate limit Laravel (429 + Retry-After)
+    if (email === RATE_LIMITED_EMAIL) {
+      return [
+        429,
+        fail("Terlalu banyak percobaan masuk. Coba lagi nanti."),
+        { "retry-after": "30" },
+      ];
+    }
     if (email !== USER.email || password !== PASSWORD) {
       return [401, fail("Email atau kata sandi salah.")];
     }
@@ -409,8 +416,8 @@ http
   .createServer(async (req, res) => {
     const key = `${req.method} ${(req.url ?? "").split("?")[0]}`;
     const handler = routes[key];
-    const send = (status, body) => {
-      res.writeHead(status, { "content-type": "application/json" });
+    const send = (status, body, headers = {}) => {
+      res.writeHead(status, { "content-type": "application/json", ...headers });
       res.end(JSON.stringify(body));
     };
 
@@ -418,8 +425,8 @@ http
     const token = authed(req);
     if (!PUBLIC.has(key) && !token) return send(401, fail("Unauthenticated."));
 
-    const [status, body] = await handler(req, token);
-    send(status, body);
+    const [status, body, headers] = await handler(req, token);
+    send(status, body, headers);
   })
   .listen(PORT, "127.0.0.1", () => {
     console.warn(`[mock-backend] http://127.0.0.1:${PORT}/api`);

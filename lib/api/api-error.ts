@@ -51,18 +51,21 @@ export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly status: number;
   readonly fieldErrors: FieldErrors;
+  readonly retryAfterSeconds: number | null;
 
   constructor(options: {
     kind: ApiErrorKind;
     status: number;
     message?: string;
     fieldErrors?: FieldErrors;
+    retryAfterSeconds?: number | null;
   }) {
     super(options.message || FRIENDLY_MESSAGES[options.kind]);
     this.name = "ApiError";
     this.kind = options.kind;
     this.status = options.status;
     this.fieldErrors = options.fieldErrors ?? {};
+    this.retryAfterSeconds = options.retryAfterSeconds ?? null;
   }
 }
 

@@ -52,7 +52,6 @@ export function useActionFeedback<T extends FieldValues = FieldValues>({
       try {
         result = await action();
       } catch (error) {
-        // redirect() di action = sukses; router Next.js yang berpindah halaman
         if (isNavigationError(error)) return;
         setFeedback({ variant: "error", message: ACTION_NETWORK_ERROR });
         return;

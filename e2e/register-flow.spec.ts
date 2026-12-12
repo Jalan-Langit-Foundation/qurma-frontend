@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { PROOF_FILE } from "./helpers";
 
 const MOCK_API = "http://127.0.0.1:8099/api";
 const NEXT = encodeURIComponent("/tabungan/baru?paket=medium");
@@ -179,11 +180,7 @@ test.describe("Daftar 3 langkah", () => {
     await expect(page.getByLabel("Nominal Setoran Awal")).toHaveValue(
       "500.000",
     );
-    await page.locator('input[type="file"]').setInputFiles({
-      name: "bukti.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("bukti-transfer"),
-    });
+    await page.locator('input[type="file"]').setInputFiles(PROOF_FILE);
     // exact: tombol hapus punya teks sr-only "Hapus bukti bukti.png"
     await expect(page.getByText("bukti.png", { exact: true })).toBeVisible();
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { fillLogin, gotoLogin, login, openMenu } from "./helpers";
+import { fillLogin, gotoLogin, login, openMenu, PROOF_FILE } from "./helpers";
 
 const NETWORK_ERROR = "Terjadi kendala jaringan";
 
@@ -106,11 +106,7 @@ test.describe("Area penabung", () => {
     ).toBeVisible();
 
     await page.getByLabel("Nominal Setoran").fill("300000");
-    await page.locator('input[type="file"]').setInputFiles({
-      name: "bukti.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("bukti-transfer"),
-    });
+    await page.locator('input[type="file"]').setInputFiles(PROOF_FILE);
 
     await page
       .context()
@@ -153,6 +149,29 @@ test.describe("Area penabung", () => {
     await page.goto("/tabungan/jadwal");
     await expect(page).toHaveURL(/\/login\?next=%2Ftabungan%2Fjadwal/);
     await login(page, "/tabungan/jadwal");
+  });
+
+  test("terlalu banyak percobaan (429) → tombol Masuk dikunci sementara", async ({
+    page,
+  }) => {
+    await gotoLogin(page);
+    const email = page.getByLabel("Email", { exact: true });
+    const sandi = page.getByLabel("Kata Sandi", { exact: true });
+    await expect(async () => {
+      await email.fill("batas@mail.com");
+      await sandi.fill("rahasia123");
+      await expect(email).toHaveValue("batas@mail.com", { timeout: 500 });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Masuk", exact: true }).click();
+
+    await expect(
+      page.getByText("Terlalu banyak percobaan masuk"),
+    ).toBeVisible();
+    const locked = page.getByRole("button", {
+      name: /Coba lagi dalam \d+ detik/,
+    });
+    await expect(locked).toBeVisible();
+    await expect(locked).toBeDisabled();
   });
 
   test("login gagal menampilkan pesan dari backend", async ({ page }) => {

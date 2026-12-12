@@ -6,8 +6,7 @@ import { PAYMENT_CHANNELS } from "@/config/payment";
 import { getCurrentUser } from "@/features/auth/server";
 import {
   depositFieldErrors,
-  readDepositFormData,
-  validateDepositInput,
+  validateDepositSubmission,
   type DepositActionResult,
 } from "@/features/payments";
 import { getCurrentSaving } from "@/features/savings/server";
@@ -39,8 +38,8 @@ export async function submitInitialDepositAction(
     };
   }
 
-  const validation = validateDepositInput(
-    readDepositFormData(formData),
+  const validation = await validateDepositSubmission(
+    formData,
     saving.remainingAmount,
   );
   if (!validation.ok) {

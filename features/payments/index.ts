@@ -9,13 +9,10 @@ export {
   summarizePendingSubmissions,
   type SubmissionTone,
 } from "./lib/submission-status";
-export {
-  validateDepositInput,
-  type ValidDepositInput,
-} from "./lib/deposit-input";
+export type { ValidDepositInput } from "./lib/deposit-input";
 export {
   depositFieldErrors,
-  readDepositFormData,
+  validateDepositSubmission,
   type DepositActionResult,
 } from "./lib/deposit-action";
 

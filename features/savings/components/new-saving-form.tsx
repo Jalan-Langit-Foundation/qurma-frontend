@@ -97,7 +97,7 @@ function NewSavingFormView({
 
   const submit = () => {
     if (!startMonth) return;
-    // Aturan sama dengan server: wajib, huruf saja, panjang & penulisan wajar
+
     const mudhohiProblem = validateMudhohiInput({
       qurban_for: qurbanFor,
       mudhohi_name: mudhohiName,

@@ -60,7 +60,7 @@ describe("compressProofImage", () => {
       type: "image/jpeg",
     });
     await expect(compressProofImage(pdf)).resolves.toBe(pdf);
-    // Lingkungan Node tidak punya createImageBitmap
+
     await expect(compressProofImage(photo)).resolves.toBe(photo);
   });
 });

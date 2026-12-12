@@ -7,7 +7,6 @@ const SAVING_STATUS: Record<
   { label: string; tone: SavingStatusTone }
 > = {
   active: { label: "Berjalan", tone: "info" },
-  // Setoran fleksibel: tidak ada label "terlambat" (arahan Direktur 9 Des 2026)
   overdue: { label: "Berjalan", tone: "info" },
   completed: { label: "Lunas", tone: "success" },
   cancelled: { label: "Dibatalkan", tone: "neutral" },

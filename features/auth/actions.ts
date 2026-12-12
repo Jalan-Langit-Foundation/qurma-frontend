@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { env } from "@/config/env";
 import { ROUTES } from "@/config/navigation";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
+import { DEFAULT_RETRY_AFTER_SECONDS } from "@/lib/api/retry-after";
 import { serverEnv } from "@/lib/server/env";
 import {
   clearSessionToken,
@@ -54,16 +55,16 @@ function toActionError(error: unknown): AuthActionError {
       ok: false,
       message: toUserMessage(error),
       fieldErrors: error.fieldErrors,
+      ...(error.kind === "rate_limited" && {
+        retryAfterSeconds:
+          error.retryAfterSeconds ?? DEFAULT_RETRY_AFTER_SECONDS,
+      }),
     };
   }
   console.error("[auth] kesalahan tak terduga:", error);
   return { ok: false, message: toUserMessage(error) };
 }
 
-/**
- * Login penabung.
- * Sukses → token disimpan di cookie HttpOnly → redirect ke ?next= atau dashboard.
- */
 export async function loginAction(
   input: LoginFormData,
   next: string | null,
@@ -83,7 +84,6 @@ export async function loginAction(
       password: parsed.data.password,
     });
 
-    // Admin mengelola data lewat panel Filament, bukan lewat website ini
     if (session.user.role === "admin") {
       await logoutRequest(session.token);
       const panelHint = serverEnv.adminPanelUrl
@@ -100,16 +100,9 @@ export async function loginAction(
     return toActionError(error);
   }
 
-  // redirect() harus di luar try/catch
   redirect(getSafeRedirectPath(next));
 }
 
-/**
- * Konfirmasi Rekap Order ("Konfirmasi & Buat Akun"): buat akun berstatus
- * pending (token langsung diberikan backend), simpan sesi, buat tabungan,
- * lalu lanjut ke langkah 4 Setoran Awal. Akun aktif setelah Finance
- * memverifikasi setoran awal.
- */
 export async function registerOrderAction(
   order: RegisterOrder,
 ): Promise<AuthActionError> {
@@ -158,14 +151,12 @@ export async function registerOrderAction(
       sedekah_transfer_consent: consent.sedekahTransfer,
     });
     token = session.token;
-    // Akun baru → sesi bertahan 30 hari agar tidak langsung keluar
+
     await setSessionToken(token, { remember: true });
   } catch (error) {
     return toActionError(error);
   }
 
-  // Akun sudah dibuat. Bila tabungan gagal dibuat, langkah 4 menampilkan
-  // arahan menghubungi CS (pendaftaran tetap tersimpan).
   try {
     await createSaving(
       {
@@ -188,7 +179,6 @@ export async function registerOrderAction(
   redirect(ROUTES.initialDeposit);
 }
 
-/** Keluar: cabut token di backend, hapus cookie, kembali ke halaman login. */
 export async function logoutAction(): Promise<void> {
   const token = await getSessionToken();
   if (token) await logoutRequest(token);
@@ -202,7 +192,6 @@ const PASSWORD_RESET_OFF: AuthActionError = {
     "Atur ulang kata sandi lewat email belum tersedia. Silakan hubungi CS QURMA.",
 };
 
-/** Lupa kata sandi: kirim tautan atur ulang ke email. */
 export async function forgotPasswordAction(
   input: ForgotPasswordFormData,
 ): Promise<{ ok: true; message: string } | AuthActionError> {
@@ -227,10 +216,6 @@ export async function forgotPasswordAction(
 
 export type ResetPasswordResult = AuthActionError & { linkInvalid?: boolean };
 
-/**
- * Simpan kata sandi baru dari tautan email. Sukses → ke halaman masuk dengan
- * pesan berhasil (backend mengeluarkan semua sesi lama).
- */
 export async function resetPasswordAction(
   link: { token: string; email: string },
   input: ResetPasswordFormData,

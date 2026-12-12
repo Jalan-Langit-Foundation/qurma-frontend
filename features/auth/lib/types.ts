@@ -23,4 +23,5 @@ export interface AuthActionError {
   ok: false;
   message: string;
   fieldErrors?: Record<string, string>;
+  retryAfterSeconds?: number;
 }

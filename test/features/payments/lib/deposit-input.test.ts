@@ -4,6 +4,10 @@ import {
   parseRupiahInput,
   validateDepositInput,
 } from "@/features/payments/lib/deposit-input";
+import {
+  PROOF_CONTENT_ERROR,
+  validateDepositSubmission,
+} from "@/features/payments/lib/deposit-action";
 
 const image = (size = 200_000, type = "image/jpeg") =>
   new File([new Uint8Array(size)], "bukti.jpg", { type });
@@ -93,6 +97,51 @@ describe("input setoran (setoran awal & Tambah Setoran)", () => {
     ).toMatchObject({
       ok: false,
       fieldErrors: { proof: expect.stringMatching(/4 MB/) },
+    });
+  });
+});
+
+describe("validateDepositSubmission (server action)", () => {
+  const form = (proof: File) => {
+    const data = new FormData();
+    data.set("method", "bsi");
+    data.set("amount", "500000");
+    data.set("proof", proof);
+    return data;
+  };
+
+  it("file berlabel gambar tapi isinya bukan gambar → ditolak", async () => {
+    const fake = new File(["<script>alert(1)</script>"], "bukti.jpg", {
+      type: "image/jpeg",
+    });
+    await expect(
+      validateDepositSubmission(form(fake), 2_200_000),
+    ).resolves.toEqual({
+      ok: false,
+      fieldErrors: { proof: PROOF_CONTENT_ERROR },
+    });
+  });
+
+  it("JPEG asli lolos", async () => {
+    const jpeg = new File(
+      [new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10])],
+      "bukti.jpg",
+      { type: "image/jpeg" },
+    );
+    const result = await validateDepositSubmission(form(jpeg), 2_200_000);
+    expect(result.ok).toBe(true);
+  });
+
+  it("aturan form tetap berlaku lebih dulu", async () => {
+    const jpeg = new File([new Uint8Array([0xff, 0xd8, 0xff])], "b.jpg", {
+      type: "image/jpeg",
+    });
+    const data = form(jpeg);
+    data.set("amount", "0");
+    const result = await validateDepositSubmission(data, 2_200_000);
+    expect(result).toMatchObject({
+      ok: false,
+      fieldErrors: { amount: expect.any(String) },
     });
   });
 });

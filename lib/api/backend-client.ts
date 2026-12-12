@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { serverEnv } from "@/lib/server/env";
 import { ApiError, kindFromStatus } from "./api-error";
 import type { ApiBody, FieldErrors } from "./types";
+import { parseRetryAfter } from "./retry-after";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -110,6 +111,10 @@ function toApiError(
     status: response.status,
     message: kind === "server" ? undefined : errorBody?.message,
     fieldErrors: firstFieldErrors(errorBody?.errors),
+    retryAfterSeconds:
+      kind === "rate_limited"
+        ? parseRetryAfter(response.headers.get("retry-after"))
+        : null,
   });
 }
 

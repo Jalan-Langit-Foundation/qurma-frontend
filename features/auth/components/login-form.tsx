@@ -14,6 +14,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { ROUTES } from "@/config/navigation";
 import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { useActionFeedback } from "@/hooks/use-action-feedback";
+import { useCooldown } from "@/hooks/use-cooldown";
 import { FIELD_LIMITS } from "@/lib/validation";
 import { loginAction } from "../actions";
 import { useAuthParams } from "../hooks/use-auth-params";
@@ -68,8 +69,17 @@ function LoginFormView({
     fields: FIELDS,
   });
 
-  // Bila berhasil, action langsung mengarahkan ke dashboard
-  const onSubmit = (data: LoginFormData) => run(() => loginAction(data, next));
+  const cooldown = useCooldown();
+
+  const onSubmit = (data: LoginFormData) =>
+    run(() => loginAction(data, next), {
+      toFeedback: (failure) => {
+        if (failure.retryAfterSeconds) {
+          cooldown.start(failure.retryAfterSeconds);
+        }
+        return { variant: "error", message: failure.message };
+      },
+    });
 
   return (
     <AuthCard
@@ -148,8 +158,11 @@ function LoginFormView({
           size="lg"
           className="w-full"
           isLoading={isSubmitting}
+          disabled={cooldown.isCoolingDown}
         >
-          Masuk
+          {cooldown.isCoolingDown
+            ? `Coba lagi dalam ${cooldown.secondsLeft} detik`
+            : "Masuk"}
         </Button>
       </form>
     </AuthCard>

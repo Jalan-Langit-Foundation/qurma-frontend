@@ -8,7 +8,7 @@ export const userDtoSchema = z.object({
   email: z.string(),
   phone: z.string(),
   role: z.enum(["user", "admin"]),
-  // Opsional sampai backend mengirimnya; null = akun lama (dianggap aktif)
+
   participant_code: z.string().nullish(),
   account_status: z.enum(ACCOUNT_STATUSES).nullish(),
 });

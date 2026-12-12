@@ -113,6 +113,24 @@ describe("backendRequest", () => {
     },
   );
 
+  it("429 membawa jeda dari header Retry-After", async () => {
+    mockFetch(
+      async () =>
+        new Response(JSON.stringify({ success: false, message: "Tunggu" }), {
+          status: 429,
+          headers: { "Content-Type": "application/json", "Retry-After": "30" },
+        }),
+    );
+    const error = await catchError(backendRequest("/auth/login"));
+    expect(error.retryAfterSeconds).toBe(30);
+  });
+
+  it("status lain tidak membawa retryAfterSeconds", async () => {
+    mockFetch(async () => jsonResponse(404, { success: false, message: "x" }));
+    const error = await catchError(backendRequest("/x"));
+    expect(error.retryAfterSeconds).toBeNull();
+  });
+
   it("500 → pesan umum, detail backend tidak diteruskan", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mockFetch(async () =>
