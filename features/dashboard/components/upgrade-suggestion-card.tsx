@@ -1,7 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import { WhatsappLink } from "@/components/layout";
 import { buttonClassName } from "@/components/ui/button-styles";
-import { WHATSAPP_MESSAGES, type MemberMessageDetails } from "@/config/contact";
+import type { MemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { formatRupiah } from "@/lib/format";
 import type { UpgradeSuggestion } from "../lib/types";
 

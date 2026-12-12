@@ -60,25 +60,24 @@ function readFlag(
   );
 }
 
-// process.env.NEXT_PUBLIC_* harus ditulis lengkap agar diganti nilainya saat build
 const enableDesignSystemFlag = readFlag(
   "NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM",
   process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
 );
-const savingRegistrationOpenFlag = readFlag(
+const enrollmentOpenFlag = readFlag(
   "NEXT_PUBLIC_SAVING_REGISTRATION_OPEN",
   process.env.NEXT_PUBLIC_SAVING_REGISTRATION_OPEN,
 );
 
 const features = {
+  passwordReset: readFlag(
+    "NEXT_PUBLIC_FEATURE_PASSWORD_RESET",
+    process.env.NEXT_PUBLIC_FEATURE_PASSWORD_RESET,
+  ),
+
   profile: readFlag(
     "NEXT_PUBLIC_FEATURE_PROFILE",
     process.env.NEXT_PUBLIC_FEATURE_PROFILE,
-  ),
-
-  transactions: readFlag(
-    "NEXT_PUBLIC_FEATURE_TRANSACTIONS",
-    process.env.NEXT_PUBLIC_FEATURE_TRANSACTIONS,
   ),
 
   dashboardSummary: readFlag(
@@ -88,15 +87,15 @@ const features = {
   ),
 } as const;
 
-export type FeatureName = keyof typeof features;
-
 export const env = {
   isProduction,
   siteUrl: readSiteUrl(),
 
   whatsappNumber: readWhatsappNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER),
+
   enableDesignSystem: !isProduction || enableDesignSystemFlag,
-  savingRegistrationOpen: savingRegistrationOpenFlag,
+
+  enrollmentOpen: enrollmentOpenFlag,
 
   features,
 } as const;

@@ -18,7 +18,7 @@ export default async function TermsRoute() {
     packages,
     paymentDeadline: getPaymentDeadline(schedule),
     schedule,
-    websiteRegistration: env.savingRegistrationOpen,
+    websiteRegistration: env.enrollmentOpen,
   });
 
   return <TermsPage terms={terms} />;

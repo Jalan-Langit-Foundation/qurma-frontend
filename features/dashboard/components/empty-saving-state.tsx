@@ -2,20 +2,20 @@ import * as React from "react";
 import { MEMBER_SECTION_IDS } from "@/config/navigation";
 import { PROGRAM } from "@/config/program";
 import { PackageCompareList, type QurbanPackage } from "@/features/packages";
-import type { SavingRegistration } from "@/features/program";
+import type { EnrollmentWindow } from "@/features/program";
 import { buildEmptyStateCta } from "../lib/dashboard-cta";
 import { buildEmptyStateIntro, buildEmptyStateSteps } from "../lib/empty-state";
 import { CtaButton } from "./dashboard-greeting";
 
 export function EmptySavingState({
   packages,
-  registration,
+  enrollment,
 }: {
   packages: readonly QurbanPackage[];
-  registration: SavingRegistration;
+  enrollment: EnrollmentWindow;
 }) {
-  const registrationOpen = registration.state === "open";
-  const steps = buildEmptyStateSteps(registrationOpen);
+  const enrollmentOpen = enrollment.state === "open";
+  const steps = buildEmptyStateSteps(enrollmentOpen);
 
   return (
     <div className="space-y-4">
@@ -31,10 +31,10 @@ export function EmptySavingState({
             Anda belum memiliki tabungan qurban
           </h2>
           <p className="max-w-md text-sm text-white/85 sm:text-base">
-            {buildEmptyStateIntro(registration)}
+            {buildEmptyStateIntro(enrollment)}
           </p>
           <CtaButton
-            cta={buildEmptyStateCta(registrationOpen)}
+            cta={buildEmptyStateCta(enrollmentOpen)}
             className="w-full bg-white text-brand-strong hover:bg-brand-soft sm:w-auto"
           />
         </div>

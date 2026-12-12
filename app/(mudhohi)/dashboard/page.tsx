@@ -8,10 +8,14 @@ export const metadata: Metadata = {
     "Pantau progres tabungan qurban, jadwal setoran, dan persiapan hewan qurban Anda.",
 };
 
-export default function Page() {
+export default function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ setoran?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
-      <DashboardPage />
+      <DashboardPage searchParams={searchParams} />
     </Suspense>
   );
 }

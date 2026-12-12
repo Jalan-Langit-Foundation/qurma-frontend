@@ -1,6 +1,6 @@
-import type { FeatureName } from "./env";
 import type { NavLink } from "@/types/navigation";
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "./contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { SITE_CONFIG } from "./site";
 
 export const ROUTES = {
@@ -9,8 +9,16 @@ export const ROUTES = {
   register: "/register",
   registerTerms: "/register/persetujuan",
   registerReview: "/register/rekap",
+  /** Langkah 4: butuh sesi (akun dibuat di langkah 3), bukan halaman tamu */
+  initialDeposit: "/pendaftaran/setoran-awal",
+  activationStatus: "/pendaftaran/status",
+  forgotPassword: "/lupa-kata-sandi",
+  /** Path tetap: dipakai backend di tautan email reset kata sandi */
+  resetPassword: "/reset-password",
   dashboard: "/dashboard",
   newSaving: "/tabungan/baru",
+  /** Tambah Setoran (unggah bukti, menunggu verifikasi Finance) */
+  addDeposit: "/tabungan/setor",
   savingSchedule: "/tabungan/jadwal",
   savingPackages: "/tabungan/paket",
   sessionExpired: "/session/expired",
@@ -19,20 +27,20 @@ export const ROUTES = {
   account: "/akun",
   terms: "/syarat-ketentuan",
   fullPayment: "/tunaikan-qurbanmu",
-  transactions: "/transaksi",
 } as const;
 
 export const PROTECTED_ROUTE_PREFIXES = [
+  "/pendaftaran",
   ROUTES.dashboard,
   "/tabungan",
   "/qurban",
   "/report",
   ROUTES.account,
-  ROUTES.transactions,
 ] as const;
 
 export const GUEST_ONLY_ROUTES = [
   ROUTES.login,
+  ROUTES.forgotPassword,
   ROUTES.register,
   ROUTES.registerTerms,
   ROUTES.registerReview,
@@ -96,7 +104,6 @@ export interface MemberNavItem {
   lockedHint?: string;
   /** Badge bulan setoran berikutnya */
   showNextMonth?: boolean;
-  feature?: FeatureName;
   activePrefixes?: readonly string[];
 }
 

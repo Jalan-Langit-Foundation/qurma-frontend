@@ -36,9 +36,9 @@ function PageLoaderContent() {
   const searchParams = useSearchParams();
   const routeKey = `${pathname}?${searchParams.toString()}`;
 
-  const [prevRouteKey, setPrevRouteKey] = React.useState(routeKey);
+  const [shownFor, setShownFor] = React.useState<string | null>(null);
   const [isMounted, setIsMounted] = React.useState(false);
-  const [isVisible, setIsVisible] = React.useState(false);
+  const isVisible = shownFor === routeKey;
   const timersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
   const routeKeyRef = React.useRef(routeKey);
 
@@ -47,14 +47,13 @@ function PageLoaderContent() {
     timersRef.current = [];
   }, []);
 
-  if (prevRouteKey !== routeKey) {
-    setPrevRouteKey(routeKey);
-    setIsVisible(false);
-  }
-
   React.useLayoutEffect(() => {
     routeKeyRef.current = routeKey;
-    return clearTimers;
+
+    return () => {
+      clearTimers();
+      setShownFor(null);
+    };
   }, [routeKey, clearTimers]);
 
   React.useEffect(() => {
@@ -67,9 +66,9 @@ function PageLoaderContent() {
         setTimeout(() => {
           if (routeKeyRef.current !== startedAt) return;
           setIsMounted(true);
-          setIsVisible(true);
+          setShownFor(startedAt);
         }, SHOW_DELAY_MS),
-        setTimeout(() => setIsVisible(false), SAFETY_TIMEOUT_MS),
+        setTimeout(() => setShownFor(null), SAFETY_TIMEOUT_MS),
       );
     };
 

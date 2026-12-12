@@ -35,7 +35,7 @@ const OTHER_STATUS_DEMO: {
     items: [
       { label: "Aktif", variant: "primary" },
       { label: "Lunas", variant: "success" },
-      { label: "Terlambat", variant: "destructive" },
+      { label: "Belum Disetor", variant: "neutral" },
     ],
   },
 ];

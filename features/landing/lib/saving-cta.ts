@@ -1,4 +1,5 @@
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { ROUTES } from "@/config/navigation";
 import type { QurbanPackage } from "@/features/packages";
 import type { DepositPlan } from "@/features/savings";
@@ -12,13 +13,13 @@ export interface SavingCta {
   note: string;
 }
 
-/** `registrationOpen`: saklar .env + status pendaftaran dari backend. */
+/** `enrollmentOpen`: saklar .env + status pendaftaran dari backend. */
 export function getSavingCta(
   pkg: QurbanPackage,
   plan: DepositPlan | null,
-  registrationOpen: boolean,
+  enrollmentOpen: boolean,
 ): SavingCta {
-  if (registrationOpen) {
+  if (enrollmentOpen) {
     const next = `${ROUTES.newSaving}?paket=${pkg.id}`;
     return {
       href: `${ROUTES.register}?next=${encodeURIComponent(next)}`,

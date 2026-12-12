@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { BrandLogo, WhatsappLink } from "@/components/layout";
 import { buttonClassName } from "@/components/ui/button-styles";
 import { Container } from "@/components/ui/container";
-import { WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { formatTanggal } from "@/lib/format";
 import type { TermsDocument } from "../lib/types";
 import { TermsBody } from "./terms-body";

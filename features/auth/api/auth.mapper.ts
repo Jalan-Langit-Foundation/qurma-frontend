@@ -8,5 +8,7 @@ export function toAuthUser(dto: UserDto): AuthUser {
     email: dto.email,
     phone: dto.phone,
     role: dto.role,
+    participantCode: dto.participant_code ?? null,
+    accountStatus: dto.account_status ?? null,
   };
 }

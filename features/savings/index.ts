@@ -21,7 +21,12 @@ export {
 
 // Status & perjalanan
 export type { InstallmentStatus } from "./lib/installment-status";
-export { getSavingStatus, type SavingStatusTone } from "./lib/saving-status";
+export {
+  getSavingStatus,
+  isSavingInProgress,
+  isSavingPaidOff,
+  type SavingStatusTone,
+} from "./lib/saving-status";
 export {
   buildJourneySteps,
   buildJourneyStepsFromStage,
@@ -29,6 +34,17 @@ export {
   type JourneyMilestones,
   type JourneyTimelineStep,
 } from "./lib/journey";
+
+// Atas nama qurban (mudhohi)
+export {
+  EMPTY_MUDHOHI_FIELDS,
+  mudhohiFieldsSchema,
+  QURBAN_FOR_LABELS,
+  refineMudhohiName,
+  resolveMudhohiName,
+  type MudhohiFields,
+  type QurbanFor,
+} from "./lib/mudhohi";
 
 // Model domain
 export type {
@@ -49,6 +65,7 @@ export { useSavingWindow } from "./hooks/use-saving-window";
 export { useCurrentYearMonth } from "./hooks/use-current-year-month";
 
 // Komponen
+export { MudhohiFields as MudhohiFieldsInput } from "./components/mudhohi-fields";
 export { DepositTable } from "./components/deposit-table";
 export { InstallmentStatusBadge } from "./components/installment-status-badge";
 export { DepositRecords } from "./components/deposit-records";

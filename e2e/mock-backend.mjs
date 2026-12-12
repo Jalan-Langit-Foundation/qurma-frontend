@@ -9,9 +9,63 @@ const USER = {
   phone: "081234567890",
   role: "user",
 };
-const PASSWORD = "rahasia123";
+const RATE_LIMITED_EMAIL = "batas@mail.com";
+let PASSWORD = "rahasia123";
+const RESET_TOKEN = "reset-token-e2e";
 let lastRegistration = null;
 let lastSavingRequest = null;
+let lastInitialDeposit = null;
+let lastPaymentSubmission = null;
+
+const paymentSubmissions = [
+  {
+    id: 2,
+    code: "TRX-20261205-0002",
+    kind: "topup",
+    method: "qris",
+    amount: 250000,
+    status: "needs_clarification",
+    note: "Nominal di bukti berbeda dengan yang diisi.",
+    submitted_at: "2026-12-05T09:00:00+07:00",
+  },
+  {
+    id: 1,
+    code: "TRX-20261105-0001",
+    kind: "initial",
+    method: "bsi",
+    amount: 230000,
+    status: "verified",
+    note: null,
+    submitted_at: "2026-11-05T09:00:00+07:00",
+  },
+];
+
+/**
+ * Akun hasil daftar berstatus pending sampai setoran awal diverifikasi.
+ * Kunci: token sesi akun baru → status aktivasi & pengajuan terakhir.
+ */
+const pendingAccounts = new Map();
+const userFor = (token) => {
+  const pending = pendingAccounts.get(token);
+  return pending
+    ? {
+        ...USER,
+        name: pending.name,
+        participant_code: "QRM-27-000124",
+        account_status: pending.status,
+      }
+    : { ...USER, participant_code: "QRM-27-000001", account_status: "active" };
+};
+
+async function readRaw(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  return Buffer.concat(chunks).toString("latin1");
+}
+
+/** Ambil nilai field teks dari body multipart (cukup untuk mock). */
+const multipartField = (raw, name) =>
+  raw.match(new RegExp(`name="${name}"\\r\\n\\r\\n([^\\r]*)`))?.[1] ?? null;
 
 const months = [
   "2026-11",
@@ -35,6 +89,8 @@ const schedule = months.map((month, i) => ({
 const saving = {
   id: 1,
   package: { code: "standar", name: "Domba Standar" },
+  qurban_for: "other",
+  mudhohi_name: "Hj. Fatimah",
   program_year: 2027,
   status: "active",
   target_amount: 1600000,
@@ -126,12 +182,54 @@ const routes = {
   ],
   "POST /api/auth/login": async (req) => {
     const { email, password } = await readJson(req);
+    // Simulasi rate limit Laravel (429 + Retry-After)
+    if (email === RATE_LIMITED_EMAIL) {
+      return [
+        429,
+        fail("Terlalu banyak percobaan masuk. Coba lagi nanti."),
+        { "retry-after": "30" },
+      ];
+    }
     if (email !== USER.email || password !== PASSWORD) {
       return [401, fail("Email atau kata sandi salah.")];
     }
     const token = `${USER.id}|e2e-token-${++loginCount}`;
     tokens.add(token);
     return [200, ok({ token, user: USER }, "Login berhasil")];
+  },
+  "POST /api/auth/forgot-password": async (req) => {
+    const { email } = await readJson(req);
+    if (!email) {
+      return [
+        422,
+        {
+          success: false,
+          message: "Data tidak valid",
+          errors: { email: ["Email wajib diisi"] },
+        },
+      ];
+    }
+    return [
+      200,
+      { success: true, message: "Jika email terdaftar, tautan telah dikirim." },
+    ];
+  },
+  "POST /api/auth/reset-password": async (req) => {
+    const body = await readJson(req);
+    if (body.token !== RESET_TOKEN || body.email !== USER.email) {
+      return [
+        422,
+        {
+          success: false,
+          message: "Data tidak valid",
+          errors: {
+            token: ["Tautan atur ulang tidak valid atau sudah kedaluwarsa."],
+          },
+        },
+      ];
+    }
+    PASSWORD = body.password;
+    return [200, { success: true, message: "Kata sandi berhasil diubah." }];
   },
   "POST /api/auth/register": async (req) => {
     const body = await readJson(req);
@@ -148,7 +246,12 @@ const routes = {
     lastRegistration = body;
     const token = `${USER.id}|e2e-token-${++loginCount}`;
     tokens.add(token);
-    return [201, ok({ token, user: { ...USER, name: body.name } })];
+    pendingAccounts.set(token, {
+      name: body.name,
+      status: "unpaid",
+      submission: null,
+    });
+    return [201, ok({ token, user: userFor(token) })];
   },
   "POST /api/savings": async (req) => {
     lastSavingRequest = await readJson(req);
@@ -156,13 +259,59 @@ const routes = {
   },
   "GET /api/_test/last-registration": () => [
     200,
-    ok({ registration: lastRegistration, saving: lastSavingRequest }),
+    ok({
+      registration: lastRegistration,
+      saving: lastSavingRequest,
+      initial_deposit: lastInitialDeposit,
+      payment_submission: lastPaymentSubmission,
+    }),
   ],
+  "POST /api/registration/initial-deposit": async (req, token) => {
+    const pending = pendingAccounts.get(token);
+    if (!pending) return [409, fail("Akun sudah aktif.")];
+    const raw = await readRaw(req);
+    lastInitialDeposit = {
+      saving_id: multipartField(raw, "saving_id"),
+      method: multipartField(raw, "method"),
+      amount: multipartField(raw, "amount"),
+      has_proof: /name="proof"; filename="[^"]+"/.test(raw),
+    };
+    pending.status = "pending_verification";
+    pending.submission = {
+      id: 1,
+      code: "TRX-20261208-0001",
+      method: lastInitialDeposit.method,
+      amount: Number(lastInitialDeposit.amount),
+      status: "pending",
+      note: null,
+      submitted_at: "2026-12-08T10:00:00+07:00",
+    };
+    return [
+      201,
+      ok({
+        submission: pending.submission,
+        account_status: pending.status,
+        participant_code: "QRM-27-000124",
+      }),
+    ];
+  },
+  "GET /api/registration/status": (req, token) => {
+    const pending = pendingAccounts.get(token);
+    return [
+      200,
+      ok({
+        account_status: pending?.status ?? "active",
+        participant_code: userFor(token).participant_code,
+        status_note: null,
+        latest_submission: pending?.submission ?? null,
+      }),
+    ];
+  },
   "POST /api/auth/logout": (req, token) => {
     tokens.delete(token);
     return [200, ok(null, "Logout berhasil")];
   },
-  "GET /api/auth/me": () => [200, ok({ user: USER })],
+  "GET /api/auth/me": (req, token) => [200, ok({ user: userFor(token) })],
   "GET /api/user/dashboard": () => [
     200,
     ok({
@@ -193,6 +342,30 @@ const routes = {
     }),
   ],
   "GET /api/savings/current": () => [200, ok({ saving })],
+  "GET /api/savings/1/payment-submissions": () => [
+    200,
+    ok({ submissions: paymentSubmissions }),
+  ],
+  "POST /api/savings/1/payment-submissions": async (req) => {
+    const raw = await readRaw(req);
+    lastPaymentSubmission = {
+      method: multipartField(raw, "method"),
+      amount: multipartField(raw, "amount"),
+      has_proof: /name="proof"; filename="[^"]+"/.test(raw),
+    };
+    const submission = {
+      id: paymentSubmissions.length + 1,
+      code: `TRX-20261209-000${paymentSubmissions.length + 1}`,
+      kind: "topup",
+      method: lastPaymentSubmission.method,
+      amount: Number(lastPaymentSubmission.amount),
+      status: "pending",
+      note: null,
+      submitted_at: "2026-12-09T10:00:00+07:00",
+    };
+    paymentSubmissions.unshift(submission);
+    return [201, ok({ submission })];
+  },
   "GET /api/savings/1/deposits": () => [
     200,
     ok({
@@ -201,7 +374,13 @@ const routes = {
       total_paid: 920000,
       schedule,
       deposits: [
-        { id: 1, amount: 230000, paid_at: "2026-11-05", note: null },
+        {
+          id: 1,
+          code: "TRX-20261105-0001",
+          amount: 230000,
+          paid_at: "2026-11-05",
+          note: null,
+        },
         { id: 2, amount: 230000, paid_at: "2026-12-08", note: null },
         { id: 3, amount: 230000, paid_at: "2027-01-10", note: null },
         { id: 4, amount: 230000, paid_at: "2027-02-03", note: null },
@@ -228,6 +407,8 @@ const PUBLIC = new Set([
   "GET /api/program",
   "POST /api/auth/login",
   "POST /api/auth/register",
+  "POST /api/auth/forgot-password",
+  "POST /api/auth/reset-password",
   "GET /api/_test/last-registration",
 ]);
 
@@ -235,8 +416,8 @@ http
   .createServer(async (req, res) => {
     const key = `${req.method} ${(req.url ?? "").split("?")[0]}`;
     const handler = routes[key];
-    const send = (status, body) => {
-      res.writeHead(status, { "content-type": "application/json" });
+    const send = (status, body, headers = {}) => {
+      res.writeHead(status, { "content-type": "application/json", ...headers });
       res.end(JSON.stringify(body));
     };
 
@@ -244,8 +425,8 @@ http
     const token = authed(req);
     if (!PUBLIC.has(key) && !token) return send(401, fail("Unauthenticated."));
 
-    const [status, body] = await handler(req, token);
-    send(status, body);
+    const [status, body, headers] = await handler(req, token);
+    send(status, body, headers);
   })
   .listen(PORT, "127.0.0.1", () => {
     console.warn(`[mock-backend] http://127.0.0.1:${PORT}/api`);

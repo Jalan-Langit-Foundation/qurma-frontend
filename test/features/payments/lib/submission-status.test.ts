@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import {
+  isAwaitingVerification,
+  SUBMISSION_STATUS_INFO,
+  summarizePendingSubmissions,
+} from "@/features/payments/lib/submission-status";
+import type { PaymentSubmission } from "@/features/payments/lib/types";
+
+const submission = (
+  overrides: Partial<PaymentSubmission>,
+): PaymentSubmission => ({
+  id: 1,
+  code: "TRX-20261209-0001",
+  kind: "topup",
+  method: "bsi",
+  amount: 300_000,
+  status: "pending",
+  note: null,
+  submittedAt: "2026-12-09T10:00:00+07:00",
+  ...overrides,
+});
+
+describe("status pengajuan pembayaran (arahan Direktur 9 Des 2026)", () => {
+  it("label dipahami peserta, termasuk Perlu Klarifikasi", () => {
+    expect(SUBMISSION_STATUS_INFO.pending.label).toBe("Menunggu Verifikasi");
+    expect(SUBMISSION_STATUS_INFO.needs_clarification.label).toBe(
+      "Perlu Klarifikasi",
+    );
+    expect(SUBMISSION_STATUS_INFO.verified.label).toBe("Terverifikasi");
+  });
+
+  it("hanya pending & perlu klarifikasi yang dianggap menunggu", () => {
+    expect(isAwaitingVerification({ status: "pending" })).toBe(true);
+    expect(isAwaitingVerification({ status: "needs_clarification" })).toBe(
+      true,
+    );
+    expect(isAwaitingVerification({ status: "verified" })).toBe(false);
+    expect(isAwaitingVerification({ status: "rejected" })).toBe(false);
+  });
+
+  it("total menunggu tidak memasukkan yang sudah terverifikasi", () => {
+    expect(
+      summarizePendingSubmissions([
+        submission({ code: "TRX-A", amount: 300_000 }),
+        submission({
+          code: "TRX-B",
+          amount: 200_000,
+          status: "needs_clarification",
+        }),
+        submission({ code: "TRX-C", amount: 500_000, status: "verified" }),
+      ]),
+    ).toEqual({ amount: 500_000, count: 2 });
+  });
+
+  it("verifikasi ulang tidak membuat ID Transaksi yang sama dihitung dua kali", () => {
+    expect(
+      summarizePendingSubmissions([
+        submission({ id: 1, code: "TRX-A", status: "needs_clarification" }),
+        submission({ id: 2, code: "TRX-A", status: "pending" }),
+      ]),
+    ).toEqual({ amount: 300_000, count: 1 });
+  });
+});

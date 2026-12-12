@@ -1,10 +1,14 @@
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/config/navigation";
 import { ChevronDown } from "lucide-react";
 import { BentoCard } from "@/components/ui/bento-card";
 import { buttonClassName } from "@/components/ui/button-styles";
+import { DetailRow } from "@/components/ui/detail-list";
+import { PACKAGE_PHOTOS } from "@/features/packages";
 import { formatRupiah } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { DashboardView } from "../lib/dashboard-view";
 
 function Row({
@@ -17,18 +21,14 @@ function Row({
   strong?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-3.5">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd
-        className={
-          strong
-            ? "font-heading text-base font-semibold text-ink"
-            : "font-heading text-sm font-medium text-ink"
-        }
-      >
-        {value}
-      </dd>
-    </div>
+    <DetailRow
+      label={label}
+      className="items-center gap-3 py-3.5"
+      labelClassName="text-sm"
+      valueClassName={strong ? "text-base" : "text-sm font-medium"}
+    >
+      {value}
+    </DetailRow>
   );
 }
 
@@ -36,12 +36,16 @@ export function MyPackageCard({
   data,
   className,
   showPackagesLink = true,
+  showPhoto = false,
 }: {
   data: DashboardView["package"];
   className?: string;
-  /** false di halaman Paket sendiri */
   showPackagesLink?: boolean;
+  showPhoto?: boolean;
 }) {
+  const photo =
+    showPhoto && data.packageId ? PACKAGE_PHOTOS[data.packageId] : null;
+
   return (
     <BentoCard title="Paket Saya" className={className}>
       <div className="relative mb-5 pt-3">
@@ -49,27 +53,68 @@ export function MyPackageCard({
           aria-hidden="true"
           className="absolute inset-x-4 top-0 h-full rounded-3xl bg-brand-sky"
         />
-        <div className="relative flex min-h-44 flex-col justify-between rounded-3xl bg-brand p-5 text-white">
-          <div className="flex items-start justify-between gap-2">
+        <div
+          className={cn(
+            "relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl bg-brand p-5 text-white",
+            photo && "min-h-56",
+          )}
+        >
+          {photo && (
+            <>
+              <Image
+                src={photo.src}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 420px, 100vw"
+                quality={70}
+                className="object-cover object-right"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-brand via-brand/85 to-brand/10"
+              />
+              <span className="absolute right-4 bottom-3 text-[10px] font-medium text-white/80">
+                Foto contoh
+              </span>
+            </>
+          )}
+          <div className="relative flex items-start justify-between gap-2">
             <span className="font-heading text-lg font-bold tracking-wide">
               QURMA
             </span>
-            <span className="rounded-full bg-white/20 px-3 py-1 font-heading text-[11px] font-semibold tracking-wider uppercase">
+            <span
+              className={cn(
+                "rounded-full bg-white/20 px-3 py-1 font-heading text-[11px] font-semibold tracking-wider uppercase",
+                photo && "bg-night/35 backdrop-blur-sm",
+              )}
+            >
               {data.name}
             </span>
           </div>
-          <div className="space-y-1">
+          <div className="relative space-y-1">
             {data.weightLabel && (
               <p className="font-heading text-xl font-semibold">
                 {data.weightLabel}
               </p>
             )}
-            <p className="text-xs text-white/80">ID Tabungan {data.idLabel}</p>
+            {data.mudhohiName && (
+              <p className="truncate text-sm font-medium text-white/90">
+                a.n. {data.mudhohiName}
+              </p>
+            )}
+            <p className="text-xs text-white/80">
+              {data.participantCode
+                ? `ID Peserta ${data.participantCode}`
+                : `ID Tabungan ${data.idLabel}`}
+            </p>
           </div>
         </div>
       </div>
 
       <dl className="divide-y divide-slate-100">
+        {data.mudhohiName && (
+          <Row label="Nama mudhohi" value={data.mudhohiName} />
+        )}
         <Row label="Target paket" value={formatRupiah(data.target)} />
         {data.deposits === null ? (
           <Row label="Terkumpul" value={formatRupiah(data.collected)} />
@@ -93,7 +138,16 @@ export function MyPackageCard({
                     key={deposit.id}
                     className="flex justify-between gap-3 text-xs"
                   >
-                    <span className="text-body">{deposit.dateLabel}</span>
+                    <span className="min-w-0">
+                      <span className="block text-body">
+                        {deposit.dateLabel}
+                      </span>
+                      {deposit.code && (
+                        <span className="block font-medium text-muted tabular-nums">
+                          {deposit.code}
+                        </span>
+                      )}
+                    </span>
                     <span className="font-semibold text-ink">
                       {formatRupiah(deposit.amount)}
                     </span>

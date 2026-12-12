@@ -1,14 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
-import { Select } from "@/components/ui/select";
-import { formatWeightRange } from "@/features/packages";
-import { SAVINGS_PROGRAM } from "@/features/savings";
+import { PackageChoiceCards, usePackages } from "@/features/packages";
+import {
+  QURBAN_FOR_LABELS,
+  resolveMudhohiName,
+  SAVINGS_PROGRAM,
+} from "@/features/savings";
 import { formatRupiah } from "@/lib/format";
 import { formatPhoneDisplay } from "@/lib/phone";
+import { registerStepHref } from "../../lib/register-flow";
 import { AuthCard } from "../auth-card";
 import { AuthFieldset } from "../auth-fieldset";
 import { RegisterSteps } from "./register-steps";
@@ -18,9 +22,11 @@ import { useRegisterReview } from "./use-register-review";
 
 const MIN_DEPOSIT = formatRupiah(SAVINGS_PROGRAM.minDepositAmount);
 
-/** Langkah 3 dari 3: ringkasan sebelum akun & tabungan dibuat. */
+/** Langkah 3 dari 4: ringkasan sebelum akun & tabungan dibuat. */
 export function RegisterReviewStep() {
   const review = useRegisterReview();
+  const packages = usePackages();
+  const packageLabelId = React.useId();
   const { account, consent, view, isPending } = review;
   if (!review.ready || !account || !consent) return null;
   const { selected } = view;
@@ -30,7 +36,15 @@ export function RegisterReviewStep() {
       mode="register"
       next={review.next}
       size="md"
-      steps={<RegisterSteps current="rekap" />}
+      steps={
+        <RegisterSteps
+          current="rekap"
+          links={{
+            data: review.editDataHref,
+            persetujuan: registerStepHref("persetujuan", review.next),
+          }}
+        />
+      }
       title="Rekap order"
       description="Periksa kembali data dan pilihan paket Anda sebelum akun dibuat."
     >
@@ -42,15 +56,27 @@ export function RegisterReviewStep() {
         />
       )}
 
-      <AuthFieldset legend="Identitas calon mudhohi">
+      <AuthFieldset legend="Data pendaftar & mudhohi">
         <SummaryList
           items={[
-            { label: "Nama", value: account.name },
+            { label: "Nama pendaftar", value: account.name },
             {
               label: "Email",
               value: <span className="break-all">{account.email}</span>,
             },
             { label: "WhatsApp", value: formatPhoneDisplay(account.phone) },
+            {
+              label: "Qurban",
+              value: QURBAN_FOR_LABELS[account.qurban_for],
+            },
+            {
+              label: "Nama mudhohi",
+              value: resolveMudhohiName(
+                account.qurban_for,
+                account.name,
+                account.mudhohi_name,
+              ),
+            },
           ]}
         />
         <Button
@@ -66,19 +92,27 @@ export function RegisterReviewStep() {
       <div className="h-px bg-slate-100" />
 
       <AuthFieldset legend="Pilihan domba">
-        <Select
-          id="review-package"
-          label="Paket domba"
-          options={view.packageOptions}
-          value={selected.id}
-          onChange={review.selectPackage}
+        <div className="space-y-1">
+          <p
+            id={packageLabelId}
+            className="font-heading text-sm font-semibold text-ink"
+          >
+            Paket domba
+          </p>
+          <p className="font-body text-xs text-muted">
+            Mengikuti paket yang Anda pilih sebelumnya. Ketuk kartu lain untuk
+            mengganti.
+          </p>
+        </div>
+        <PackageChoiceCards
+          packages={packages}
+          selectedId={selected.id}
+          onSelect={review.selectPackage}
+          labelledBy={packageLabelId}
           disabled={isPending}
-          helperText="Mengikuti paket yang Anda pilih sebelumnya. Bisa diubah di sini."
         />
         <SummaryList
           items={[
-            { label: "Harga paket", value: formatRupiah(selected.target) },
-            { label: "Target bobot", value: formatWeightRange(selected) },
             { label: "Jenis pembayaran", value: "Tabungan Qurban" },
             { label: "Setoran minimum", value: `${MIN_DEPOSIT} per setoran` },
             { label: "Batas pelunasan", value: view.deadlineAt },
@@ -99,17 +133,41 @@ export function RegisterReviewStep() {
         <ConsentStatus consent={consent} />
       </AuthFieldset>
 
-      <Button
-        type="button"
-        variant="primary"
-        size="lg"
-        className="w-full"
-        isLoading={isPending}
-        disabled={!view.plannedCount}
-        onClick={review.confirm}
-      >
-        Konfirmasi &amp; Buat Akun
-      </Button>
+      <div className="space-y-4">
+        <p className="flex gap-2.5 rounded-2xl bg-surface p-4 font-body text-xs leading-relaxed text-body sm:text-sm">
+          <Info
+            className="mt-0.5 h-4 w-4 shrink-0 text-brand-strong"
+            aria-hidden="true"
+          />
+          <span>
+            Setelah akun dibuat, data diri hanya bisa diubah melalui CS QURMA.
+            Pastikan nama, email, WhatsApp, dan nama mudhohi sudah benar.
+          </span>
+        </p>
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
+          <Button
+            href={registerStepHref("persetujuan", review.next)}
+            variant="outline"
+            size="lg"
+            leftIcon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
+            className="w-full sm:w-auto"
+            aria-disabled={isPending || undefined}
+          >
+            Kembali
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            className="w-full sm:w-auto"
+            isLoading={isPending}
+            disabled={!view.plannedCount}
+            onClick={review.confirm}
+          >
+            Konfirmasi &amp; Buat Akun
+          </Button>
+        </div>
+      </div>
     </AuthCard>
   );
 }

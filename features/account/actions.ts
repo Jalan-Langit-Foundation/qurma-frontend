@@ -5,7 +5,6 @@ import { env } from "@/config/env";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
 import { zodFieldErrors } from "@/lib/validation";
 import { changePassword, updateProfile } from "./api/account.api";
-import { dismissUpgradePromo } from "./api/upgrade-promo";
 import {
   changePasswordSchema,
   profileSchema,
@@ -88,9 +87,4 @@ export async function changePasswordAction(
   } catch (error) {
     return toFailure(error);
   }
-}
-
-/** Tutup banner upgrade di sidebar sampai login berikutnya. */
-export async function dismissUpgradePromoAction(): Promise<void> {
-  await dismissUpgradePromo();
 }

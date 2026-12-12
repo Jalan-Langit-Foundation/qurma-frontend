@@ -96,7 +96,6 @@ export function PackageCard({
               onClick={handleButtonClick}
               disabled={disabled}
               aria-pressed={selected}
-              // WCAG 2.5.3: nama aksesibel diawali teks yang terlihat di tombol
               aria-label={
                 selected
                   ? `${continueLabel}: ${pkg.name} terpilih`

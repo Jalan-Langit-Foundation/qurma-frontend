@@ -4,6 +4,7 @@ import * as React from "react";
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import { ACTION_NETWORK_ERROR } from "@/lib/api/api-error";
 import { applyFieldErrors } from "@/lib/forms/apply-field-errors";
+import { isNavigationError } from "@/lib/navigation-error";
 
 export type FormFeedback = {
   variant: "success" | "error" | "info";
@@ -50,7 +51,8 @@ export function useActionFeedback<T extends FieldValues = FieldValues>({
       let result: R;
       try {
         result = await action();
-      } catch {
+      } catch (error) {
+        if (isNavigationError(error)) return;
         setFeedback({ variant: "error", message: ACTION_NETWORK_ERROR });
         return;
       }

@@ -1,5 +1,5 @@
 import { BentoCard } from "@/components/ui/bento-card";
-import { WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { ACCOUNT_SECTION_IDS } from "@/config/navigation";
 import type { AuthUser } from "@/features/auth";
 import { AccountDetailList } from "./account-detail-list";

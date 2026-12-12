@@ -6,7 +6,7 @@ import { registerStepHref, type RegisterStepId } from "../../lib/register-flow";
 import { useRegisterFlow } from "./register-flow-provider";
 
 export function useRegisterGuard(
-  step: Exclude<RegisterStepId, "data">,
+  step: Exclude<RegisterStepId, "data" | "setoran">,
   next: string | null,
 ): boolean {
   const router = useRouter();

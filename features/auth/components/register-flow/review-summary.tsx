@@ -1,30 +1,17 @@
 import * as React from "react";
 import { CheckCircle2 } from "lucide-react";
+import { DetailList, type DetailItem } from "@/components/ui/detail-list";
 import { formatTanggal } from "@/lib/format";
 import { formatConsentTime } from "../../lib/register-review";
 import type { RegisterConsent } from "../../lib/schemas";
 
-export interface SummaryItem {
-  label: string;
-  value: React.ReactNode;
-}
-
-/** Daftar label–nilai ringkas di Rekap Order. */
-export function SummaryList({ items }: { items: readonly SummaryItem[] }) {
+export function SummaryList({ items }: { items: readonly DetailItem[] }) {
   return (
-    <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-100 bg-canvas px-4 font-body text-sm">
-      {items.map(({ label, value }) => (
-        <div
-          key={label}
-          className="flex items-start justify-between gap-4 py-2.5"
-        >
-          <dt className="text-muted">{label}</dt>
-          <dd className="text-right font-heading font-semibold text-ink">
-            {value}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <DetailList
+      items={items}
+      className="divide-y divide-slate-100 rounded-2xl border border-slate-100 bg-canvas px-4 font-body text-sm"
+      rowClassName="items-start py-2.5"
+    />
   );
 }
 
@@ -33,7 +20,6 @@ const CONSENT_ITEMS = [
   "Pengalihan saldo belum lunas menjadi Sedekah Daging Qurban",
 ] as const;
 
-/** Status dua persetujuan dari langkah 2. */
 export function ConsentStatus({ consent }: { consent: RegisterConsent }) {
   return (
     <ul className="space-y-2 font-body text-sm">

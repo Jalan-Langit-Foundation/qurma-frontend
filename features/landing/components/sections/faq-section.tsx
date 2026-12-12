@@ -2,6 +2,7 @@ import * as React from "react";
 import { MessageCircle } from "lucide-react";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { env } from "@/config/env";
 import { SECTION_IDS } from "@/config/navigation";
 import { getPaymentDeadline } from "@/features/program";
 import { getProgram } from "@/features/program/server";
@@ -16,6 +17,7 @@ export async function FaqSection() {
   const { label, headline, description, groups, contact } = buildFaqContent(
     packages,
     getPaymentDeadline(schedule),
+    env.enrollmentOpen,
   );
 
   return (

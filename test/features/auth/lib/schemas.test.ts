@@ -13,7 +13,9 @@ const validRegister = {
   phone: "081234567890",
   password: "rahasia123",
   password_confirmation: "rahasia123",
-};
+  qurban_for: "self",
+  mudhohi_name: "",
+} as const;
 
 const validConsent = {
   termsVersion: "2026-12-02",
@@ -29,16 +31,20 @@ describe("registerSchema", () => {
     expect(result.data?.name).toBe("Budi Santoso");
   });
 
-  it.each(["081234567", "6281234567890123", "0712345678", "08-1234-5678"])(
-    "menolak nomor WhatsApp %s (aturan sama dengan backend)",
-    (phone) => {
-      expect(
-        registerSchema.safeParse({ ...validRegister, phone }).success,
-      ).toBe(false);
-    },
-  );
+  it.each([
+    "081234567",
+    "6281234567890123",
+    "628123456789012",
+    "0712345678",
+    "08-1234-5678",
+    "62212345678",
+  ])("menolak nomor WhatsApp %s (bukan nomor HP Indonesia)", (phone) => {
+    expect(registerSchema.safeParse({ ...validRegister, phone }).success).toBe(
+      false,
+    );
+  });
 
-  it.each(["0812345678", "628123456789012"])("menerima nomor %s", (phone) => {
+  it.each(["0812345678", "62812345678901"])("menerima nomor %s", (phone) => {
     expect(registerSchema.safeParse({ ...validRegister, phone }).success).toBe(
       true,
     );
@@ -122,5 +128,30 @@ describe("konfirmasi akhir (Rekap Order)", () => {
     expect(
       registerOrderSchema.safeParse({ ...order, depositCount }).success,
     ).toBe(false);
+  });
+});
+
+describe("registerSchema: atas nama qurban", () => {
+  it("atas nama sendiri tidak wajib mengisi nama mudhohi", () => {
+    expect(registerSchema.safeParse(validRegister).success).toBe(true);
+  });
+
+  it("atas nama orang lain wajib mengisi nama mudhohi", () => {
+    const result = registerSchema.safeParse({
+      ...validRegister,
+      qurban_for: "other",
+      mudhohi_name: "",
+    });
+    expect(result.success).toBe(false);
+    expect(zodFieldErrors(result.error!)).toMatchObject({
+      mudhohi_name: "Nama mudhohi wajib diisi",
+    });
+    expect(
+      registerSchema.safeParse({
+        ...validRegister,
+        qurban_for: "other",
+        mudhohi_name: "Siti Aminah",
+      }).success,
+    ).toBe(true);
   });
 });

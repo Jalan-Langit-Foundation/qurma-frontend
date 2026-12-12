@@ -3,10 +3,12 @@ import * as React from "react";
 import { MessageCircle } from "lucide-react";
 import { MemberContainer, PageHeader, WhatsappLink } from "@/components/layout";
 import { buttonClassName } from "@/components/ui/button-styles";
-import { toMemberMessageDetails, WHATSAPP_MESSAGES } from "@/config/contact";
+import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { PackageCompareList } from "@/features/packages";
 import { getProgram } from "@/features/program/server";
-import { buildPackageView } from "../lib/dashboard-view";
+import { isSavingPaidOff } from "@/features/savings";
+import { buildPackageView } from "../lib/view/package-view";
 import { loadDashboard } from "../lib/load-dashboard";
 import { resolveUpgradeSuggestion } from "../lib/upgrade-offer";
 import { MyPackageCard } from "./my-package-card";
@@ -20,7 +22,16 @@ export async function PackagesPage() {
 
   const member = toMemberMessageDetails(user, saving);
   const suggestion = resolveUpgradeSuggestion(saving, insights, packages);
-  const packageView = saving ? buildPackageView(saving, packages, null) : null;
+  const packageView = saving
+    ? buildPackageView(saving, packages, null, user.participantCode)
+    : null;
+  const paidOff = saving ? isSavingPaidOff(saving) : false;
+
+  const description = !saving
+    ? "Pilihan domba qurban beserta target bobot dan harganya."
+    : paidOff
+      ? "Alhamdulillah, tabungan Anda sudah lunas. Domba Anda sedang dipersiapkan peternak mitra."
+      : "Ingin pindah paket? CS QURMA membantu menghitung ulang setoran Anda.";
 
   return (
     <MemberContainer>
@@ -28,11 +39,7 @@ export async function PackagesPage() {
         <PageHeader
           eyebrow="Tabungan"
           title="Paket Qurban"
-          description={
-            saving
-              ? "Ingin pindah paket? CS QURMA membantu menghitung ulang setoran Anda."
-              : "Pilihan domba qurban beserta target bobot dan harganya."
-          }
+          description={description}
         />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -40,6 +47,7 @@ export async function PackagesPage() {
             <MyPackageCard
               data={packageView}
               showPackagesLink={false}
+              showPhoto
               className="lg:col-span-1"
             />
           )}
@@ -56,7 +64,13 @@ export async function PackagesPage() {
             <PackageCompareList
               packages={packages}
               currentPackageId={saving?.packageId ?? null}
+              showPhotos
+              showDifference={!paidOff}
             />
+            <p className="text-xs text-muted">
+              Foto merupakan contoh domba sesuai kategori bobot. Domba Anda
+              dipilih dan didokumentasikan oleh peternak mitra QURMA.
+            </p>
             <WhatsappLink
               message={WHATSAPP_MESSAGES.memberQuestion(member)}
               className={buttonClassName({
@@ -66,7 +80,7 @@ export async function PackagesPage() {
               })}
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Tanya CS QURMA soal ganti paket
+              {paidOff ? "Tanya CS QURMA" : "Tanya CS QURMA soal ganti paket"}
             </WhatsappLink>
           </div>
         </div>

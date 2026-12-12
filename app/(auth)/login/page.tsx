@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { env } from "@/config/env";
 import { LoginForm } from "@/features/auth";
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return <LoginForm />;
+  return <LoginForm passwordResetEnabled={env.features.passwordReset} />;
 }

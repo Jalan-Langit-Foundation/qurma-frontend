@@ -6,6 +6,7 @@ import {
 import { toProgramInfo as mapProgram } from "@/features/program/api/program.mapper";
 import { FALLBACK_SCHEDULE } from "@/features/program/lib/fallback";
 
+/** Respons mentah → validasi Zod → mapper (alur yang sama dengan getProgram). */
 const toProgramInfo = (raw: ProgramDtoInput) =>
   mapProgram(programDtoSchema.parse(raw));
 
@@ -50,7 +51,7 @@ describe("toProgramInfo", () => {
       eidAlAdhaDate: "2027-05-17",
       eidAlAdhaIsEstimate: true,
     });
-    expect(info.registration).toEqual({ open: true, deadline: "2027-04-30" });
+    expect(info.enrollment).toEqual({ open: true, deadline: "2027-04-30" });
     expect(info.packages[0]?.target).toBe(1_600_000);
   });
 
@@ -80,7 +81,7 @@ describe("toProgramInfo", () => {
 
   it("status pendaftaran tidak lengkap → null (dianggap tidak diketahui)", () => {
     expect(
-      toProgramInfo(dto({ registration_deadline: "" })).registration,
+      toProgramInfo(dto({ registration_deadline: "" })).enrollment,
     ).toBeNull();
   });
 

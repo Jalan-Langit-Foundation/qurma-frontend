@@ -36,6 +36,16 @@ describe("proxy", () => {
     );
   });
 
+  it("lupa kata sandi: hanya untuk tamu; reset dari tautan email tetap terbuka", () => {
+    expect(location(proxy(request("/lupa-kata-sandi", true)))).toBe(
+      "http://localhost:3000/dashboard",
+    );
+    expect(location(proxy(request("/lupa-kata-sandi")))).toBeNull();
+    expect(
+      location(proxy(request("/reset-password?token=a&email=b"))),
+    ).toBeNull();
+  });
+
   it("register/login saat sudah masuk dengan ?next → ikuti next", () => {
     const next = encodeURIComponent("/tabungan/baru?paket=medium");
     expect(location(proxy(request(`/register?next=${next}`, true)))).toBe(
@@ -64,7 +74,7 @@ describe("proxy", () => {
     expect(location(proxy(request("/login")))).toBeNull();
   });
 
-  it.each(["/akun", "/transaksi?page=2"])(
+  it.each(["/akun", "/tabungan/setor?x=1"])(
     "halaman member baru %s juga dijaga",
     (path) => {
       expect(location(proxy(request(path)))).toMatch(/\/login\?next=/);

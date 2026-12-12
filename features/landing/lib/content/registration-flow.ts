@@ -1,5 +1,6 @@
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
-import type { SavingRegistration } from "@/features/program";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
+import type { EnrollmentWindow } from "@/features/program";
 import { formatTanggal } from "@/lib/format";
 
 interface FlowStep {
@@ -7,18 +8,18 @@ interface FlowStep {
   description: string;
 }
 
-function buildNote(registration: SavingRegistration): string | null {
-  switch (registration.state) {
+function buildNote(enrollment: EnrollmentWindow): string | null {
+  switch (enrollment.state) {
     case "open":
       return null;
     case "closed":
-      return `Pendaftaran tabungan online ditutup sejak ${formatTanggal(registration.deadline)}. Tunaikan Qurbanmu dan pertanyaan lainnya tetap dibantu CS QURMA.`;
+      return `Pendaftaran tabungan online ditutup sejak ${formatTanggal(enrollment.deadline)}. Tunaikan Qurbanmu dan pertanyaan lainnya tetap dibantu CS QURMA.`;
     case "not_opened":
       return "Pendaftaran akun di website belum dibuka. Seluruh proses dibantu CS QURMA.";
   }
 }
 
-export function buildRegistrationFlowContent(registration: SavingRegistration) {
+export function buildRegistrationFlowContent(enrollment: EnrollmentWindow) {
   return {
     label: "Alur pendaftaran",
     headline: {
@@ -63,6 +64,6 @@ export function buildRegistrationFlowContent(registration: SavingRegistration) {
       label: "Konsultasi via WhatsApp",
       href: buildWhatsappUrl(WHATSAPP_MESSAGES.consultation),
     },
-    note: buildNote(registration),
+    note: buildNote(enrollment),
   } as const;
 }

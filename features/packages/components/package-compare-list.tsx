@@ -1,13 +1,19 @@
 import * as React from "react";
+import Image from "next/image";
 import { Check } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { formatWeightRange } from "../lib/package-features";
+import { PACKAGE_PHOTOS } from "../lib/photos";
 import type { PackageId, QurbanPackage } from "../lib/types";
 
 interface PackageCompareListProps {
   packages: readonly QurbanPackage[];
   currentPackageId?: PackageId | null;
+  /** Foto contoh domba di atas tiap kartu */
+  showPhotos?: boolean;
+  /** Selisih harga terhadap paket Anda (disembunyikan bila tabungan lunas) */
+  showDifference?: boolean;
   className?: string;
 }
 
@@ -20,6 +26,8 @@ function differenceLabel(target: number, currentTarget: number | null) {
 export function PackageCompareList({
   packages,
   currentPackageId = null,
+  showPhotos = false,
+  showDifference = true,
   className,
 }: PackageCompareListProps) {
   const current = packages.find((pkg) => pkg.id === currentPackageId);
@@ -33,16 +41,32 @@ export function PackageCompareList({
     >
       {packages.map((pkg) => {
         const isCurrent = pkg.id === current?.id;
-        const diff = differenceLabel(pkg.target, current?.target ?? null);
+        const diff = showDifference
+          ? differenceLabel(pkg.target, current?.target ?? null)
+          : null;
+        const photo = showPhotos ? PACKAGE_PHOTOS[pkg.id] : null;
 
         return (
           <li
             key={pkg.id}
             className={cn(
               "flex flex-col gap-3 rounded-[24px] p-5",
+              photo && "group overflow-hidden",
               isCurrent ? "bg-night text-white" : "bg-white text-body",
             )}
           >
+            {photo && (
+              <div className="relative -mx-5 -mt-5 mb-1 aspect-[16/9] overflow-hidden bg-surface sm:aspect-[4/3]">
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+                  quality={70}
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3
                 className={cn(

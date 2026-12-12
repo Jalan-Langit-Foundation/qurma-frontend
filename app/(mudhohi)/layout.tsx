@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MemberShell } from "@/features/account/server";
+import { MemberShell } from "@/features/member-shell/server";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },

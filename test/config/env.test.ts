@@ -22,7 +22,7 @@ describe("config/env", () => {
       NEXT_PUBLIC_SAVING_REGISTRATION_OPEN: "true",
       NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: undefined,
     });
-    expect(env.savingRegistrationOpen).toBe(true);
+    expect(env.enrollmentOpen).toBe(true);
   });
 
   it("menolak URL tidak valid", async () => {
@@ -43,7 +43,7 @@ describe("config/env", () => {
   it("fitur yang menunggu backend default mati, ringkasan dashboard default menyala", async () => {
     const env = await loadEnv({ NEXT_PUBLIC_SITE_URL: "https://qurma.id" });
     expect(env.features.profile).toBe(false);
-    expect(env.features.transactions).toBe(false);
+    expect(env.features.passwordReset).toBe(false);
     expect(env.features.dashboardSummary).toBe(true);
   });
 
@@ -55,13 +55,22 @@ describe("config/env", () => {
     expect(env.features.dashboardSummary).toBe(false);
   });
 
+  it("lupa kata sandi lewat email dinyalakan lewat flag", async () => {
+    const env = await loadEnv({
+      NEXT_PUBLIC_SITE_URL: "https://qurma.id",
+      NEXT_PUBLIC_FEATURE_PASSWORD_RESET: "true",
+    });
+    expect(env.features.passwordReset).toBe(true);
+    expect(env.features.profile).toBe(false);
+  });
+
   it("fitur bisa dinyalakan satu per satu", async () => {
     const env = await loadEnv({
       NEXT_PUBLIC_SITE_URL: "https://qurma.id",
       NEXT_PUBLIC_FEATURE_PROFILE: "true",
     });
     expect(env.features.profile).toBe(true);
-    expect(env.features.transactions).toBe(false);
+    expect(env.features.dashboardSummary).toBe(true);
   });
 
   it("nomor WhatsApp dirapikan ke format 62…", async () => {

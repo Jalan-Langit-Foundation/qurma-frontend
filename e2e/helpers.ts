@@ -6,6 +6,15 @@ const MEMBER = {
   password: "rahasia123",
 } as const;
 
+export const PROOF_FILE = {
+  name: "bukti.png",
+  mimeType: "image/png",
+  buffer: Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.from("bukti-transfer"),
+  ]),
+};
+
 export async function gotoLogin(page: Page, next?: string) {
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
 }

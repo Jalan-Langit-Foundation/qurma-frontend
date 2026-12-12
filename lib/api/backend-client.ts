@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { serverEnv } from "@/lib/server/env";
 import { ApiError, kindFromStatus } from "./api-error";
 import type { ApiBody, FieldErrors } from "./types";
+import { parseRetryAfter } from "./retry-after";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -58,14 +59,23 @@ async function send(
   { method = "GET", body, token, query, timeoutMs }: BackendRequestOptions,
 ): Promise<Response> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+
+  const isFormData = body instanceof FormData;
+  if (body !== undefined && !isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
   if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
     return await fetch(buildUrl(path, query), {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body:
+        body === undefined
+          ? undefined
+          : isFormData
+            ? body
+            : JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs ?? serverEnv.apiTimeoutMs),
     });
@@ -101,35 +111,23 @@ function toApiError(
     status: response.status,
     message: kind === "server" ? undefined : errorBody?.message,
     fieldErrors: firstFieldErrors(errorBody?.errors),
+    retryAfterSeconds:
+      kind === "rate_limited"
+        ? parseRetryAfter(response.headers.get("retry-after"))
+        : null,
   });
-}
-
-export interface BackendResult<T, M> {
-  data: T;
-  meta: M | null;
-}
-
-export async function backendRequestWithMeta<T, M = unknown>(
-  path: string,
-  options: BackendRequestOptions = {},
-): Promise<BackendResult<T, M>> {
-  const method = options.method ?? "GET";
-  const response = await send(path, options);
-  const json = await readJson(response);
-
-  if (response.ok && isApiBody(json) && json.success) {
-    return { data: json.data as T, meta: (json.meta as M) ?? null };
-  }
-
-  if (response.ok && json === null) {
-    return { data: undefined as T, meta: null };
-  }
-  throw toApiError(response, json, method, path);
 }
 
 export async function backendRequest<T>(
   path: string,
   options: BackendRequestOptions = {},
 ): Promise<T> {
-  return (await backendRequestWithMeta<T>(path, options)).data;
+  const method = options.method ?? "GET";
+  const response = await send(path, options);
+  const json = await readJson(response);
+
+  if (response.ok && isApiBody(json) && json.success) return json.data as T;
+
+  if (response.ok && json === null) return undefined as T;
+  throw toApiError(response, json, method, path);
 }

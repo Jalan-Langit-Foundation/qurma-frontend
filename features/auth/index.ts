@@ -1,7 +1,11 @@
+export { ForgotPasswordForm } from "./components/forgot-password-form";
 export { LoginForm } from "./components/login-form";
 export { LogoutDialog } from "./components/logout-button";
 export { RegisterForm } from "./components/register-form";
 export { RegisterFlowProvider } from "./components/register-flow/register-flow-provider";
 export { RegisterReviewStep } from "./components/register-flow/register-review-step";
 export { RegisterTermsStep } from "./components/register-flow/register-terms-step";
-export type { AuthUser } from "./lib/types";
+export { AuthFrame } from "./components/auth-frame";
+export { RegisterSteps } from "./components/register-flow/register-steps";
+export { ACCOUNT_STATUSES } from "./lib/types";
+export type { AccountStatus, AuthUser } from "./lib/types";

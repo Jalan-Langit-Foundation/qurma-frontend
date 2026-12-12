@@ -2,24 +2,29 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Wallet } from "lucide-react";
 import { MemberPageSkeleton, PagePlaceholder } from "@/components/layout";
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { ROUTES } from "@/config/navigation";
-import { getSavingRegistration } from "@/features/program/server";
-import { NewSavingPage, RegistrationClosed } from "@/features/savings/server";
+import { getEnrollmentWindow } from "@/features/program/server";
+import { NewSavingPage, EnrollmentClosed } from "@/features/savings/server";
 
 export const metadata: Metadata = {
   title: "Buat Tabungan Qurban",
   description: "Pilih paket qurban dan bulan mulai menabung.",
 };
 
-export default async function Page() {
-  const registration = await getSavingRegistration();
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const enrollment = await getEnrollmentWindow();
 
-  if (registration.state === "closed") {
-    return <RegistrationClosed deadline={registration.deadline} />;
+  if (enrollment.state === "closed") {
+    return <EnrollmentClosed deadline={enrollment.deadline} />;
   }
 
-  if (registration.state === "not_opened") {
+  if (enrollment.state === "not_opened") {
     return (
       <PagePlaceholder
         eyebrow="Tabungan Qurban"
@@ -40,7 +45,7 @@ export default async function Page() {
 
   return (
     <Suspense fallback={<MemberPageSkeleton />}>
-      <NewSavingPage />
+      <NewSavingPage searchParams={searchParams} />
     </Suspense>
   );
 }

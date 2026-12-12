@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { formatAngka } from "@/lib/format";
 import { countUpValue } from "@/lib/motion";
 
 const DURATION_MS = 1200;
-const numberFormat = new Intl.NumberFormat("id-ID");
 
 function isInViewport(element: Element): boolean {
   const rect = element.getBoundingClientRect();
@@ -49,7 +49,7 @@ export function CountUp({ value }: { value: number }) {
 
   return (
     <span ref={ref} aria-hidden="true">
-      {numberFormat.format(display)}
+      {formatAngka(display)}
     </span>
   );
 }

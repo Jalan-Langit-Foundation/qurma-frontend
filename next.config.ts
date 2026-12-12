@@ -10,8 +10,9 @@ const securityHeaders = buildSecurityHeaders({
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+
   partialPrefetching: false,
-  // Jangan umumkan framework lewat header X-Powered-By
+
   poweredByHeader: false,
 
   logging: {
@@ -20,11 +21,11 @@ const nextConfig: NextConfig = {
 
   experimental: {
     agentUpgrade: "security",
+
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
 
   images: {
-    // 60 untuk foto dekoratif di bawah lipatan (thumbnail video, galeri),
-    // 85 untuk foto dokumentasi utama yang harus tajam ("Mengapa QURMA").
     qualities: [60, 75, 85],
   },
 

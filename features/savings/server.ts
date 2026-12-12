@@ -7,6 +7,7 @@ export {
 } from "./api/savings.api";
 export { getStartMonthOptions } from "./lib/start-months";
 export { currentYearMonth } from "./lib/year-month";
+export { resolveMudhohiName } from "./lib/mudhohi";
 export { toSaving } from "./api/savings.mapper";
 export {
   savingSummaryDtoSchema,
@@ -16,4 +17,4 @@ export {
 } from "./api/savings.dto";
 
 export { NewSavingPage } from "./components/new-saving-page";
-export { RegistrationClosed } from "./components/registration-closed";
+export { EnrollmentClosed } from "./components/enrollment-closed";

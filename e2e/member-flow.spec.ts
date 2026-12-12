@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { fillLogin, gotoLogin, login, openMenu } from "./helpers";
+import { fillLogin, gotoLogin, login, openMenu, PROOF_FILE } from "./helpers";
+
+const NETWORK_ERROR = "Terjadi kendala jaringan";
 
 test.describe("Area penabung", () => {
   test("login → Ringkasan → Jadwal → Paket → Keluar", async ({
@@ -12,13 +14,14 @@ test.describe("Area penabung", () => {
     ).toBeVisible();
     await expect(page.getByText("2 dari 6 tahap selesai")).toBeVisible();
 
+    // Jadwal setoran
     let menu = await openMenu(page, isMobile);
     await menu.getByRole("link", { name: /Jadwal setoran/ }).click();
     await expect(page).toHaveURL("/tabungan/jadwal");
     await expect(
       page.getByRole("heading", { name: "Jadwal Setoran", level: 1 }),
     ).toBeVisible();
-
+    // Tabel (desktop) dan daftar kartu (ponsel) sama-sama ada di DOM
     await expect(
       page.getByText("Bulan ke-7").filter({ visible: true }),
     ).toBeVisible();
@@ -26,6 +29,7 @@ test.describe("Area penabung", () => {
       page.getByText("5 November 2026").filter({ visible: true }),
     ).toBeVisible();
 
+    // Paket qurban
     menu = await openMenu(page, isMobile);
     await expect(
       menu.getByRole("link", { name: /Jadwal setoran/ }),
@@ -37,6 +41,7 @@ test.describe("Area penabung", () => {
     ).toBeVisible();
     await expect(page.getByText("Naik ke Domba Medium?")).toBeVisible();
 
+    // Keluar (dengan konfirmasi)
     menu = await openMenu(page, isMobile);
     if (isMobile) {
       await menu.getByRole("button", { name: "Keluar" }).click();
@@ -48,9 +53,94 @@ test.describe("Area penabung", () => {
     await expect(confirm).toBeVisible();
     await confirm.getByRole("button", { name: "Ya, Keluar" }).click();
     await expect(page).toHaveURL(/\/login/);
+    // redirect() dari loginAction bukan kegagalan: halaman login yang
+    // dipulihkan setelah keluar tidak boleh menyimpan pesan galat lama
+    await expect(
+      page.getByText(NETWORK_ERROR).filter({ visible: true }),
+    ).toHaveCount(0);
 
+    // Sesi benar-benar berakhir
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
+  });
+
+  test("Tambah Setoran: CTA di bawah salam → unggah bukti → status Menunggu Verifikasi", async ({
+    page,
+  }) => {
+    await login(page);
+
+    // Kartu CTA utama tepat di bawah salam
+    const ctaCard = page.getByRole("region", {
+      name: "Siap melanjutkan tabungan qurbanmu?",
+    });
+    await expect(ctaCard).toBeVisible();
+
+    // Riwayat: status yang dipahami peserta, termasuk Perlu Klarifikasi
+    const history = page.getByRole("region", { name: "Riwayat Pembayaran" });
+    await expect(
+      history.getByText("Perlu Klarifikasi", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      history.getByText("Terverifikasi", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      history.getByText("Nominal di bukti berbeda dengan yang diisi."),
+    ).toBeVisible();
+    // Pengajuan menunggu tidak ikut saldo
+    await expect(
+      page.getByText(/menunggu verifikasi Finance, belum dihitung di saldo/),
+    ).toBeVisible();
+
+    // Riwayat Pembayaran (pengajuan) ↔ Riwayat Setoran (dana masuk saldo)
+    await history.getByRole("link", { name: "Riwayat Setoran" }).click();
+    await expect(page).toHaveURL("/tabungan/jadwal#riwayat-setoran");
+    const deposits = page.getByRole("region", { name: "Riwayat Setoran" });
+    await expect(deposits.getByText("TRX-20261105-0001")).toBeVisible();
+    await deposits.getByRole("link", { name: "Riwayat Pembayaran" }).click();
+    await expect(page).toHaveURL("/dashboard#riwayat-pembayaran");
+
+    await ctaCard.getByRole("link", { name: "Tambah Setoran" }).click();
+    await expect(page).toHaveURL("/tabungan/setor");
+    await expect(
+      page.getByRole("heading", { name: "Tambah Setoran", level: 1 }),
+    ).toBeVisible();
+
+    await page.getByLabel("Nominal Setoran").fill("300000");
+    await page.locator('input[type="file"]').setInputFiles(PROOF_FILE);
+
+    await page
+      .context()
+      .route(/wa\.me/, (route) =>
+        route.fulfill({ status: 200, body: "WhatsApp" }),
+      );
+    const popupPromise = page.waitForEvent("popup");
+    await page
+      .getByRole("button", { name: "Buka WhatsApp Teh Ayu & Konfirmasi" })
+      .click();
+    const popup = await popupPromise;
+    await popup.waitForURL(/wa\.me/);
+    expect(decodeURIComponent(popup.url())).toContain("menambah setoran");
+    await popup.close();
+
+    // Kembali ke Ringkasan: pengajuan baru berstatus Menunggu Verifikasi
+    await expect(page).toHaveURL(/\/dashboard\?setoran=TRX-/);
+    await expect(
+      page.getByText("Pengajuan setoran tersimpan").filter({ visible: true }),
+    ).toBeVisible();
+    await expect(
+      history.getByText("Menunggu Verifikasi", { exact: true }).first(),
+    ).toBeVisible();
+
+    const data = await (
+      await page.request.get(
+        "http://127.0.0.1:8099/api/_test/last-registration",
+      )
+    ).json();
+    expect(data.data.payment_submission).toEqual({
+      method: "bsi",
+      amount: "300000",
+      has_proof: true,
+    });
   });
 
   test("halaman member tanpa sesi diarahkan ke login lalu kembali", async ({
@@ -59,6 +149,29 @@ test.describe("Area penabung", () => {
     await page.goto("/tabungan/jadwal");
     await expect(page).toHaveURL(/\/login\?next=%2Ftabungan%2Fjadwal/);
     await login(page, "/tabungan/jadwal");
+  });
+
+  test("terlalu banyak percobaan (429) → tombol Masuk dikunci sementara", async ({
+    page,
+  }) => {
+    await gotoLogin(page);
+    const email = page.getByLabel("Email", { exact: true });
+    const sandi = page.getByLabel("Kata Sandi", { exact: true });
+    await expect(async () => {
+      await email.fill("batas@mail.com");
+      await sandi.fill("rahasia123");
+      await expect(email).toHaveValue("batas@mail.com", { timeout: 500 });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Masuk", exact: true }).click();
+
+    await expect(
+      page.getByText("Terlalu banyak percobaan masuk"),
+    ).toBeVisible();
+    const locked = page.getByRole("button", {
+      name: /Coba lagi dalam \d+ detik/,
+    });
+    await expect(locked).toBeVisible();
+    await expect(locked).toBeDisabled();
   });
 
   test("login gagal menampilkan pesan dari backend", async ({ page }) => {
@@ -84,7 +197,7 @@ test.describe("Banner upgrade", () => {
 
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("Naik ke Domba Medium");
-
+    // Tunggu server action selesai menyimpan cookie sebelum reload
     await Promise.all([
       page.waitForResponse(
         (response) => response.request().method() === "POST",
@@ -99,6 +212,7 @@ test.describe("Banner upgrade", () => {
     ).toBeVisible();
     await expect(banner).toBeHidden();
 
+    // Login ulang → token baru → banner tampil lagi
     await sidebar.getByRole("button", { name: /Menu akun/ }).click();
     await sidebar.getByRole("button", { name: "Keluar" }).click();
     await page

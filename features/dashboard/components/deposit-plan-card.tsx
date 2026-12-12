@@ -5,7 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { BentoCard } from "@/components/ui/bento-card";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DashboardView, PlanBar } from "../lib/dashboard-view";
+import type { DashboardView } from "../lib/dashboard-view";
+import type { PlanBar } from "../lib/view/plan-view";
 
 const HATCH = {
   backgroundImage:
@@ -31,6 +32,11 @@ export function DepositPlanCard({
   return (
     <BentoCard
       title="Rencana Setoran"
+      description={
+        data.completed
+          ? "Alhamdulillah, target tabungan sudah tercapai. Tidak ada setoran lagi."
+          : "Simulasi, bukan tagihan. Setor fleksibel sesuai kemampuan."
+      }
       className={className}
       action={
         showScheduleLink && (
@@ -45,10 +51,11 @@ export function DepositPlanCard({
       }
     >
       <p className="font-heading text-3xl font-semibold text-ink">
-        {formatRupiah(data.monthlyAmount)}
+        {formatRupiah(data.headlineAmount)}
       </p>
       <p className="mt-1 text-xs text-muted">
-        setoran per bulan{data.note ? ` · ${data.note}` : ""}
+        {data.headlineCaption}
+        {data.note ? ` · ${data.note}` : ""}
       </p>
 
       <ul

@@ -3,7 +3,7 @@ import { FALLBACK_SCHEDULE } from "../lib/fallback";
 import type {
   ProgramInfo,
   ProgramSchedule,
-  RegistrationStatus,
+  EnrollmentStatus,
 } from "../lib/types";
 import type { ProgramDto } from "./program.dto";
 
@@ -23,9 +23,9 @@ function toProgramSchedule(program: ProgramDto["program"]): ProgramSchedule {
   };
 }
 
-function toRegistrationStatus(
+function toEnrollmentStatus(
   program: ProgramDto["program"],
-): RegistrationStatus | null {
+): EnrollmentStatus | null {
   const { registration_open: open, registration_deadline: deadline } = program;
   if (open === undefined || deadline === undefined) return null;
   return { open, deadline };
@@ -35,7 +35,7 @@ export function toProgramInfo(dto: ProgramDto): ProgramInfo {
   return {
     packages: mergeApiPackages(dto.program.packages),
     schedule: toProgramSchedule(dto.program),
-    registration: toRegistrationStatus(dto.program),
+    enrollment: toEnrollmentStatus(dto.program),
     source: "api",
   };
 }

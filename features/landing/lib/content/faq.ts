@@ -1,5 +1,6 @@
 import type { AccordionItem } from "@/components/ui/accordion";
-import { buildWhatsappUrl, WHATSAPP_MESSAGES } from "@/config/contact";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { PROGRAM } from "@/config/program";
 import { formatWeightRange, type QurbanPackage } from "@/features/packages";
 import type { PaymentDeadline } from "@/features/program";
@@ -30,9 +31,31 @@ const cancellationAnswer = (deadline: string) =>
 const unpaidAnswer = (deadline: string) =>
   `Jika tabungan belum lunas pada ${deadline}, saldo terverifikasi dialihkan menjadi ${SAVINGS_POLICY.unpaidTransferProgram} sesuai persetujuan khusus yang Anda centang saat pendaftaran. Pengalihan ini bukan pelaksanaan qurban satu domba atas nama Anda. Agar tidak terjadi, hubungi CS QURMA untuk menyusun ulang rencana setoran sebelum batas pelunasan.`;
 
+/**
+ * Jawaban seputar saldo & setoran mengikuti fitur yang benar-benar ada:
+ * dashboard akun hanya tersedia bila pendaftaran website dibuka.
+ */
+const saldoAnswer = (memberArea: boolean) =>
+  memberArea
+    ? "Masuk ke akun QURMA. Di dashboard Ringkasan tampil saldo terverifikasi, progres tabungan, dan Riwayat Pembayaran, yaitu bukti yang Anda ajukan beserta statusnya: Menunggu Verifikasi, Perlu Klarifikasi, atau Terverifikasi. Saldo hanya bertambah setelah Finance memastikan dana masuk; dana tersebut tercatat di Riwayat Setoran pada halaman Jadwal. Ada pertanyaan? Tekan tombol WhatsApp di dashboard untuk menghubungi CS QURMA."
+    : "Untuk tahap awal, informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp setelah setoran Anda diverifikasi tim Finance. Cukup kirim pesan ke CS dengan nama sesuai pendaftaran.";
+
+const addDepositItem = (memberArea: boolean): AccordionItem[] =>
+  memberArea
+    ? [
+        {
+          id: "faq-tabungan-setor",
+          question: "Bagaimana cara menambah setoran?",
+          answer:
+            "Di dashboard, tekan + Tambah Setoran, pilih Transfer BSI atau QRIS JLF, isi nominal, lalu unggah bukti pembayaran. Setelah tersimpan, WhatsApp CS QURMA terbuka berisi ID Transaksi Anda. Pengajuan berstatus Menunggu Verifikasi sampai Finance memastikan dana masuk.",
+        },
+      ]
+    : [];
+
 const buildGroups = (
   packages: readonly QurbanPackage[],
   paymentDeadline: PaymentDeadline,
+  memberArea: boolean,
 ): FaqGroup[] => {
   const deadline = paymentDeadline.label;
 
@@ -79,7 +102,7 @@ const buildGroups = (
           id: "faq-tabungan-wajib-bulanan",
           question: "Apakah saya wajib menyetor setiap bulan?",
           answer:
-            "Tidak. Nominal dan waktu setoran fleksibel. Yang penting, total setoran mencapai harga paket sebelum batas pelunasan. Kalkulator di website hanya simulasi perencanaan, bukan jadwal tagihan.",
+            "Tidak. Nominal dan waktu setoran fleksibel. Yang penting, total setoran mencapai harga paket sebelum batas pelunasan. Kalkulator dan rencana setoran hanya simulasi perencanaan, bukan jadwal tagihan, jadi tidak ada status terlambat bila Anda menyetor di luar saran.",
         },
         {
           id: "faq-tabungan-minimum",
@@ -98,9 +121,9 @@ const buildGroups = (
         {
           id: "faq-tabungan-saldo",
           question: "Bagaimana cara mengecek saldo tabungan?",
-          answer:
-            "Untuk tahap awal, informasi saldo dan status tabungan disampaikan CS QURMA melalui WhatsApp setelah setoran Anda diverifikasi tim Finance. Cukup kirim pesan ke CS dengan nama sesuai pendaftaran.",
+          answer: saldoAnswer(memberArea),
         },
+        ...addDepositItem(memberArea),
         {
           id: "faq-tabungan-ganti-paket",
           question: "Apakah saya bisa mengganti pilihan paket domba?",
@@ -159,8 +182,10 @@ const buildGroups = (
 export function buildFaqContent(
   packages: readonly QurbanPackage[],
   paymentDeadline: PaymentDeadline,
+  /** Pendaftaran & dashboard akun website sudah dibuka */
+  memberArea = false,
 ) {
-  const groups = buildGroups(packages, paymentDeadline);
+  const groups = buildGroups(packages, paymentDeadline, memberArea);
 
   return {
     label: "FAQ",

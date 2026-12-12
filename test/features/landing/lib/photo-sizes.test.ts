@@ -12,7 +12,6 @@ describe("whyQurmaPhotoSizes", () => {
   });
 
   it("foto lanskap 3:2 dihitung selebar tampilnya setelah object-cover", () => {
-    // 3:2 / 5:4 = 1.2 -> 632 x 1.2
     expect(whyQurmaPhotoSizes(1600, 1067)).toContain(
       "(min-width: 1140px) 759px",
     );

@@ -225,7 +225,7 @@ export const Select = React.forwardRef<HTMLDivElement, SelectProps>(
               id={listboxId}
               role="listbox"
               aria-labelledby={label ? labelId : undefined}
-              className="absolute top-full right-0 left-0 z-50 mt-1.5 max-h-[130px] overflow-y-auto scrollbar-none rounded-xl border border-slate-200/80 bg-white py-1 shadow-brand"
+              className="absolute top-full right-0 left-0 z-50 mt-1.5 max-h-72 overflow-y-auto scrollbar-none rounded-xl border border-slate-200/80 bg-white py-1 shadow-brand"
             >
               {options.map((option, index) => {
                 const isSelected = index === selectedIndex;

@@ -1,13 +1,17 @@
 import { z } from "zod";
 
-const PHONE_PATTERN = /^(08|62)\d{8,13}$/;
+const PHONE_PATTERN = /^(?:08|628)\d{8,11}$/;
 
 const NAME_PATTERN = /^\p{L}[\p{L}\p{M} .,'’-]*$/u;
+const REPEATED_PUNCTUATION = /[.,'’-]{2,}/u;
+const REPEATED_LETTER = /(\p{L})\1{3,}/iu;
+const STACKED_MARKS = /\p{M}{3,}/u;
 
 export const PASSWORD_MIN_LENGTH = 8;
 
 export const FIELD_LIMITS = {
   name: 100,
+  nameWord: 30,
   email: 254,
   newPassword: 72,
   password: 128,
@@ -15,14 +19,40 @@ export const FIELD_LIMITS = {
 
 const utf8Length = (value: string) => new TextEncoder().encode(value).length;
 
+export function normalizeName(value: string): string {
+  return value.normalize("NFC").replace(/\s+/g, " ").trim();
+}
+
+const countLetters = (value: string) => value.match(/\p{L}/gu)?.length ?? 0;
+
+const longestWord = (value: string) =>
+  Math.max(0, ...value.split(" ").map((word) => word.length));
+
 export const nameSchema = z
   .string()
-  .trim()
-  .min(1, "Nama lengkap wajib diisi")
-  .max(FIELD_LIMITS.name, `Nama maksimal ${FIELD_LIMITS.name} karakter`)
-  .regex(
-    NAME_PATTERN,
-    "Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, atau tanda hubung",
+  .transform(normalizeName)
+  .pipe(
+    z
+      .string()
+      .min(1, "Nama lengkap wajib diisi")
+      .max(FIELD_LIMITS.name, `Nama maksimal ${FIELD_LIMITS.name} karakter`)
+      .regex(
+        NAME_PATTERN,
+        "Nama hanya boleh berisi huruf, spasi, titik, koma, apostrof, atau tanda hubung",
+      )
+      .refine((value) => countLetters(value) >= 2, "Nama terlalu pendek")
+      .refine(
+        (value) => longestWord(value) <= FIELD_LIMITS.nameWord,
+        `Setiap kata maksimal ${FIELD_LIMITS.nameWord} huruf. Pisahkan dengan spasi`,
+      )
+      .refine(
+        (value) => !REPEATED_PUNCTUATION.test(value),
+        "Tanda baca tidak boleh berurutan",
+      )
+      .refine(
+        (value) => !REPEATED_LETTER.test(value) && !STACKED_MARKS.test(value),
+        "Periksa lagi penulisan nama Anda",
+      ),
   );
 
 export const emailSchema = z

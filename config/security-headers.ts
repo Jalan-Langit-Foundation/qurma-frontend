@@ -38,12 +38,9 @@ export function buildContentSecurityPolicy({
       ...preview,
     ],
     "style-src": ["'self'", "'unsafe-inline'", ...preview],
-    // Foto Shohibul Report dimuat langsung dari storage backend
     "img-src": ["'self'", "data:", "blob:", ...api, ...preview],
     "font-src": ["'self'", "data:", ...preview],
-    // Server action & navigasi RSC ke origin sendiri; websocket untuk dev
     "connect-src": ["'self'", ...(isDev ? ["ws:", "wss:"] : []), ...preview],
-    // Aftermovie YouTube (dimuat setelah tombol play diklik)
     "frame-src": [...YOUTUBE_ORIGINS, ...preview],
     "media-src": ["'self'"],
     "object-src": ["'none'"],
@@ -69,7 +66,7 @@ export function buildSecurityHeaders(
       key: "Content-Security-Policy",
       value: buildContentSecurityPolicy(options),
     },
-    // Cadangan frame-ancestors untuk browser lama
+
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -81,7 +78,6 @@ export function buildSecurityHeaders(
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   ];
 
-  // HSTS hanya di HTTPS; tanpa preload agar tidak mengikat domain
   if (options.isHttps && !options.isDev) {
     headers.push({
       key: "Strict-Transport-Security",

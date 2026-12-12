@@ -7,8 +7,8 @@ import { WhatsappLink } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormAlert } from "@/components/ui/form-alert";
-import { WHATSAPP_MESSAGES } from "@/config/contact";
-import { TermsBody, type TermsDocument } from "@/features/legal";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { TermsReader, type TermsDocument } from "@/features/legal";
 import { formatTanggal } from "@/lib/format";
 import { useAuthParams } from "../../hooks/use-auth-params";
 import { buildConsentLabels, registerStepHref } from "../../lib/register-flow";
@@ -19,9 +19,14 @@ import { useRegisterGuard } from "./use-register-guard";
 
 interface RegisterTermsStepProps {
   terms: TermsDocument;
+  /** Mis. "7 Mei 2027 pukul 23.59 WIB" */
   deadlineAt: string;
 }
 
+/**
+ * Langkah 2: baca seluruh S&K di kotak bergulir (progress bar baca),
+ * lalu dua persetujuan terpisah yang baru aktif setelah terbaca 100%.
+ */
 export function RegisterTermsStep({
   terms,
   deadlineAt,
@@ -29,13 +34,15 @@ export function RegisterTermsStep({
   const router = useRouter();
   const { next } = useAuthParams();
   const ready = useRegisterGuard("persetujuan", next);
-  const { saveConsent } = useRegisterFlow();
+  const { consent, saveConsent } = useRegisterFlow();
   const labels = buildConsentLabels(deadlineAt);
 
-  // Tidak pernah tercentang otomatis, juga saat kembali dari Rekap Order
   const [agreeTerms, setAgreeTerms] = React.useState(false);
   const [agreeTransfer, setAgreeTransfer] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
+
+  const [hasRead, setHasRead] = React.useState(consent !== null);
+  const markRead = React.useCallback(() => setHasRead(true), []);
 
   if (!ready) return null;
 
@@ -48,7 +55,7 @@ export function RegisterTermsStep({
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
-    if (!agreeTerms || !agreeTransfer) return;
+    if (!hasRead || !agreeTerms || !agreeTransfer) return;
     saveConsent({
       termsVersion: terms.updatedAt,
       acceptedAt: new Date().toISOString(),
@@ -63,9 +70,14 @@ export function RegisterTermsStep({
       mode="register"
       next={next}
       size="md"
-      steps={<RegisterSteps current="persetujuan" />}
+      steps={
+        <RegisterSteps
+          current="persetujuan"
+          links={{ data: registerStepHref("data", next) }}
+        />
+      }
       title="Baca & setujui Syarat & Ketentuan"
-      description="Baca seluruh ketentuan Tabungan QURMA hingga akhir, lalu berikan dua persetujuan di bagian bawah."
+      description="Gulir kotak S&K hingga 100%, lalu berikan dua persetujuan di bawahnya."
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-body text-xs text-muted sm:text-sm">
         <span>Versi {formatTanggal(terms.updatedAt)}</span>
@@ -76,13 +88,19 @@ export function RegisterTermsStep({
         )}
       </div>
 
-      <article aria-label={terms.title} className="border-y border-line py-6">
-        <TermsBody terms={terms} size="compact" />
-      </article>
+      <TermsReader terms={terms} onReadComplete={markRead} />
 
       <form onSubmit={submit} noValidate className="space-y-5">
         <fieldset className="space-y-4 rounded-2xl border border-brand-line bg-brand-mist p-4 sm:p-5">
           <legend className="sr-only">Persetujuan</legend>
+          {!hasRead && (
+            <p
+              id="consent-locked-hint"
+              className="rounded-xl bg-white px-3 py-2 font-body text-xs leading-relaxed text-body sm:text-sm"
+            >
+              Persetujuan aktif setelah S&amp;K dibaca hingga 100%.
+            </p>
+          )}
           <p className="font-heading text-xs font-semibold tracking-wider text-brand-strong uppercase">
             Persetujuan 1 · Umum
           </p>
@@ -92,6 +110,8 @@ export function RegisterTermsStep({
             onChange={(event) => setAgreeTerms(event.target.checked)}
             label={labels.terms}
             error={termsError}
+            disabled={!hasRead}
+            aria-describedby={hasRead ? undefined : "consent-locked-hint"}
           />
           <div className="h-px bg-brand-line" />
           <p className="font-heading text-xs font-semibold tracking-wider text-brand-strong uppercase">
@@ -102,6 +122,8 @@ export function RegisterTermsStep({
             checked={agreeTransfer}
             onChange={(event) => setAgreeTransfer(event.target.checked)}
             label={labels.sedekahTransfer}
+            disabled={!hasRead}
+            aria-describedby={hasRead ? undefined : "consent-locked-hint"}
           />
           <p className="font-body text-xs leading-relaxed text-muted">
             Keberatan dengan ketentuan ini?{" "}
@@ -144,6 +166,7 @@ export function RegisterTermsStep({
             type="submit"
             variant="primary"
             size="lg"
+            disabled={!hasRead}
             className="w-full sm:w-auto"
           >
             Setujui &amp; Lanjutkan

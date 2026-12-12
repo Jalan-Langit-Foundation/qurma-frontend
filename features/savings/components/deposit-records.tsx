@@ -9,8 +9,8 @@ export function DepositRecords({ deposits }: { deposits: DepositRecord[] }) {
     return (
       <SectionState
         status="empty"
-        emptyTitle="Belum Ada Setoran Tercatat"
-        emptyDescription="Setoran yang Anda serahkan ke CS QURMA akan tercatat di sini."
+        emptyTitle="Belum Ada Setoran Masuk Saldo"
+        emptyDescription="Setoran tercatat di sini setelah diverifikasi Finance."
         emptyIcon={<Wallet className="h-7 w-7" aria-hidden="true" />}
       />
     );
@@ -27,8 +27,16 @@ export function DepositRecords({ deposits }: { deposits: DepositRecord[] }) {
             <p className="text-sm font-semibold text-ink">
               {formatTanggal(deposit.paidAt)}
             </p>
-            {deposit.note && (
-              <p className="mt-0.5 text-xs text-muted">{deposit.note}</p>
+            {(deposit.code || deposit.note) && (
+              <p className="mt-0.5 text-xs text-muted">
+                {deposit.code && (
+                  <span className="font-medium text-body tabular-nums">
+                    {deposit.code}
+                  </span>
+                )}
+                {deposit.code && deposit.note && " · "}
+                {deposit.note}
+              </p>
             )}
           </div>
           <p className="font-heading text-sm font-bold text-emerald-700">

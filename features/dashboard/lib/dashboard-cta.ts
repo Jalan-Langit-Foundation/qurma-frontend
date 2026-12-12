@@ -1,14 +1,14 @@
-import {
-  buildWhatsappUrl,
-  toMemberMessageDetails,
-  WHATSAPP_MESSAGES,
-} from "@/config/contact";
+import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
+import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
+import { buildWhatsappUrl } from "@/lib/whatsapp/url";
 import { ROUTES } from "@/config/navigation";
 import type { Saving } from "@/features/savings";
 
 export interface DashboardMember {
   name: string;
   email: string;
+  /** ID Peserta QURMA; ikut di pesan WhatsApp sebagai referensi CS */
+  participantCode?: string | null;
 }
 
 export interface DashboardCta {
@@ -19,7 +19,7 @@ export interface DashboardCta {
 }
 
 export function buildSavingCta(
-  saving: Pick<Saving, "id" | "packageName" | "status">,
+  saving: Pick<Saving, "id" | "packageName" | "mudhohiName" | "status">,
   member: DashboardMember,
 ): DashboardCta {
   const details = toMemberMessageDetails(member, saving);
@@ -28,9 +28,9 @@ export function buildSavingCta(
     case "active":
     case "overdue":
       return {
-        label: "Konfirmasi Setoran",
-        href: buildWhatsappUrl(WHATSAPP_MESSAGES.depositConfirmation(details)),
-        external: true,
+        label: "Tambah Setoran",
+        href: ROUTES.addDeposit,
+        external: false,
         icon: "deposit",
       };
     case "completed":
@@ -50,8 +50,8 @@ export function buildSavingCta(
   }
 }
 
-export function buildEmptyStateCta(registrationOpen: boolean): DashboardCta {
-  return registrationOpen
+export function buildEmptyStateCta(enrollmentOpen: boolean): DashboardCta {
+  return enrollmentOpen
     ? {
         label: "Mulai Tabungan",
         href: ROUTES.newSaving,

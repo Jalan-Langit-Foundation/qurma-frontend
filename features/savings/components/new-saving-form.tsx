@@ -4,6 +4,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DetailRow } from "@/components/ui/detail-list";
 import { FormAlert } from "@/components/ui/form-alert";
 import { ROUTES } from "@/config/navigation";
 import {
@@ -12,89 +13,40 @@ import {
   usePackages,
   type QurbanPackage,
 } from "@/features/packages";
-import { getPaymentDeadline, useProgramSchedule } from "@/features/program";
-import { useActionFeedback } from "@/hooks/use-action-feedback";
 import { formatRupiah } from "@/lib/format";
-import { createSavingAction } from "../actions";
-import { useSavingSimulation } from "../hooks/use-saving-simulation";
-import { toStartMonthSelectOptions } from "../lib/start-months";
-import { formatYearMonth } from "../lib/year-month";
+import { useNewSavingForm } from "../hooks/use-new-saving-form";
+import { QURBAN_FOR_LABELS } from "../lib/mudhohi";
+import { MudhohiFields } from "./mudhohi-fields";
 import { PlanInputs } from "./plan-inputs";
 
-function SummaryRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4">
-      <dt className="text-muted">{label}</dt>
-      <dd className="text-right font-heading font-semibold text-ink">
-        {children}
-      </dd>
-    </div>
-  );
+function SummaryRow(props: { label: string; children: React.ReactNode }) {
+  return <DetailRow {...props} className="items-center" />;
 }
 
 interface NewSavingFormViewProps {
   initialPackage: QurbanPackage;
   initialStartMonth: string | null;
+  registrantName: string;
 }
 
 function NewSavingFormView({
   initialPackage,
   initialStartMonth,
+  registrantName,
 }: NewSavingFormViewProps) {
-  const packages = usePackages();
-  const [selectedPackage, setSelectedPackage] = React.useState(initialPackage);
-  const [requestedStartMonth, setRequestedStartMonth] =
-    React.useState(initialStartMonth);
-  const { feedback, clearFeedback, run } = useActionFeedback();
-  const [isPending, startTransition] = React.useTransition();
-
-  const simulation = useSavingSimulation({
-    target: selectedPackage.target,
-    requestedStartMonth,
+  const form = useNewSavingForm({
+    initialPackage,
+    initialStartMonth,
+    registrantName,
   });
+  const { feedback, isPending, selectedPackage } = form;
 
-  const schedule = useProgramSchedule();
-  const paymentDeadline = getPaymentDeadline(schedule);
-  const deadline = `${paymentDeadline.isEstimate ? "±" : ""}${paymentDeadline.dateLabel}`;
-  const lastMonth = formatYearMonth(schedule.lastInstallmentMonth);
-  const hasOptions =
-    simulation.status === "ready" || simulation.status === "error";
-  const startMonth = hasOptions ? simulation.startMonth : undefined;
-  const activeOption = hasOptions
-    ? simulation.startMonthOptions.find((option) => option.value === startMonth)
-    : undefined;
-
-  const monthOptions = hasOptions
-    ? toStartMonthSelectOptions(simulation.startMonthOptions, lastMonth)
-    : [];
-
-  const submit = () => {
-    if (!startMonth) return;
-    startTransition(() =>
-      run(
-        () => createSavingAction({ packageId: selectedPackage.id, startMonth }),
-        {
-          toFeedback: ({ message, hasActiveSaving }) => ({
-            variant: hasActiveSaving ? "info" : "error",
-            message,
-          }),
-        },
-      ),
-    );
-  };
-
-  if (simulation.status === "closed") {
+  if (form.isClosed) {
     return (
       <FormAlert
         variant="info"
         title="Periode pendaftaran telah berakhir"
-        message={`Batas pelunasan program (${deadline}) sudah terlewati. Hubungi CS QURMA untuk informasi program berikutnya.`}
+        message={`Batas pelunasan program (${form.deadline}) sudah terlewati. Hubungi CS QURMA untuk informasi program berikutnya.`}
       />
     );
   }
@@ -105,7 +57,7 @@ function NewSavingFormView({
         <FormAlert
           variant={feedback.variant}
           message={feedback.message}
-          onDismiss={clearFeedback}
+          onDismiss={form.clearFeedback}
         >
           {feedback.variant === "info" && (
             <Button
@@ -122,16 +74,40 @@ function NewSavingFormView({
 
       <PlanInputs
         idPrefix="new-saving"
-        packages={packages}
+        packages={form.packages}
         selectedPackage={selectedPackage}
-        startMonth={startMonth}
-        monthOptions={monthOptions}
-        onSelectPackage={setSelectedPackage}
-        onSelectStartMonth={setRequestedStartMonth}
+        startMonth={form.startMonth}
+        monthOptions={form.monthOptions}
+        onSelectPackage={form.setSelectedPackage}
+        onSelectStartMonth={form.setStartMonth}
         disabled={isPending}
       />
 
+      <fieldset className="min-w-0 space-y-3">
+        <legend className="mb-3 font-heading text-sm font-semibold text-ink">
+          Qurban atas nama
+        </legend>
+        <MudhohiFields
+          idPrefix="new-saving"
+          qurbanFor={form.qurbanFor}
+          onQurbanForChange={form.setQurbanFor}
+          registrantName={registrantName}
+          nameInputProps={{
+            value: form.mudhohiName,
+            onChange: (event) => form.setMudhohiName(event.target.value),
+          }}
+          nameError={form.mudhohiError}
+          disabled={isPending}
+        />
+      </fieldset>
+
       <dl className="space-y-2.5 rounded-xl border border-slate-100 bg-canvas p-4 font-body text-xs sm:text-sm">
+        <SummaryRow label="Atas nama">
+          {QURBAN_FOR_LABELS[form.qurbanFor]}
+        </SummaryRow>
+        <SummaryRow label="Nama mudhohi">
+          {form.resolvedMudhohi || "—"}
+        </SummaryRow>
         <SummaryRow label="Target dana">
           {formatRupiah(selectedPackage.target)}
         </SummaryRow>
@@ -139,9 +115,9 @@ function NewSavingFormView({
           {formatWeightRange(selectedPackage)}
         </SummaryRow>
         <SummaryRow label="Lama menabung">
-          {activeOption ? `${activeOption.tenorMonths} bulan` : "—"}
+          {form.tenorMonths ? `${form.tenorMonths} bulan` : "—"}
         </SummaryRow>
-        <SummaryRow label="Batas pelunasan">{deadline}</SummaryRow>
+        <SummaryRow label="Batas pelunasan">{form.deadline}</SummaryRow>
       </dl>
 
       <p className="font-body text-xs leading-relaxed text-muted sm:text-sm">
@@ -156,8 +132,8 @@ function NewSavingFormView({
         size="md"
         className="w-full justify-center sm:w-auto"
         isLoading={isPending}
-        disabled={!startMonth}
-        onClick={submit}
+        disabled={!form.startMonth}
+        onClick={form.submit}
       >
         Buat Tabungan
       </Button>
@@ -165,18 +141,23 @@ function NewSavingFormView({
   );
 }
 
-function NewSavingFormWithParams() {
+function NewSavingFormWithParams({
+  registrantName,
+}: {
+  registrantName: string;
+}) {
   const searchParams = useSearchParams();
   const packages = usePackages();
   return (
     <NewSavingFormView
       initialPackage={resolvePackage(packages, searchParams.get("paket"))}
       initialStartMonth={searchParams.get("mulai")}
+      registrantName={registrantName}
     />
   );
 }
 
-export function NewSavingForm() {
+export function NewSavingForm({ registrantName }: { registrantName: string }) {
   const packages = usePackages();
   return (
     <React.Suspense
@@ -184,10 +165,11 @@ export function NewSavingForm() {
         <NewSavingFormView
           initialPackage={resolvePackage(packages, null)}
           initialStartMonth={null}
+          registrantName={registrantName}
         />
       }
     >
-      <NewSavingFormWithParams />
+      <NewSavingFormWithParams registrantName={registrantName} />
     </React.Suspense>
   );
 }

@@ -130,7 +130,7 @@ describe("getInstallmentStatusLabel", () => {
   it.each([
     ["paid", false, "Lunas"],
     ["paid", true, "Lunas"],
-    ["overdue", true, "Terlambat"],
+    ["overdue", true, "Belum Disetor"],
     ["next", false, "Berikutnya"],
     ["next", true, "Pelunasan"],
     ["scheduled", false, "Terjadwal"],

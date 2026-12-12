@@ -1,8 +1,4 @@
-import {
-  formatWeightRange,
-  resolvePackage,
-  type QurbanPackage,
-} from "@/features/packages";
+import { resolvePackage, type QurbanPackage } from "@/features/packages";
 import { getPaymentDeadline, type ProgramSchedule } from "@/features/program";
 import {
   calculateDepositPlan,
@@ -12,7 +8,6 @@ import {
   type DepositPlan,
   type YearMonth,
 } from "@/features/savings";
-import { formatRupiah } from "@/lib/format";
 import { REGISTER_FIELDS } from "./schemas";
 
 export function availableDepositCounts(monthsLeft: number): number[] {
@@ -23,7 +18,6 @@ export function availableDepositCounts(monthsLeft: number): number[] {
   return monthsLeft >= 1 ? [monthsLeft] : [];
 }
 
-/** Jumlah setoran yang dipakai: pilihan pengguna bila masih tersedia. */
 export function resolvePlannedCount(
   requested: number,
   available: readonly number[],
@@ -43,15 +37,8 @@ export function formatConsentTime(iso: string): string {
   }).format(new Date(iso));
 }
 
-export interface PackageOptionView {
-  value: string;
-  label: string;
-  description: string;
-}
-
 export interface RegisterReviewView {
   selected: QurbanPackage;
-  packageOptions: PackageOptionView[];
   deadlineAt: string;
   depositCounts: number[];
   plannedCount: number | null;
@@ -66,7 +53,6 @@ interface RegisterReviewInput {
   depositCount: number;
 }
 
-/** Semua nilai Rekap Order dihitung di sini; komponen hanya menampilkan. */
 export function buildRegisterReview({
   packages,
   schedule,
@@ -85,11 +71,6 @@ export function buildRegisterReview({
 
   return {
     selected,
-    packageOptions: packages.map((pkg) => ({
-      value: pkg.id,
-      label: pkg.name,
-      description: `${formatWeightRange(pkg)} · ${formatRupiah(pkg.target)}`,
-    })),
     deadlineAt: `${deadline.isEstimate ? "±" : ""}${deadline.dateLabel} pukul ${SAVINGS_POLICY.cutoffTime}`,
     depositCounts,
     plannedCount,

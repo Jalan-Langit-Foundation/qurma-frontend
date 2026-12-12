@@ -22,6 +22,26 @@ describe("nameSchema", () => {
     },
   );
 
+  it.each([
+    ["a", "terlalu pendek"],
+    ["a".repeat(60), "satu kata kepanjangan"],
+    ["Aaaaaa Santoso", "huruf berulang"],
+    ["Budi..", "tanda baca berurutan"],
+    ["Al--Fatih", "tanda hubung ganda"],
+    ["Bu\u0301\u0302\u0303\u0304di", "diakritik bertumpuk (teks Zalgo)"],
+  ])("menolak %j (%s)", (name) => {
+    expect(nameSchema.safeParse(name).success).toBe(false);
+  });
+
+  it("merapikan spasi ganda & spasi di tepi", () => {
+    expect(nameSchema.parse("  Budi    Santoso ")).toBe("Budi Santoso");
+  });
+
+  it("menerima kata sampai batas per kata", () => {
+    const word = `B${"udi".repeat(9)}i`.slice(0, FIELD_LIMITS.nameWord);
+    expect(nameSchema.safeParse(`${word} Santoso`).success).toBe(true);
+  });
+
   it("menolak nama lebih dari batas", () => {
     expect(
       nameSchema.safeParse("a".repeat(FIELD_LIMITS.name + 1)).success,

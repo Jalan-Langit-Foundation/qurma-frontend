@@ -33,12 +33,15 @@ export function toSaving(dto: SavingSummaryDto): Saving {
     id: dto.id,
     packageId: isPackageId(dto.package.code) ? dto.package.code : null,
     packageName: dto.package.name,
+    qurbanFor: dto.qurban_for ?? null,
+    mudhohiName: dto.mudhohi_name?.trim() || null,
     programYear: dto.program_year,
     status: dto.status,
     targetAmount: dto.target_amount,
     totalPaid: dto.total_paid,
     paidThisMonth: dto.paid_this_month,
     remainingAmount: dto.remaining_amount,
+
     progressPercent: progress.percent,
     tenorMonths: dto.tenor_months,
     startMonth: toYearMonth(dto.start_month, "start_month"),
@@ -56,7 +59,7 @@ export function toSaving(dto: SavingSummaryDto): Saving {
       : null,
     journey: buildJourneySteps({
       ...dto.journey,
-      // Backend selalu mengirim true; "mulai" baru benar setelah ada setoran tercatat
+
       saving_started: dto.journey.saving_started && dto.total_paid > 0,
     }),
   };
@@ -77,6 +80,7 @@ export function toInstallment(dto: ScheduleItemDto): Installment {
 function toDepositRecord(dto: DepositItemDto): DepositRecord {
   return {
     id: dto.id,
+    code: dto.code?.trim() || null,
     amount: dto.amount,
     paidAt: dto.paid_at,
     note: dto.note,
@@ -100,5 +104,7 @@ export function toCreateSavingRequest(
     package_code: input.packageId,
     start_month: input.startMonth,
     tenor_months: input.tenorMonths,
+    qurban_for: input.qurbanFor,
+    mudhohi_name: input.mudhohiName,
   };
 }

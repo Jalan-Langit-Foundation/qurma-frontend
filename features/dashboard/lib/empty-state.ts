@@ -1,5 +1,5 @@
 import { PROGRAM } from "@/config/program";
-import type { SavingRegistration } from "@/features/program";
+import type { EnrollmentWindow } from "@/features/program";
 import { formatTanggal } from "@/lib/format";
 
 export interface EmptyStateStep {
@@ -8,7 +8,7 @@ export interface EmptyStateStep {
 }
 
 export function buildEmptyStateSteps(
-  registrationOpen: boolean,
+  enrollmentOpen: boolean,
 ): EmptyStateStep[] {
   return [
     {
@@ -16,8 +16,8 @@ export function buildEmptyStateSteps(
       text: "Tentukan bobot domba sesuai target tabungan Anda.",
     },
     {
-      title: registrationOpen ? "Atur setoran" : "Daftar lewat CS QURMA",
-      text: registrationOpen
+      title: enrollmentOpen ? "Atur setoran" : "Daftar lewat CS QURMA",
+      text: enrollmentOpen
         ? "Pilih bulan mulai; setoran bulanan dihitung otomatis."
         : "CS QURMA mendaftarkan tabungan dan jadwal setoran Anda.",
     },
@@ -28,12 +28,12 @@ export function buildEmptyStateSteps(
   ];
 }
 
-export function buildEmptyStateIntro(registration: SavingRegistration): string {
-  switch (registration.state) {
+export function buildEmptyStateIntro(enrollment: EnrollmentWindow): string {
+  switch (enrollment.state) {
     case "open":
       return `Mulai menabung sekarang agar qurban ${PROGRAM.hijriLabel} terasa ringan.`;
     case "closed":
-      return `Pendaftaran Tabungan Qurban sudah ditutup pada ${formatTanggal(registration.deadline)}. Hubungi CS QURMA bila ada pertanyaan.`;
+      return `Pendaftaran Tabungan Qurban sudah ditutup pada ${formatTanggal(enrollment.deadline)}. Hubungi CS QURMA bila ada pertanyaan.`;
     case "not_opened":
       return "Pendaftaran tabungan saat ini dibantu langsung oleh CS QURMA. Setelah didaftarkan, progres tabungan akan tampil di sini.";
   }
