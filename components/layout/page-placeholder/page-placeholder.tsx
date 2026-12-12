@@ -2,6 +2,7 @@ import * as React from "react";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { MemberContainer } from "../member-container/member-container";
 import { MemberPage } from "../member-page/member-page";
 import { PageHeader } from "../page-header/page-header";
 
@@ -21,6 +22,11 @@ export interface PagePlaceholderProps {
   icon?: React.ReactNode;
   backLink?: { href: string; label: string };
   actions?: PagePlaceholderAction[];
+  /**
+   * true: lebar penuh seperti halaman menu sidebar (Ringkasan, Jadwal,
+   * Lacak, Laporan). false: kolom sempit untuk halaman alur tunggal.
+   */
+  wide?: boolean;
 }
 
 export function PagePlaceholder({
@@ -31,9 +37,11 @@ export function PagePlaceholder({
   icon,
   backLink,
   actions = [],
+  wide = false,
 }: PagePlaceholderProps) {
+  const Layout = wide ? WidePage : MemberPage;
   return (
-    <MemberPage>
+    <Layout>
       <PageHeader eyebrow={eyebrow} title={title} backLink={backLink} />
 
       <Card className="border-2 border-dashed bg-white/60 p-8 text-center hover:shadow-sm">
@@ -63,6 +71,14 @@ export function PagePlaceholder({
           )}
         </div>
       </Card>
-    </MemberPage>
+    </Layout>
+  );
+}
+
+function WidePage({ children }: { children: React.ReactNode }) {
+  return (
+    <MemberContainer>
+      <div className="flex flex-col gap-6">{children}</div>
+    </MemberContainer>
   );
 }

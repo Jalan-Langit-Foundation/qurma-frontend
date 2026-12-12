@@ -5,8 +5,7 @@ import { getCurrentUser } from "@/features/auth/server";
 import { ROUTES } from "@/config/navigation";
 import { isPackageId } from "@/features/packages";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
-import { getProgram, getEnrollmentWindow } from "@/features/program/server";
-import { formatTanggal } from "@/lib/format";
+import { ensureEnrollmentOpen, getProgram } from "@/features/program/server";
 import { createSaving } from "./api/savings.api";
 import { mudhohiInputSchema, resolveMudhohiName } from "./lib/mudhohi";
 import { getStartMonthOptions } from "./lib/start-months";
@@ -24,20 +23,8 @@ export async function createSavingAction(input: {
   qurbanFor: string;
   mudhohiName: string;
 }): Promise<CreateSavingActionError> {
-  const enrollment = await getEnrollmentWindow();
-  if (enrollment.state === "not_opened") {
-    return {
-      ok: false,
-      message:
-        "Pendaftaran tabungan online belum dibuka. Silakan hubungi CS QURMA melalui WhatsApp.",
-    };
-  }
-  if (enrollment.state === "closed") {
-    return {
-      ok: false,
-      message: `Pendaftaran Tabungan Qurban sudah ditutup (batas pendaftaran: ${formatTanggal(enrollment.deadline)}).`,
-    };
-  }
+  const enrollment = await ensureEnrollmentOpen();
+  if (!enrollment.ok) return enrollment;
 
   if (!isPackageId(input.packageId)) {
     return { ok: false, message: "Paket qurban tidak ditemukan." };

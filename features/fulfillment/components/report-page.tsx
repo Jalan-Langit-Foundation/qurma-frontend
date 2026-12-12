@@ -2,18 +2,16 @@ import "server-only";
 import * as React from "react";
 import { FileClock } from "lucide-react";
 import { notFound } from "next/navigation";
-import { MemberPage, PageHeader, PagePlaceholder } from "@/components/layout";
+import {
+  MemberContainer,
+  PageHeader,
+  PagePlaceholder,
+} from "@/components/layout";
 import { ROUTES } from "@/config/navigation";
 import { parsePositiveId } from "@/lib/params";
 import { getShohibulReport } from "../api/fulfillment.api";
 import { ReportView } from "./report-view";
 
-const BACK_TO_DASHBOARD = {
-  href: ROUTES.dashboard,
-  label: "Kembali ke Dashboard",
-};
-
-/** Halaman /report/[id]: Shohibul Report setelah dipublikasikan CS QURMA. */
 export async function ReportPage({
   params,
 }: {
@@ -32,11 +30,11 @@ export async function ReportPage({
         heading="Laporan Belum Tersedia"
         icon={<FileClock className="h-6 w-6" aria-hidden="true" />}
         description="Shohibul Report akan tampil di sini setelah qurban dilaksanakan dan laporan dipublikasikan oleh CS QURMA."
-        backLink={BACK_TO_DASHBOARD}
+        wide
         actions={[
           {
-            label: "Kembali ke Dashboard",
-            href: ROUTES.dashboard,
+            label: "Lacak Qurban",
+            href: ROUTES.qurban(savingId),
             variant: "outline",
           },
         ]}
@@ -45,14 +43,15 @@ export async function ReportPage({
   }
 
   return (
-    <MemberPage>
-      <PageHeader
-        eyebrow="Shohibul Report"
-        title={`Laporan Qurban ${report.programYear}`}
-        description={`Dokumentasi pelaksanaan qurban atas nama ${report.shohibulName}.`}
-        backLink={BACK_TO_DASHBOARD}
-      />
-      <ReportView report={report} />
-    </MemberPage>
+    <MemberContainer>
+      <div className="flex flex-col gap-6">
+        <PageHeader
+          eyebrow="Shohibul Report"
+          title={`Laporan Qurban ${report.programYear}`}
+          description={`Dokumentasi pelaksanaan qurban atas nama ${report.shohibulName}.`}
+        />
+        <ReportView report={report} />
+      </div>
+    </MemberContainer>
   );
 }

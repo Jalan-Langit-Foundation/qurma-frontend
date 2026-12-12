@@ -1,22 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { CS_CONTACT } from "@/config/contact";
-import type { PaymentMethod } from "@/config/payment";
 import { formatAngka, formatRupiah } from "@/lib/format";
+import { useDepositSubmit } from "../hooks/use-deposit-submit";
 import type { DepositAction } from "../lib/deposit-action";
-import {
-  AMOUNT_INPUT_ID,
-  minDepositAmount,
-  parseRupiahInput,
-  validateDepositInput,
-  type DepositField,
-} from "../lib/deposit-input";
+import { AMOUNT_INPUT_ID } from "../lib/deposit-input";
 import { BankTransferDetails } from "./bank-transfer-details";
 import { PaymentMethodPicker } from "./payment-method-picker";
 import { ProofUpload } from "./proof-upload";
@@ -29,14 +22,6 @@ interface DepositProofFormProps {
   successUrlPrefix: string;
 }
 
-const SUBMIT_FAILED_MESSAGE =
-  "Pengajuan belum terkirim karena koneksi terputus. Periksa internet Anda, lalu coba lagi.";
-
-const formatAmountInput = (value: string) => {
-  const amount = parseRupiahInput(value);
-  return amount ? formatAngka(amount) : "";
-};
-
 export function DepositProofForm({
   remaining,
   qrisPanel,
@@ -44,75 +29,17 @@ export function DepositProofForm({
   amountLabel,
   successUrlPrefix,
 }: DepositProofFormProps) {
-  const router = useRouter();
-  const [method, setMethod] = React.useState<PaymentMethod>("bsi");
-  const [amount, setAmount] = React.useState("");
-  const [proof, setProof] = React.useState<File | null>(null);
-  const [errors, setErrors] = React.useState<
-    Partial<Record<DepositField, string>>
-  >({});
-  const [message, setMessage] = React.useState<string | null>(null);
-  const [isPending, startTransition] = React.useTransition();
-
-  const min = minDepositAmount(remaining);
-
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault();
-    setMessage(null);
-
-    const local = validateDepositInput(
-      { method, amount: parseRupiahInput(amount), proof },
-      remaining,
-    );
-    if (!local.ok) {
-      setErrors(local.fieldErrors);
-      return;
-    }
-    setErrors({});
-
-    // Jendela dibuka sinkron saat klik agar tidak diblokir browser; alamat
-    // WhatsApp baru diisi setelah pengajuan tersimpan.
-    const popup = window.open("", "_blank");
-
-    const formData = new FormData();
-    formData.set("method", local.data.method);
-    formData.set("amount", String(local.data.amount));
-    formData.set("proof", local.data.proof);
-
-    startTransition(async () => {
-      let result: Awaited<ReturnType<DepositAction>>;
-      try {
-        result = await action(formData);
-      } catch {
-        // Koneksi putus / server tidak merespons: tutup tab kosong & beri tahu
-        popup?.close();
-        setMessage(SUBMIT_FAILED_MESSAGE);
-        return;
-      }
-      if (!result.ok) {
-        popup?.close();
-        setErrors(result.fieldErrors ?? {});
-        setMessage(result.message);
-        return;
-      }
-      if (popup) {
-        popup.opener = null;
-        popup.location.href = result.whatsappUrl;
-      }
-      // Popup diblokir → tombol WhatsApp tetap tersedia di halaman tujuan
-      router.push(
-        `${successUrlPrefix}${encodeURIComponent(result.submissionCode)}`,
-      );
-    });
-  };
+  const deposit = useDepositSubmit({ remaining, action, successUrlPrefix });
+  const { errors, isPending } = deposit;
+  const min = deposit.minAmount;
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-6">
-      {message && (
+    <form onSubmit={deposit.submit} noValidate className="space-y-6">
+      {deposit.message && (
         <FormAlert
           variant="error"
-          message={message}
-          onDismiss={() => setMessage(null)}
+          message={deposit.message}
+          onDismiss={deposit.clearMessage}
         />
       )}
 
@@ -121,11 +48,11 @@ export function DepositProofForm({
           Metode pembayaran
         </legend>
         <PaymentMethodPicker
-          value={method}
-          onChange={setMethod}
+          value={deposit.method}
+          onChange={deposit.setMethod}
           disabled={isPending}
         />
-        {method === "bsi" ? <BankTransferDetails /> : qrisPanel}
+        {deposit.method === "bsi" ? <BankTransferDetails /> : qrisPanel}
       </fieldset>
 
       <Input
@@ -138,19 +65,16 @@ export function DepositProofForm({
         leftIcon={
           <span className="font-heading text-sm font-semibold">Rp</span>
         }
-        value={amount}
-        onChange={(event) => setAmount(formatAmountInput(event.target.value))}
+        value={deposit.amount}
+        onChange={(event) => deposit.setAmount(event.target.value)}
         helperText={`Minimal ${formatRupiah(min)}, maksimal sisa harga paket ${formatRupiah(remaining)}. Isi sesuai nominal yang Anda transfer.`}
         error={errors.amount}
         disabled={isPending}
       />
 
       <ProofUpload
-        file={proof}
-        onChange={(file) => {
-          setProof(file);
-          setErrors((prev) => ({ ...prev, proof: undefined }));
-        }}
+        file={deposit.proof}
+        onChange={deposit.setProof}
         error={errors.proof}
         disabled={isPending}
       />

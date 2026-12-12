@@ -2,246 +2,38 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Menu, PanelLeft, Sparkles, X } from "lucide-react";
 import { BrandLogo } from "@/components/layout";
-import { ExternalLink } from "@/components/ui/external-link";
 import { IconButton } from "@/components/ui/icon-button";
 import { ROUTES } from "@/config/navigation";
-import { closeOnBackdropClick, useModalDialog } from "@/hooks/use-modal-dialog";
 import { cn } from "@/lib/utils";
-import { dismissUpgradePromoAction } from "../actions";
-import {
-  isMemberNavLinkActive,
-  type MemberNavLink,
-  type MemberNavSection,
-} from "../lib/member-nav";
-import { sidebarCookieValue } from "../lib/sidebar";
+import { useMemberSidebar } from "../hooks/use-member-sidebar";
 import type { SidebarModel } from "../lib/sidebar-model";
 import { Avatar, DrawerAccountPanel, SidebarAccountMenu } from "./account-menu";
-import { NavIcon } from "./nav-icon";
+import { BrandMark } from "./brand-mark";
+import { MobileDrawer } from "./mobile-drawer";
+import { NavSections } from "./nav-sections";
+import { SidebarTooltip } from "./sidebar-tooltip";
 import { UpgradePromoCard } from "./upgrade-promo-card";
 
-function SidebarTooltip({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 left-[calc(100%+12px)] z-50 hidden -translate-y-1/2 rounded-lg bg-night px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white group-hover/nav:block group-focus-visible/nav:block"
-    >
-      {children}
-    </span>
-  );
-}
-
-const linkBase =
-  "group/nav relative flex min-h-11 items-center gap-3 rounded-xl px-3 font-heading text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
-
-function NavItem({
-  link,
-  active,
-  collapsed,
-  onNavigate,
-}: {
-  link: MemberNavLink;
-  active: boolean;
-  collapsed: boolean;
-  onNavigate?: () => void;
-}) {
-  const locked = link.href === null;
-  const className = cn(
-    linkBase,
-    collapsed && "justify-center px-0",
-    active
-      ? "bg-night font-semibold text-white"
-      : locked
-        ? "cursor-default font-medium text-muted"
-        : "font-medium text-night hover:bg-surface",
-  );
-  const content = (
-    <>
-      <NavIcon
-        name={link.icon}
-        className={cn(
-          "h-5 w-5 shrink-0",
-          active ? "text-brand-frost" : "text-slate-500",
-        )}
-      />
-      {collapsed ? (
-        <SidebarTooltip>
-          {link.label}
-          {link.lockedHint && ` · ${link.lockedHint.toLowerCase()}`}
-        </SidebarTooltip>
-      ) : (
-        <>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate">{link.label}</span>
-            {link.lockedHint && (
-              <span className="block text-[11px] leading-tight font-normal text-muted">
-                {link.lockedHint}
-              </span>
-            )}
-          </span>
-          {link.badge && (
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand-ink">
-              <span className="sr-only">Setoran berikutnya: </span>
-              {link.badge}
-            </span>
-          )}
-        </>
-      )}
-    </>
-  );
-
-  if (locked) {
-    return (
-      <span
-        aria-disabled="true"
-        aria-label={collapsed ? link.label : undefined}
-        tabIndex={collapsed ? 0 : undefined}
-        className={className}
-      >
-        {content}
-      </span>
-    );
-  }
-
-  if (link.external) {
-    return (
-      <ExternalLink
-        href={link.href!}
-        srHint="WhatsApp, tab baru"
-        aria-label={
-          collapsed ? `${link.label} (WhatsApp, tab baru)` : undefined
-        }
-        className={className}
-      >
-        {content}
-      </ExternalLink>
-    );
-  }
-
-  return (
-    <Link
-      href={link.href!}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? link.label : undefined}
-      className={className}
-    >
-      {content}
-    </Link>
-  );
-}
-
-function NavSections({
-  sections,
-  pathname,
-  collapsed = false,
-  onNavigate,
-}: {
-  sections: MemberNavSection[];
-  pathname: string;
-  collapsed?: boolean;
-  onNavigate?: () => void;
-}) {
-  return (
-    <nav aria-label="Menu penabung" className="flex flex-col gap-3.5">
-      {sections.map((section) => (
-        <div key={section.label} className="flex flex-col gap-0.5">
-          {collapsed ? (
-            <hr className="mx-2.5 my-1 border-slate-200 first:hidden" />
-          ) : (
-            <p className="mb-1.5 px-3 font-heading text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">
-              {section.label}
-            </p>
-          )}
-          <ul className="flex flex-col gap-0.5">
-            {section.links.map((link) => (
-              <li key={link.id}>
-                <NavItem
-                  link={link}
-                  active={isMemberNavLinkActive(link, pathname)}
-                  collapsed={collapsed}
-                  onNavigate={onNavigate}
-                />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  );
-}
-
-function BrandMark() {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brand font-heading font-bold text-white"
-    >
-      Q
-    </span>
-  );
-}
-
-function MobileDrawer({
-  open,
-  onClose,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-}) {
-  const dialogRef = useModalDialog(open);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      aria-label="Menu penabung"
-      onClose={onClose}
-      onClick={closeOnBackdropClick(onClose)}
-      className="m-0 h-dvh max-h-dvh w-[min(312px,calc(100vw-48px))] max-w-none rounded-r-3xl bg-white p-0 shadow-pop backdrop:bg-night/45 open:animate-drawer-in lg:hidden"
-    >
-      {children}
-    </dialog>
-  );
-}
-
-/** Sidebar area penabung: bisa diciutkan di desktop, jadi drawer di ponsel. */
 export function MemberSidebar({
   user,
   sections,
   promo,
   initialCollapsed,
 }: SidebarModel) {
-  const pathname = usePathname();
-  const [collapsed, setCollapsed] = React.useState(initialCollapsed);
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
-  const [promoVisible, setPromoVisible] = React.useState(promo !== null);
-  const [, startTransition] = React.useTransition();
+  const {
+    pathname,
+    collapsed,
+    toggleCollapsed,
+    drawerOpen,
+    openDrawer,
+    closeDrawer,
+    visiblePromo,
+    mobilePromo,
+    dismissPromo,
+  } = useMemberSidebar({ promo, initialCollapsed });
   const sidebarId = React.useId();
-
-  const [lastPathname, setLastPathname] = React.useState(pathname);
-  if (pathname !== lastPathname) {
-    setLastPathname(pathname);
-    setDrawerOpen(false);
-  }
-
-  const toggleCollapsed = () => {
-    const next = !collapsed;
-    setCollapsed(next);
-    document.cookie = sidebarCookieValue(next);
-  };
-
-  const dismissPromo = () => {
-    setPromoVisible(false);
-    startTransition(() => dismissUpgradePromoAction());
-  };
-
-  const closeDrawer = () => setDrawerOpen(false);
-  const showPromo = promo !== null && promoVisible;
-  const showMobilePromo = showPromo && pathname === ROUTES.dashboard;
 
   return (
     <>
@@ -252,7 +44,7 @@ export function MemberSidebar({
           icon={<Menu className="h-6 w-6" />}
           variant="ghost"
           size="xl"
-          onClick={() => setDrawerOpen(true)}
+          onClick={openDrawer}
           aria-expanded={drawerOpen}
         />
         <Link
@@ -272,9 +64,13 @@ export function MemberSidebar({
         </Link>
       </header>
 
-      {showMobilePromo && (
+      {mobilePromo && (
         <div className="px-3 pt-4 sm:px-5 lg:hidden">
-          <UpgradePromoCard promo={promo} onDismiss={dismissPromo} compact />
+          <UpgradePromoCard
+            promo={mobilePromo}
+            onDismiss={dismissPromo}
+            compact
+          />
         </div>
       )}
 
@@ -296,9 +92,9 @@ export function MemberSidebar({
             onNavigate={closeDrawer}
           />
           <div className="mt-auto flex flex-col gap-3">
-            {showPromo && (
+            {visiblePromo && (
               <UpgradePromoCard
-                promo={promo}
+                promo={visiblePromo}
                 onDismiss={dismissPromo}
                 compact
               />
@@ -359,12 +155,12 @@ export function MemberSidebar({
         </div>
 
         <div className="flex flex-col gap-3">
-          {showPromo &&
+          {visiblePromo &&
             (collapsed ? (
               <button
                 type="button"
                 onClick={toggleCollapsed}
-                aria-label={`Penawaran: naik ke ${promo.toName}. Buka sidebar untuk melihat`}
+                aria-label={`Penawaran: naik ke ${visiblePromo.toName}. Buka sidebar untuk melihat`}
                 className="group/nav relative mx-auto flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-night text-brand-frost transition-colors hover:bg-night/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <Sparkles className="h-5 w-5" aria-hidden="true" />
@@ -372,10 +168,10 @@ export function MemberSidebar({
                   aria-hidden="true"
                   className="absolute -top-1 -right-1 h-3 w-3 rounded-full border-2 border-white bg-brand"
                 />
-                <SidebarTooltip>Naik ke {promo.toName}</SidebarTooltip>
+                <SidebarTooltip>Naik ke {visiblePromo.toName}</SidebarTooltip>
               </button>
             ) : (
-              <UpgradePromoCard promo={promo} onDismiss={dismissPromo} />
+              <UpgradePromoCard promo={visiblePromo} onDismiss={dismissPromo} />
             ))}
           <hr className="border-slate-100" />
           <SidebarAccountMenu

@@ -5,6 +5,7 @@ import { ROUTES } from "@/config/navigation";
 import { ChevronDown } from "lucide-react";
 import { BentoCard } from "@/components/ui/bento-card";
 import { buttonClassName } from "@/components/ui/button-styles";
+import { DetailRow } from "@/components/ui/detail-list";
 import { PACKAGE_PHOTOS } from "@/features/packages";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -20,17 +21,14 @@ function Row({
   strong?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-3.5">
-      <dt className="shrink-0 text-sm text-muted">{label}</dt>
-      <dd
-        className={cn(
-          "min-w-0 text-right font-heading wrap-anywhere text-ink",
-          strong ? "text-base font-semibold" : "text-sm font-medium",
-        )}
-      >
-        {value}
-      </dd>
-    </div>
+    <DetailRow
+      label={label}
+      className="items-center gap-3 py-3.5"
+      labelClassName="text-sm"
+      valueClassName={strong ? "text-base" : "text-sm font-medium"}
+    >
+      {value}
+    </DetailRow>
   );
 }
 
