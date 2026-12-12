@@ -18,8 +18,8 @@ export function SummaryList({ items }: { items: readonly SummaryItem[] }) {
           key={label}
           className="flex items-start justify-between gap-4 py-2.5"
         >
-          <dt className="text-muted">{label}</dt>
-          <dd className="text-right font-heading font-semibold text-ink">
+          <dt className="shrink-0 text-muted">{label}</dt>
+          <dd className="min-w-0 text-right font-heading font-semibold wrap-anywhere text-ink">
             {value}
           </dd>
         </div>

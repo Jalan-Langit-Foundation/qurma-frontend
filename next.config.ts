@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
 
-    serverActions: { bodySizeLimit: "6mb" },
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
 
   images: {

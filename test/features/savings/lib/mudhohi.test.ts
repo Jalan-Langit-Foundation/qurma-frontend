@@ -6,6 +6,7 @@ import {
   QURBAN_FOR_OPTIONS,
   refineMudhohiName,
   resolveMudhohiName,
+  validateMudhohiInput,
 } from "@/features/savings/lib/mudhohi";
 
 const schema = mudhohiFieldsSchema.superRefine(refineMudhohiName);
@@ -55,5 +56,40 @@ describe("pilihan atas nama qurban (arahan Direktur 8 Des 2026)", () => {
     expect(
       schema.safeParse({ qurban_for: "self", mudhohi_name: "" }).success,
     ).toBe(true);
+  });
+});
+
+describe("validateMudhohiInput (form Buat Tabungan Baru & server action)", () => {
+  it("atas nama sendiri tidak perlu nama mudhohi", () => {
+    expect(validateMudhohiInput({ qurban_for: "self", mudhohi_name: "" })).toBe(
+      null,
+    );
+  });
+
+  it("atas nama orang lain: aturan sama dengan Nama Lengkap", () => {
+    expect(
+      validateMudhohiInput({ qurban_for: "other", mudhohi_name: "  " }),
+    ).toBe("Nama mudhohi wajib diisi");
+    expect(
+      validateMudhohiInput({ qurban_for: "other", mudhohi_name: "Siti123" }),
+    ).toMatch(/huruf/);
+    expect(
+      validateMudhohiInput({
+        qurban_for: "other",
+        mudhohi_name: "a".repeat(80),
+      }),
+    ).not.toBeNull();
+    expect(
+      validateMudhohiInput({
+        qurban_for: "other",
+        mudhohi_name: "Siti Aminah",
+      }),
+    ).toBeNull();
+  });
+
+  it("nama yang dicatat dirapikan (spasi ganda)", () => {
+    expect(resolveMudhohiName("other", "Budi", "  Siti   Aminah ")).toBe(
+      "Siti Aminah",
+    );
   });
 });

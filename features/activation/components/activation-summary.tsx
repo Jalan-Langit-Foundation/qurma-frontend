@@ -44,8 +44,8 @@ export function ActivationSummary({
       <dl className="divide-y divide-slate-100 px-4 font-body text-sm sm:px-5">
         {rows.map((row) => (
           <div key={row.label} className="flex justify-between gap-4 py-2.5">
-            <dt className="text-muted">{row.label}</dt>
-            <dd className="text-right font-heading font-semibold text-ink">
+            <dt className="shrink-0 text-muted">{row.label}</dt>
+            <dd className="min-w-0 text-right font-heading font-semibold wrap-anywhere text-ink">
               {row.value}
             </dd>
           </div>

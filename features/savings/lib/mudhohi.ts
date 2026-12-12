@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { nameSchema } from "@/lib/validation";
+import { nameSchema, normalizeName } from "@/lib/validation";
 
 export const QURBAN_FOR_VALUES = ["self", "other"] as const;
 export type QurbanFor = (typeof QURBAN_FOR_VALUES)[number];
@@ -35,7 +35,7 @@ export function resolveMudhohiName(
   registrantName: string,
   mudhohiName: string,
 ): string {
-  return (qurbanFor === "self" ? registrantName : mudhohiName).trim();
+  return normalizeName(qurbanFor === "self" ? registrantName : mudhohiName);
 }
 
 export const mudhohiFieldsSchema = z.object({
@@ -63,6 +63,18 @@ export function refineMudhohiName(
           : (issue?.message ?? "Nama mudhohi tidak valid"),
     });
   }
+}
+
+export const mudhohiInputSchema =
+  mudhohiFieldsSchema.superRefine(refineMudhohiName);
+
+/** Pesan galat nama mudhohi; null bila valid. */
+export function validateMudhohiInput(input: MudhohiFields): string | null {
+  const result = mudhohiInputSchema.safeParse(input);
+  if (result.success) return null;
+  return (
+    result.error.issues[0]?.message ?? "Data atas nama qurban belum sesuai."
+  );
 }
 
 export const EMPTY_MUDHOHI_FIELDS: MudhohiFields = {

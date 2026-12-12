@@ -23,6 +23,7 @@ import {
   EMPTY_MUDHOHI_FIELDS,
   QURBAN_FOR_LABELS,
   resolveMudhohiName,
+  validateMudhohiInput,
   type QurbanFor,
 } from "../lib/mudhohi";
 import { MudhohiFields } from "./mudhohi-fields";
@@ -37,8 +38,8 @@ function SummaryRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-muted">{label}</dt>
-      <dd className="text-right font-heading font-semibold text-ink">
+      <dt className="shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 text-right font-heading font-semibold wrap-anywhere text-ink">
         {children}
       </dd>
     </div>
@@ -96,8 +97,13 @@ function NewSavingFormView({
 
   const submit = () => {
     if (!startMonth) return;
-    if (qurbanFor === "other" && !mudhohiName.trim()) {
-      setMudhohiError("Nama mudhohi wajib diisi");
+    // Aturan sama dengan server: wajib, huruf saja, panjang & penulisan wajar
+    const mudhohiProblem = validateMudhohiInput({
+      qurban_for: qurbanFor,
+      mudhohi_name: mudhohiName,
+    });
+    if (mudhohiProblem) {
+      setMudhohiError(mudhohiProblem);
       return;
     }
     setMudhohiError(undefined);

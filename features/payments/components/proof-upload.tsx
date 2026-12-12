@@ -5,6 +5,7 @@ import { FileCheck2, Upload, X } from "lucide-react";
 import { FieldMessage } from "@/components/ui/field";
 import { PROOF_UPLOAD } from "@/config/payment";
 import { cn } from "@/lib/utils";
+import { compressProofImage } from "../lib/compress-image";
 
 interface ProofUploadProps {
   file: File | null;
@@ -28,6 +29,18 @@ export function ProofUpload({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const inputId = React.useId();
   const messageId = `${inputId}-message`;
+  const [isPreparing, setIsPreparing] = React.useState(false);
+  const busy = disabled || isPreparing;
+
+  const select = async (selected: File | null) => {
+    if (!selected) return onChange(null);
+    setIsPreparing(true);
+    try {
+      onChange(await compressProofImage(selected));
+    } finally {
+      setIsPreparing(false);
+    }
+  };
 
   const clear = () => {
     onChange(null);
@@ -63,7 +76,7 @@ export function ProofUpload({
           <button
             type="button"
             onClick={clear}
-            disabled={disabled}
+            disabled={busy}
             className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink focus-ring disabled:cursor-not-allowed"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -74,7 +87,7 @@ export function ProofUpload({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          disabled={disabled}
+          disabled={busy}
           aria-describedby={messageId}
           className={cn(
             "flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed bg-white px-4 py-6 text-center transition-colors hover:border-brand hover:bg-brand-mist focus-ring disabled:cursor-not-allowed disabled:opacity-60",
@@ -83,7 +96,7 @@ export function ProofUpload({
         >
           <Upload className="h-6 w-6 text-brand-strong" aria-hidden="true" />
           <span className="font-heading text-sm font-semibold text-ink">
-            Pilih file bukti transaksi
+            {isPreparing ? "Menyiapkan foto…" : "Pilih file bukti transaksi"}
           </span>
           <span className="text-xs text-muted">
             {PROOF_UPLOAD.formatLabel}, maks. {PROOF_UPLOAD.maxLabel}
@@ -97,12 +110,11 @@ export function ProofUpload({
         type="file"
         name="proof"
         accept={PROOF_UPLOAD.accept}
-        disabled={disabled}
-        // Kontrol yang difokus adalah tombol di atas; input hanya dipicu
+        disabled={busy}
         tabIndex={-1}
         aria-invalid={error ? true : undefined}
         aria-describedby={messageId}
-        onChange={(event) => onChange(event.target.files?.[0] ?? null)}
+        onChange={(event) => void select(event.target.files?.[0] ?? null)}
         className="sr-only"
       />
 

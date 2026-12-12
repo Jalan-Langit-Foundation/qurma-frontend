@@ -159,6 +159,9 @@
     background-color: var(--color-canvas);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* Kata sangat panjang tanpa spasi (mis. nama "aaaa…") dipatahkan,
+       tidak menjebol kartu. Baris flex memakai wrap-anywhere + min-w-0. */
+    overflow-wrap: break-word;
   }
 }
 

@@ -36,9 +36,16 @@ export function minDepositAmount(remaining: number): number {
   return Math.min(SAVINGS_PROGRAM.minDepositAmount, Math.max(remaining, 0));
 }
 
-/** "Rp1.250.000" / "1250000" → 1250000; selain angka diabaikan. */
+/** Nominal setoran maksimal 10 digit (Rp9.999.999.999) */
+const AMOUNT_MAX_DIGITS = 10;
+
+/**
+ * "Rp1.250.000" / "1250000" / "1.250.000,00" → 1250000.
+ * Desimal di belakang koma (1–2 digit) dibuang, selain angka diabaikan.
+ */
 export function parseRupiahInput(value: string): number {
-  const digits = value.replace(/\D/g, "");
+  const withoutDecimals = value.trim().replace(/,\d{0,2}$/, "");
+  const digits = withoutDecimals.replace(/\D/g, "").slice(0, AMOUNT_MAX_DIGITS);
   return digits ? Number(digits) : 0;
 }
 

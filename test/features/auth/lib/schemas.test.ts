@@ -31,16 +31,20 @@ describe("registerSchema", () => {
     expect(result.data?.name).toBe("Budi Santoso");
   });
 
-  it.each(["081234567", "6281234567890123", "0712345678", "08-1234-5678"])(
-    "menolak nomor WhatsApp %s (aturan sama dengan backend)",
-    (phone) => {
-      expect(
-        registerSchema.safeParse({ ...validRegister, phone }).success,
-      ).toBe(false);
-    },
-  );
+  it.each([
+    "081234567",
+    "6281234567890123",
+    "628123456789012",
+    "0712345678",
+    "08-1234-5678",
+    "62212345678",
+  ])("menolak nomor WhatsApp %s (bukan nomor HP Indonesia)", (phone) => {
+    expect(registerSchema.safeParse({ ...validRegister, phone }).success).toBe(
+      false,
+    );
+  });
 
-  it.each(["0812345678", "628123456789012"])("menerima nomor %s", (phone) => {
+  it.each(["0812345678", "62812345678901"])("menerima nomor %s", (phone) => {
     expect(registerSchema.safeParse({ ...validRegister, phone }).success).toBe(
       true,
     );

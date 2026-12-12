@@ -66,7 +66,6 @@ export const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
-            maxLength={16}
             placeholder={placeholder}
             disabled={disabled}
             value={toLocalPhone(value)}

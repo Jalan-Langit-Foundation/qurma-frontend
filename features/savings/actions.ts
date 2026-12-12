@@ -8,11 +8,7 @@ import { ApiError, toUserMessage } from "@/lib/api/api-error";
 import { getProgram, getEnrollmentWindow } from "@/features/program/server";
 import { formatTanggal } from "@/lib/format";
 import { createSaving } from "./api/savings.api";
-import {
-  mudhohiFieldsSchema,
-  refineMudhohiName,
-  resolveMudhohiName,
-} from "./lib/mudhohi";
+import { mudhohiInputSchema, resolveMudhohiName } from "./lib/mudhohi";
 import { getStartMonthOptions } from "./lib/start-months";
 import { currentYearMonth } from "./lib/year-month";
 
@@ -21,8 +17,6 @@ export interface CreateSavingActionError {
   message: string;
   hasActiveSaving?: boolean;
 }
-
-const mudhohiInputSchema = mudhohiFieldsSchema.superRefine(refineMudhohiName);
 
 export async function createSavingAction(input: {
   packageId: string;

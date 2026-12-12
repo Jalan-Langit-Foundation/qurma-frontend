@@ -4,11 +4,9 @@ const PENDING_TEXT = "Menunggu informasi dari CS QURMA";
 
 export interface DetailItem {
   label: string;
-  /** null → ditampilkan "Menunggu informasi dari CS QURMA" */
   value: React.ReactNode | null;
 }
 
-/** Daftar label–nilai untuk detail persiapan & laporan qurban. */
 export function DetailList({ items }: { items: DetailItem[] }) {
   return (
     <dl className="divide-y divide-slate-100 font-body text-sm">
@@ -21,8 +19,8 @@ export function DetailList({ items }: { items: DetailItem[] }) {
           <dd
             className={
               item.value === null
-                ? "text-xs text-muted italic"
-                : "font-heading font-semibold text-ink"
+                ? "min-w-0 text-xs text-muted italic"
+                : "min-w-0 font-heading font-semibold wrap-anywhere text-ink"
             }
           >
             {item.value ?? PENDING_TEXT}

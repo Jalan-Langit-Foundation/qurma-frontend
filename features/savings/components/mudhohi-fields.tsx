@@ -101,7 +101,7 @@ export function MudhohiFields({
           className="rounded-xl border border-slate-100 bg-canvas px-4 py-3 font-body text-sm text-body"
         >
           Nama mudhohi:{" "}
-          <span className="font-heading font-semibold text-ink">
+          <span className="font-heading font-semibold wrap-anywhere text-ink">
             {selfName || "mengikuti Nama Lengkap di atas"}
           </span>
         </p>

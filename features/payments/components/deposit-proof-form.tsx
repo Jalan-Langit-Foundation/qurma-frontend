@@ -22,28 +22,21 @@ import { PaymentMethodPicker } from "./payment-method-picker";
 import { ProofUpload } from "./proof-upload";
 
 interface DepositProofFormProps {
-  /** Sisa harga paket; batas atas nominal setoran */
   remaining: number;
-  /** Panel QRIS dirender di server (gambar statis) */
   qrisPanel: React.ReactNode;
-  /** Server action penyimpan pengajuan (setoran awal / Tambah Setoran) */
   action: DepositAction;
-  /** Label kolom nominal, mis. "Nominal Setoran Awal" */
   amountLabel: string;
-  /** Tujuan setelah tersimpan; ID Transaksi ditambahkan di belakangnya */
   successUrlPrefix: string;
 }
+
+const SUBMIT_FAILED_MESSAGE =
+  "Pengajuan belum terkirim karena koneksi terputus. Periksa internet Anda, lalu coba lagi.";
 
 const formatAmountInput = (value: string) => {
   const amount = parseRupiahInput(value);
   return amount ? formatAngka(amount) : "";
 };
 
-/**
- * Pilih metode, isi nominal, unggah bukti (setoran awal & Tambah Setoran).
- * Tombol akhir menyimpan pengajuan dulu, BARU membuka WhatsApp CS dengan
- * ID Transaksi.
- */
 export function DepositProofForm({
   remaining,
   qrisPanel,
@@ -87,7 +80,15 @@ export function DepositProofForm({
     formData.set("proof", local.data.proof);
 
     startTransition(async () => {
-      const result = await action(formData);
+      let result: Awaited<ReturnType<DepositAction>>;
+      try {
+        result = await action(formData);
+      } catch {
+        // Koneksi putus / server tidak merespons: tutup tab kosong & beri tahu
+        popup?.close();
+        setMessage(SUBMIT_FAILED_MESSAGE);
+        return;
+      }
       if (!result.ok) {
         popup?.close();
         setErrors(result.fieldErrors ?? {});

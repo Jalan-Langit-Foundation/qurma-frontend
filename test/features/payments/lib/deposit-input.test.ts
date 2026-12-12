@@ -14,6 +14,18 @@ describe("input setoran (setoran awal & Tambah Setoran)", () => {
     expect(parseRupiahInput("")).toBe(0);
   });
 
+  it("desimal di belakang koma dibuang, bukan ikut jadi angka", () => {
+    expect(parseRupiahInput("1.500.000,00")).toBe(1_500_000);
+    expect(parseRupiahInput("150.000,5")).toBe(150_000);
+    expect(parseRupiahInput("150000,")).toBe(150_000);
+    // koma ribuan gaya Inggris tetap terbaca utuh
+    expect(parseRupiahInput("1,500,000")).toBe(1_500_000);
+  });
+
+  it("maksimal 10 digit agar angka tidak meledak", () => {
+    expect(parseRupiahInput("9".repeat(30))).toBe(9_999_999_999);
+  });
+
   it("minimum = minimum setoran, kecuali sisa harga lebih kecil", () => {
     expect(minDepositAmount(2_200_000)).toBe(100_000);
     expect(minDepositAmount(60_000)).toBe(60_000);
@@ -63,7 +75,7 @@ describe("input setoran (setoran awal & Tambah Setoran)", () => {
     });
   });
 
-  it("bukti harus gambar/PDF dan maksimal 5 MB", () => {
+  it("bukti harus gambar/PDF dan maksimal 4 MB", () => {
     expect(
       validateDepositInput(
         { method: "bsi", amount: 500_000, proof: image(1000, "text/plain") },
@@ -75,12 +87,12 @@ describe("input setoran (setoran awal & Tambah Setoran)", () => {
     });
     expect(
       validateDepositInput(
-        { method: "bsi", amount: 500_000, proof: image(6 * 1024 * 1024) },
+        { method: "bsi", amount: 500_000, proof: image(4 * 1024 * 1024 + 1) },
         2_200_000,
       ),
     ).toMatchObject({
       ok: false,
-      fieldErrors: { proof: expect.stringMatching(/5 MB/) },
+      fieldErrors: { proof: expect.stringMatching(/4 MB/) },
     });
   });
 });

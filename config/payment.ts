@@ -21,8 +21,8 @@ export const PAYMENT_METHODS = [
 ] as const satisfies readonly PaymentMethod[];
 
 export const PROOF_UPLOAD = {
-  maxBytes: 5 * 1024 * 1024,
-  maxLabel: "5 MB",
+  maxBytes: 4 * 1024 * 1024,
+  maxLabel: "4 MB",
   mimeTypes: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
   accept: "image/jpeg,image/png,image/webp,application/pdf",
   formatLabel: "JPG, PNG, WEBP, atau PDF",

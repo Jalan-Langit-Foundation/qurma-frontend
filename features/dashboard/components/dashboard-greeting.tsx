@@ -101,8 +101,8 @@ export function DashboardGreeting({
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="space-y-2">
-          <h1 className="font-heading text-[30px] leading-tight font-medium text-ink md:text-4xl lg:text-[44px]">
+        <div className="min-w-0 space-y-2">
+          <h1 className="font-heading text-[30px] leading-tight font-medium wrap-anywhere text-ink md:text-4xl lg:text-[44px]">
             Assalamualaikum, {firstName}!
           </h1>
           <p className="max-w-xl text-sm text-body md:text-base">{subtitle}</p>

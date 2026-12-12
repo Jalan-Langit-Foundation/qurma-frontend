@@ -257,6 +257,31 @@ test.describe("Daftar 3 langkah", () => {
     await expect(page.getByText("Email sudah terdaftar")).toBeVisible();
   });
 
+  test("nama panjang tanpa spasi tidak menjebol layout dan ditolak", async ({
+    page,
+  }) => {
+    await page.goto("/register?paket=standar");
+    const longName = "a".repeat(100);
+    const nameInput = page.getByLabel("Nama Lengkap", { exact: true });
+    await expect(async () => {
+      await nameInput.fill(longName);
+      await expect(nameInput).toHaveValue(longName, { timeout: 500 });
+    }).toPass({ timeout: 15_000 });
+
+    // Preview "Nama mudhohi" dipatahkan, halaman tidak bisa digeser ke samping
+    await expect(page.getByText(longName).last()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    await page
+      .getByRole("button", { name: "Lanjut: Baca & Setujui S&K" })
+      .click();
+    await expect(page.getByText(/Setiap kata maksimal 30 huruf/)).toBeVisible();
+    await expect(page).toHaveURL(/\/register\?/);
+  });
+
   test("buka langkah 3 langsung tanpa data → kembali ke Isi Data", async ({
     page,
   }) => {
