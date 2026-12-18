@@ -8,7 +8,10 @@ export const paymentSubmissionDtoSchema = z.object({
   kind: z.enum(["initial", "topup"]).nullish(),
   method: z.enum(PAYMENT_METHODS),
   amount: apiNumber,
-  status: z.enum(["pending", "needs_clarification", "verified", "rejected"]),
+
+  status: z
+    .enum(["pending", "needs_clarification", "verified", "rejected"])
+    .nullish(),
   note: z.string().nullish(),
   submitted_at: z.string(),
 });

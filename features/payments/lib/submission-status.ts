@@ -51,3 +51,14 @@ export function summarizePendingSubmissions(
   }
   return { amount, count: seen.size };
 }
+
+export function findPendingTopup(
+  submissions: readonly PaymentSubmission[],
+): PaymentSubmission | null {
+  return (
+    submissions.find(
+      (submission) =>
+        submission.kind === "topup" && submission.status === "pending",
+    ) ?? null
+  );
+}

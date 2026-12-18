@@ -1,18 +1,21 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { Info } from "lucide-react";
+import { Clock3, Info } from "lucide-react";
 import { MemberContainer, PageHeader } from "@/components/layout";
+import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/config/navigation";
 import { getCurrentSaving } from "@/features/savings/server";
 import { isSavingInProgress } from "@/features/savings";
 import { formatRupiah } from "@/lib/format";
 import { submitDepositAction } from "../actions";
 import { getPaymentSubmissions } from "../api/payment.api";
-import { summarizePendingSubmissions } from "../lib/submission-status";
+import {
+  findPendingTopup,
+  summarizePendingSubmissions,
+} from "../lib/submission-status";
 import { DepositProofForm } from "./deposit-proof-form";
 import { QrisDetails } from "./qris-details";
 
-/** Halaman /tabungan/setor: Tambah Setoran dengan unggah bukti. */
 export async function AddDepositPage() {
   const saving = await getCurrentSaving();
   if (!saving || !isSavingInProgress(saving.status)) {
@@ -21,6 +24,7 @@ export async function AddDepositPage() {
 
   const submissions = await getPaymentSubmissions(saving.id);
   const pending = summarizePendingSubmissions(submissions);
+  const pendingTopup = findPendingTopup(submissions);
 
   const summary = [
     { label: "Saldo terverifikasi", value: formatRupiah(saving.totalPaid) },
@@ -74,15 +78,47 @@ export async function AddDepositPage() {
           )}
         </section>
 
-        <div className="rounded-3xl bg-white p-5 shadow-card sm:p-8">
-          <DepositProofForm
-            remaining={saving.remainingAmount}
-            qrisPanel={<QrisDetails />}
-            action={submitDepositAction}
-            amountLabel="Nominal Setoran"
-            successUrlPrefix={`${ROUTES.dashboard}?setoran=`}
-          />
-        </div>
+        {pendingTopup ? (
+          // Backend hanya menerima satu Tambah Setoran pending per tabungan
+          <section
+            aria-labelledby="setoran-diverifikasi"
+            className="flex flex-col items-center gap-4 rounded-3xl bg-white p-6 text-center shadow-card sm:p-8"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-mist text-brand-strong">
+              <Clock3 className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <div className="space-y-2">
+              <h2
+                id="setoran-diverifikasi"
+                className="font-heading text-lg font-semibold text-ink"
+              >
+                Setoran sebelumnya masih diverifikasi
+              </h2>
+              <p className="mx-auto max-w-md font-body text-sm leading-relaxed text-body">
+                Pengajuan{" "}
+                <span className="font-semibold wrap-anywhere text-ink">
+                  {pendingTopup.code}
+                </span>{" "}
+                sebesar {formatRupiah(pendingTopup.amount)} sedang diperiksa
+                Finance. Setoran berikutnya bisa diajukan setelah pengajuan ini
+                selesai diverifikasi.
+              </p>
+            </div>
+            <Button href={ROUTES.dashboard} variant="outline" size="lg">
+              Kembali ke Ringkasan
+            </Button>
+          </section>
+        ) : (
+          <div className="rounded-3xl bg-white p-5 shadow-card sm:p-8">
+            <DepositProofForm
+              remaining={saving.remainingAmount}
+              qrisPanel={<QrisDetails />}
+              action={submitDepositAction}
+              amountLabel="Nominal Setoran"
+              successUrlPrefix={`${ROUTES.dashboard}?setoran=`}
+            />
+          </div>
+        )}
       </div>
     </MemberContainer>
   );

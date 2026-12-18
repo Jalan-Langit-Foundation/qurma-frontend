@@ -11,6 +11,7 @@ const USER = {
 };
 const RATE_LIMITED_EMAIL = "batas@mail.com";
 let PASSWORD = "rahasia123";
+
 const RESET_TOKEN = "reset-token-e2e";
 let lastRegistration = null;
 let lastSavingRequest = null;
@@ -257,6 +258,14 @@ const routes = {
     lastSavingRequest = await readJson(req);
     return [201, ok({ saving }, "Tabungan berhasil dibuat")];
   },
+  // Hapus pengajuan top-up pending buatan tes (state mock dipakai bersama)
+  "POST /api/_test/reset-submissions": () => {
+    for (let i = paymentSubmissions.length - 1; i >= 0; i--) {
+      if (paymentSubmissions[i].status === "pending")
+        paymentSubmissions.splice(i, 1);
+    }
+    return [200, ok(null)];
+  },
   "GET /api/_test/last-registration": () => [
     200,
     ok({
@@ -269,6 +278,12 @@ const routes = {
   "POST /api/registration/initial-deposit": async (req, token) => {
     const pending = pendingAccounts.get(token);
     if (!pending) return [409, fail("Akun sudah aktif.")];
+    if (pending.status === "pending_verification") {
+      return [
+        409,
+        fail("Akun tidak dapat mengirim pembayaran awal pada status saat ini."),
+      ];
+    }
     const raw = await readRaw(req);
     lastInitialDeposit = {
       saving_id: multipartField(raw, "saving_id"),
@@ -279,6 +294,7 @@ const routes = {
     pending.status = "pending_verification";
     pending.submission = {
       id: 1,
+      kind: "initial",
       code: "TRX-20261208-0001",
       method: lastInitialDeposit.method,
       amount: Number(lastInitialDeposit.amount),
@@ -347,6 +363,17 @@ const routes = {
     ok({ submissions: paymentSubmissions }),
   ],
   "POST /api/savings/1/payment-submissions": async (req) => {
+    // Sama dengan backend: satu Tambah Setoran pending per tabungan
+    if (
+      paymentSubmissions.some(
+        (s) => s.kind === "topup" && s.status === "pending",
+      )
+    ) {
+      return [
+        409,
+        fail("Masih ada pengajuan top-up yang menunggu verifikasi."),
+      ];
+    }
     const raw = await readRaw(req);
     lastPaymentSubmission = {
       method: multipartField(raw, "method"),
@@ -405,6 +432,7 @@ const routes = {
 
 const PUBLIC = new Set([
   "GET /api/program",
+  "POST /api/_test/reset-submissions",
   "POST /api/auth/login",
   "POST /api/auth/register",
   "POST /api/auth/forgot-password",

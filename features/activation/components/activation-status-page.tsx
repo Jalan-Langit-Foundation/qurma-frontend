@@ -72,6 +72,17 @@ export async function ActivationStatusPage({
         />
       )}
 
+      {status === "unpaid" && submission?.status === "rejected" && (
+        <FormAlert
+          variant="warning"
+          title="Setoran awal belum dapat diterima"
+          message={
+            submission.note ??
+            `Silakan kirim ulang bukti setoran awal atau hubungi ${CS_CONTACT.salutation}.`
+          }
+        />
+      )}
+
       {status === "needs_clarification" && (
         <FormAlert
           variant="warning"
@@ -151,18 +162,16 @@ export async function ActivationStatusPage({
           canSubmitInitialDeposit(status) && (
             <Button
               href={ROUTES.initialDeposit}
-              variant={
-                status === "pending_verification" ? "outline" : "primary"
-              }
+              variant="primary"
               size="lg"
               leftIcon={<Upload className="h-4 w-4" aria-hidden="true" />}
               className="w-full"
             >
-              {status === "unpaid"
-                ? "Kirim Setoran Awal"
-                : status === "needs_clarification"
-                  ? "Perbaiki Pengajuan"
-                  : "Ganti Bukti / Perbarui Pengajuan"}
+              {status === "needs_clarification"
+                ? "Perbaiki Pengajuan"
+                : submission?.status === "rejected"
+                  ? "Kirim Ulang Setoran Awal"
+                  : "Kirim Setoran Awal"}
             </Button>
           )
         )}

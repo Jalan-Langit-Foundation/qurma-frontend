@@ -141,6 +141,26 @@ test.describe("Area penabung", () => {
       amount: "300000",
       has_proof: true,
     });
+
+    // Selama masih ada Tambah Setoran pending, pengajuan baru ditahan
+    const pendingCard = page.getByRole("region", {
+      name: "Setoran Anda sedang diverifikasi",
+    });
+    await expect(pendingCard).toBeVisible();
+    await expect(
+      pendingCard.getByRole("link", { name: "Lihat Status Pengajuan" }),
+    ).toBeVisible();
+    await page.goto("/tabungan/setor");
+    await expect(
+      page.getByRole("heading", {
+        name: "Setoran sebelumnya masih diverifikasi",
+      }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Nominal Setoran")).toHaveCount(0);
+
+    await page.request.post(
+      "http://127.0.0.1:8099/api/_test/reset-submissions",
+    );
   });
 
   test("halaman member tanpa sesi diarahkan ke login lalu kembali", async ({

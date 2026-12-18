@@ -217,6 +217,15 @@ test.describe("Daftar 3 langkah", () => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/pendaftaran\/status/);
 
+    // Menunggu verifikasi → tidak bisa kirim ulang (backend menolak 409)
+    await expect(
+      page
+        .getByRole("link", { name: /Kirim Setoran Awal|Perbarui|Ganti Bukti/ })
+        .filter({ visible: true }),
+    ).toHaveCount(0);
+    await page.goto("/pendaftaran/setoran-awal");
+    await expect(page).toHaveURL(/\/pendaftaran\/status/);
+
     const res = await page.request.get(`${MOCK_API}/_test/last-registration`);
     const { data } = await res.json();
     expect(data.registration).toMatchObject({

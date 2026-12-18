@@ -11,7 +11,7 @@ export function toPaymentSubmission(
     kind: dto.kind ?? fallbackKind,
     method: dto.method,
     amount: dto.amount,
-    status: dto.status,
+    status: dto.status ?? "pending",
     note: dto.note?.trim() || null,
     submittedAt: dto.submitted_at,
   };

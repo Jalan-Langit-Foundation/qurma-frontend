@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  findPendingTopup,
   isAwaitingVerification,
   SUBMISSION_STATUS_INFO,
   summarizePendingSubmissions,
@@ -59,5 +60,25 @@ describe("status pengajuan pembayaran (arahan Direktur 9 Des 2026)", () => {
         submission({ id: 2, code: "TRX-A", status: "pending" }),
       ]),
     ).toEqual({ amount: 300_000, count: 1 });
+  });
+});
+
+describe("findPendingTopup (backend: satu Tambah Setoran pending per tabungan)", () => {
+  it("menemukan top-up yang masih menunggu verifikasi", () => {
+    const pending = submission({ id: 2, code: "PAY-2" });
+    expect(
+      findPendingTopup([submission({ status: "verified" }), pending]),
+    ).toBe(pending);
+  });
+
+  it("setoran awal, klarifikasi, dan yang sudah diproses tidak menghalangi", () => {
+    expect(
+      findPendingTopup([
+        submission({ kind: "initial", status: "pending" }),
+        submission({ status: "needs_clarification" }),
+        submission({ status: "rejected" }),
+        submission({ status: "verified" }),
+      ]),
+    ).toBeNull();
   });
 });

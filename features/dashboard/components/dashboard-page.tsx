@@ -2,6 +2,7 @@ import "server-only";
 import * as React from "react";
 import { MemberContainer } from "@/components/layout";
 import { FormAlert } from "@/components/ui/form-alert";
+import { findPendingTopup } from "@/features/payments";
 import { getPaymentSubmissions } from "@/features/payments/server";
 import { getExecutionNote } from "@/features/fulfillment/server";
 import { getProgram, getEnrollmentWindow } from "@/features/program/server";
@@ -66,6 +67,7 @@ export async function DashboardPage({
   );
 
   const depositCta = view.cta.icon === "deposit" ? view.cta : null;
+  const pendingTopup = findPendingTopup(submissions);
   const justSubmitted =
     submittedCode !== null &&
     view.payments.items.some((item) => item.code === submittedCode);
@@ -91,7 +93,7 @@ export async function DashboardPage({
 
       {depositCta && (
         <div className="mt-6">
-          <DepositCtaCard cta={depositCta} />
+          <DepositCtaCard cta={depositCta} pendingTopup={pendingTopup} />
         </div>
       )}
 
