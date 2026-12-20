@@ -23,7 +23,6 @@ import {
 import { ActivationSummary } from "./activation-summary";
 import { StatusTimeline } from "./status-timeline";
 
-/** Halaman Menunggu Verifikasi / status aktivasi akun. */
 export async function ActivationStatusPage({
   searchParams,
 }: {
@@ -162,16 +161,20 @@ export async function ActivationStatusPage({
           canSubmitInitialDeposit(status) && (
             <Button
               href={ROUTES.initialDeposit}
-              variant="primary"
+              variant={
+                status === "pending_verification" ? "outline" : "primary"
+              }
               size="lg"
               leftIcon={<Upload className="h-4 w-4" aria-hidden="true" />}
               className="w-full"
             >
-              {status === "needs_clarification"
-                ? "Perbaiki Pengajuan"
-                : submission?.status === "rejected"
-                  ? "Kirim Ulang Setoran Awal"
-                  : "Kirim Setoran Awal"}
+              {status === "pending_verification"
+                ? "Ganti Bukti / Perbarui Pengajuan"
+                : status === "needs_clarification"
+                  ? "Perbaiki Pengajuan"
+                  : submission?.status === "rejected"
+                    ? "Kirim Ulang Setoran Awal"
+                    : "Kirim Setoran Awal"}
             </Button>
           )
         )}

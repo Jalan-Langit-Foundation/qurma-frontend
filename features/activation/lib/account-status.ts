@@ -30,13 +30,12 @@ export function isAccountActive(status: AccountStatus | null): boolean {
   return status === null || status === "active";
 }
 
-/**
- * Setoran awal bisa (di)kirim saat belum setor (termasuk setelah ditolak)
- * atau diminta klarifikasi. Selama menunggu verifikasi, backend menolak
- * pengajuan baru, jadi peserta diarahkan ke halaman status.
- */
 export function canSubmitInitialDeposit(status: AccountStatus | null): boolean {
-  return status === "unpaid" || status === "needs_clarification";
+  return (
+    status === "unpaid" ||
+    status === "pending_verification" ||
+    status === "needs_clarification"
+  );
 }
 
 export type TimelineState = "done" | "current" | "attention" | "upcoming";

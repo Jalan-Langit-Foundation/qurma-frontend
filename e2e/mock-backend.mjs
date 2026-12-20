@@ -41,10 +41,6 @@ const paymentSubmissions = [
   },
 ];
 
-/**
- * Akun hasil daftar berstatus pending sampai setoran awal diverifikasi.
- * Kunci: token sesi akun baru → status aktivasi & pengajuan terakhir.
- */
 const pendingAccounts = new Map();
 const userFor = (token) => {
   const pending = pendingAccounts.get(token);
@@ -143,7 +139,6 @@ const packages = [
 const ok = (data, message = "OK") => ({ success: true, message, data });
 const fail = (message) => ({ success: false, message, errors: null });
 
-/** Token aktif. Setiap login memberi token baru (dipakai banner "muncul lagi tiap login"). */
 const tokens = new Set();
 let loginCount = 0;
 
@@ -278,12 +273,8 @@ const routes = {
   "POST /api/registration/initial-deposit": async (req, token) => {
     const pending = pendingAccounts.get(token);
     if (!pending) return [409, fail("Akun sudah aktif.")];
-    if (pending.status === "pending_verification") {
-      return [
-        409,
-        fail("Akun tidak dapat mengirim pembayaran awal pada status saat ini."),
-      ];
-    }
+    // Sama dengan backend: selama menunggu verifikasi, pengajuan pending
+    // diganti (ID Transaksi tetap); setelah diverifikasi tidak bisa lagi.
     const raw = await readRaw(req);
     lastInitialDeposit = {
       saving_id: multipartField(raw, "saving_id"),

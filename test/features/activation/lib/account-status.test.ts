@@ -28,7 +28,7 @@ describe("status aktivasi akun (arahan Direktur 8 Des 2026)", () => {
 
   it("pengajuan bisa dikirim/diperbaiki selama belum terverifikasi", () => {
     expect(canSubmitInitialDeposit("unpaid")).toBe(true);
-    expect(canSubmitInitialDeposit("pending_verification")).toBe(false);
+    expect(canSubmitInitialDeposit("pending_verification")).toBe(true);
     expect(canSubmitInitialDeposit("needs_clarification")).toBe(true);
     expect(canSubmitInitialDeposit("verified")).toBe(false);
     expect(canSubmitInitialDeposit("active")).toBe(false);

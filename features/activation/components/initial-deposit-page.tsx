@@ -17,9 +17,9 @@ import {
 } from "../lib/account-status";
 import { DepositProofForm, QrisDetails } from "@/features/payments";
 import { submitInitialDepositAction } from "../actions";
+import { getActivationStatus } from "../api/activation.api";
 import { ActivationSummary } from "./activation-summary";
 
-/** Langkah 4 dari 4: Konfirmasi Setoran Awal. */
 export async function InitialDepositPage() {
   const [user, saving] = await Promise.all([
     getCurrentUser(),
@@ -32,6 +32,10 @@ export async function InitialDepositPage() {
   }
 
   const resubmit = user.accountStatus !== "unpaid";
+  const replacing = user.accountStatus === "pending_verification";
+  const pendingCode = replacing
+    ? ((await getActivationStatus()).latestSubmission?.code ?? null)
+    : null;
   const profileChangeMessage = WHATSAPP_MESSAGES.profileChange(
     toMemberMessageDetails(user, saving),
   );
@@ -51,6 +55,18 @@ export async function InitialDepositPage() {
         mudhohiName={saving?.mudhohiName ?? null}
         targetAmount={saving?.targetAmount ?? null}
       />
+
+      {replacing && (
+        <FormAlert
+          variant="info"
+          title="Pengajuan sebelumnya akan diganti"
+          message={
+            pendingCode
+              ? `Bukti dan nominal baru menggantikan pengajuan ${pendingCode}. ID Transaksi tetap sama.`
+              : "Bukti dan nominal baru menggantikan pengajuan sebelumnya. ID Transaksi tetap sama."
+          }
+        />
+      )}
 
       {saving ? (
         <DepositProofForm
@@ -85,7 +101,9 @@ export async function InitialDepositPage() {
           leftIcon={<Clock3 className="h-4 w-4" aria-hidden="true" />}
           className="w-full"
         >
-          Bayar Nanti, Simpan Pendaftaran
+          {replacing
+            ? "Batal, Kembali ke Status"
+            : "Bayar Nanti, Simpan Pendaftaran"}
         </Button>
         <p className="text-center font-body text-xs leading-relaxed text-muted">
           Ada data yang salah?{" "}

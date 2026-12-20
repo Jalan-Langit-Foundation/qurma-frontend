@@ -21,7 +21,6 @@ async function fillAccount(page: Page, email: string) {
   }).toPass({ timeout: 15_000 });
 }
 
-/** Gulir kotak S&K sampai akhir → progress 100%, persetujuan aktif. */
 async function readTermsToEnd(page: Page) {
   const reader = page.getByRole("region", { name: /gulir untuk membaca/ });
   await reader.evaluate((el) => el.scrollTo(0, el.scrollHeight));
@@ -217,14 +216,31 @@ test.describe("Daftar 3 langkah", () => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/pendaftaran\/status/);
 
-    // Menunggu verifikasi → tidak bisa kirim ulang (backend menolak 409)
+    // Menunggu verifikasi → bukti boleh diganti, ID Transaksi tetap
+    await page
+      .getByRole("link", { name: "Ganti Bukti / Perbarui Pengajuan" })
+      .filter({ visible: true })
+      .click();
+    await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
     await expect(
-      page
-        .getByRole("link", { name: /Kirim Setoran Awal|Perbarui|Ganti Bukti/ })
-        .filter({ visible: true }),
-    ).toHaveCount(0);
-    await page.goto("/pendaftaran/setoran-awal");
+      page.getByRole("heading", { name: "Perbarui setoran awal" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/menggantikan pengajuan TRX-20261208-0001/),
+    ).toBeVisible();
+    await page.getByText("QRIS JLF", { exact: true }).first().click();
+    await page.getByLabel("Nominal Setoran Awal").fill("600000");
+    await page.locator('input[type="file"]').setInputFiles(PROOF_FILE);
+    const replacePopup = page.waitForEvent("popup");
+    await page
+      .getByRole("button", { name: "Buka WhatsApp Teh Ayu & Konfirmasi" })
+      .filter({ visible: true })
+      .click();
+    await (await replacePopup).close();
     await expect(page).toHaveURL(/\/pendaftaran\/status/);
+    await expect(
+      page.getByText("Rp600.000").filter({ visible: true }).first(),
+    ).toBeVisible();
 
     const res = await page.request.get(`${MOCK_API}/_test/last-registration`);
     const { data } = await res.json();
@@ -244,7 +260,7 @@ test.describe("Daftar 3 langkah", () => {
     expect(data.initial_deposit).toEqual({
       saving_id: "1",
       method: "qris",
-      amount: "500000",
+      amount: "600000",
       has_proof: true,
     });
   });
