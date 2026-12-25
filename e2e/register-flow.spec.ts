@@ -21,6 +21,7 @@ async function fillAccount(page: Page, email: string) {
   }).toPass({ timeout: 15_000 });
 }
 
+/** Gulir kotak S&K sampai akhir → progress 100%, persetujuan aktif. */
 async function readTermsToEnd(page: Page) {
   const reader = page.getByRole("region", { name: /gulir untuk membaca/ });
   await reader.evaluate((el) => el.scrollTo(0, el.scrollHeight));
@@ -263,6 +264,19 @@ test.describe("Daftar 3 langkah", () => {
       amount: "600000",
       has_proof: true,
     });
+
+    // Akun belum aktif tetap bisa keluar untuk masuk dengan akun lain
+    await expect(
+      page
+        .getByText("budi@mail.com", { exact: true })
+        .filter({ visible: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Keluar / ganti akun" })
+      .filter({ visible: true })
+      .click();
+    await page.getByRole("button", { name: "Ya, Keluar" }).click();
+    await expect(page).toHaveURL(/\/login/);
   });
 
   test("email sudah terdaftar → kembali ke Isi Data dengan pesan", async ({

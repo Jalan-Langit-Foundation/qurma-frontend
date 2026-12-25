@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/config/navigation";
-import { AuthFrame, RegisterSteps } from "@/features/auth";
+import { AuthFrame, RegisterSteps, SwitchAccountButton } from "@/features/auth";
 import { getCurrentUser } from "@/features/auth/server";
 import { getCurrentSaving } from "@/features/savings/server";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -20,6 +20,7 @@ import { submitInitialDepositAction } from "../actions";
 import { getActivationStatus } from "../api/activation.api";
 import { ActivationSummary } from "./activation-summary";
 
+/** Langkah 4 dari 4: Konfirmasi Setoran Awal. */
 export async function InitialDepositPage() {
   const [user, saving] = await Promise.all([
     getCurrentUser(),
@@ -115,6 +116,7 @@ export async function InitialDepositPage() {
           </WhatsappLink>{" "}
           untuk memperbaikinya.
         </p>
+        <SwitchAccountButton email={user.email} />
       </div>
     </AuthFrame>
   );

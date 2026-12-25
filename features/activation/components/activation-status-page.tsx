@@ -9,7 +9,7 @@ import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
 import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { ROUTES } from "@/config/navigation";
 import { PAYMENT_CHANNELS } from "@/config/payment";
-import { AuthFrame } from "@/features/auth";
+import { AuthFrame, SwitchAccountButton } from "@/features/auth";
 import { SUBMISSION_STATUS_INFO } from "@/features/payments";
 import { getCurrentUser } from "@/features/auth/server";
 import { getCurrentSaving } from "@/features/savings/server";
@@ -23,6 +23,7 @@ import {
 import { ActivationSummary } from "./activation-summary";
 import { StatusTimeline } from "./status-timeline";
 
+/** Halaman Menunggu Verifikasi / status aktivasi akun. */
 export async function ActivationStatusPage({
   searchParams,
 }: {
@@ -200,6 +201,8 @@ export async function ActivationStatusPage({
           Akun tidak aktif otomatis hanya karena bukti diunggah atau WhatsApp
           terkirim.
         </p>
+
+        {status !== "active" && <SwitchAccountButton email={user.email} />}
       </div>
     </AuthFrame>
   );
