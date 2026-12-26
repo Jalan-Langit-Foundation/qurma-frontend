@@ -54,12 +54,10 @@ export async function createSavingAction(input: {
     };
   }
 
-  // Atas nama sendiri → nama mudhohi = nama akun saat ini
-  const user =
-    mudhohi.data.qurban_for === "self" ? await getCurrentUser() : null;
+  const user = await getCurrentUser();
   const mudhohiName = resolveMudhohiName(
     mudhohi.data.qurban_for,
-    user?.name ?? "",
+    user.name,
     mudhohi.data.mudhohi_name,
   );
   if (!mudhohiName) {
@@ -88,5 +86,7 @@ export async function createSavingAction(input: {
     return { ok: false, message: fieldMessage ?? toUserMessage(error) };
   }
 
-  redirect(ROUTES.dashboard);
+  const accountActive =
+    user.accountStatus === null || user.accountStatus === "active";
+  redirect(accountActive ? ROUTES.dashboard : ROUTES.initialDeposit);
 }

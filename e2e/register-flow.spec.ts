@@ -279,6 +279,33 @@ test.describe("Daftar 3 langkah", () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
+  test("akun jadi tapi tabungan gagal tersimpan → pilih paket lagi sendiri", async ({
+    page,
+  }) => {
+    await page.goto("/register?paket=standar");
+    await fillAccount(page, "tanpa-tabungan@mail.com");
+    await page
+      .getByRole("button", { name: "Lanjut: Baca & Setujui S&K" })
+      .click();
+    await agreeBoth(page);
+    await page.getByRole("button", { name: "Konfirmasi & Buat Akun" }).click();
+
+    await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
+    await expect(
+      page.getByText("Pilihan paket belum tersimpan").filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Nominal Setoran Awal")).toHaveCount(0);
+
+    await page
+      .getByRole("button", { name: "Buat Tabungan" })
+      .filter({ visible: true })
+      .click();
+
+    // Tabungan tersimpan → langsung lanjut setoran awal (akun belum aktif)
+    await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
+    await expect(page.getByLabel("Nominal Setoran Awal")).toBeVisible();
+  });
+
   test("email sudah terdaftar → kembali ke Isi Data dengan pesan", async ({
     page,
   }) => {

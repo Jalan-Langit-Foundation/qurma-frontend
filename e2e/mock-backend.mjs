@@ -11,13 +11,17 @@ const USER = {
 };
 const RATE_LIMITED_EMAIL = "batas@mail.com";
 let PASSWORD = "rahasia123";
+/** Daftar dengan email ini → akun jadi, tapi pembuatan tabungan gagal sekali */
+const TANPA_TABUNGAN_EMAIL = "tanpa-tabungan@mail.com";
 
+/** Token yang "dikirim" lewat email lupa kata sandi (e2e) */
 const RESET_TOKEN = "reset-token-e2e";
 let lastRegistration = null;
 let lastSavingRequest = null;
 let lastInitialDeposit = null;
 let lastPaymentSubmission = null;
 
+/** Riwayat pengajuan pembayaran tabungan contoh (akun aktif). */
 const paymentSubmissions = [
   {
     id: 2,
@@ -40,9 +44,13 @@ const paymentSubmissions = [
     submitted_at: "2026-11-05T09:00:00+07:00",
   },
 ];
-
+// Salinan awal untuk reset antar-tes (state mock dipakai bersama)
 const PAYMENT_SUBMISSIONS_SEED = structuredClone(paymentSubmissions);
 
+/**
+ * Akun hasil daftar berstatus pending sampai setoran awal diverifikasi.
+ * Kunci: token sesi akun baru → status aktivasi & pengajuan terakhir.
+ */
 const pendingAccounts = new Map();
 const userFor = (token) => {
   const pending = pendingAccounts.get(token);
@@ -249,10 +257,18 @@ const routes = {
       name: body.name,
       status: "unpaid",
       submission: null,
+      // Simulasi koneksi putus: akun jadi, tabungan gagal sekali
+      noSaving: body.email === TANPA_TABUNGAN_EMAIL,
     });
     return [201, ok({ token, user: userFor(token) })];
   },
-  "POST /api/savings": async (req) => {
+  "POST /api/savings": async (req, token) => {
+    const pending = pendingAccounts.get(token);
+    if (pending?.noSaving && !pending.savingAttempted) {
+      pending.savingAttempted = true;
+      return [503, fail("Server sedang sibuk")];
+    }
+    if (pending) pending.noSaving = false;
     lastSavingRequest = await readJson(req);
     return [201, ok({ saving }, "Tabungan berhasil dibuat")];
   },
@@ -365,7 +381,10 @@ const routes = {
       },
     }),
   ],
-  "GET /api/savings/current": () => [200, ok({ saving })],
+  "GET /api/savings/current": (req, token) =>
+    pendingAccounts.get(token)?.noSaving
+      ? [404, fail("Tabungan tidak ditemukan")]
+      : [200, ok({ saving })],
   "GET /api/savings/1/payment-submissions": () => [
     200,
     ok({ submissions: paymentSubmissions }),

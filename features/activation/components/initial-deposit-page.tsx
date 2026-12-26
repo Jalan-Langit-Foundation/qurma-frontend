@@ -4,6 +4,8 @@ import { ROUTES } from "@/config/navigation";
 import { AuthFrame, RegisterSteps, SwitchAccountButton } from "@/features/auth";
 import { getCurrentUser } from "@/features/auth/server";
 import { getCurrentSaving } from "@/features/savings/server";
+import { NewSavingForm } from "@/features/savings";
+import { getEnrollmentWindow } from "@/features/program/server";
 import { FormAlert } from "@/components/ui/form-alert";
 import { WhatsappLink } from "@/components/layout";
 import { Clock3 } from "lucide-react";
@@ -20,11 +22,11 @@ import { submitInitialDepositAction } from "../actions";
 import { getActivationStatus } from "../api/activation.api";
 import { ActivationSummary } from "./activation-summary";
 
-/** Langkah 4 dari 4: Konfirmasi Setoran Awal. */
 export async function InitialDepositPage() {
-  const [user, saving] = await Promise.all([
+  const [user, saving, enrollment] = await Promise.all([
     getCurrentUser(),
     getCurrentSaving(),
+    getEnrollmentWindow(),
   ]);
 
   if (isAccountActive(user.accountStatus)) redirect(ROUTES.dashboard);
@@ -77,11 +79,22 @@ export async function InitialDepositPage() {
           amountLabel="Nominal Setoran Awal"
           successUrlPrefix={`${ROUTES.activationStatus}?terkirim=`}
         />
+      ) : enrollment.state === "open" ? (
+        // Akun jadi tapi tabungan gagal tersimpan (mis. koneksi putus di langkah 3):
+        // peserta memilih paket lagi sendiri, lalu kembali ke langkah ini
+        <div className="space-y-4">
+          <FormAlert
+            variant="warning"
+            title="Pilihan paket belum tersimpan"
+            message="Akun Anda sudah dibuat, tetapi paket qurban belum tercatat. Pilih paket lagi di bawah ini, lalu lanjutkan ke setoran awal."
+          />
+          <NewSavingForm registrantName={user.name} />
+        </div>
       ) : (
         <FormAlert
           variant="info"
           title="Tabungan belum tercatat"
-          message="Akun Anda sudah dibuat, tetapi pilihan paket belum tersimpan. Hubungi CS QURMA agar tabungan Anda dicatat."
+          message="Akun Anda sudah dibuat, tetapi pilihan paket belum tersimpan dan pendaftaran online sedang ditutup. Hubungi CS QURMA agar tabungan Anda dicatat."
         >
           <WhatsappLink
             message={WHATSAPP_MESSAGES.memberQuestion(
