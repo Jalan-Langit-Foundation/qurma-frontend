@@ -11,6 +11,7 @@ import {
   SAVINGS_PROGRAM,
 } from "@/features/savings";
 import { formatRupiah } from "@/lib/format";
+import { suggestEmail } from "@/lib/email-suggest";
 import { formatPhoneDisplay } from "@/lib/phone";
 import { registerStepHref } from "../../lib/register-flow";
 import { AuthCard } from "../auth-card";
@@ -30,6 +31,7 @@ export function RegisterReviewStep() {
   const { account, consent, view, isPending } = review;
   if (!review.ready || !account || !consent) return null;
   const { selected } = view;
+  const emailSuggestion = suggestEmail(account.email);
 
   return (
     <AuthCard
@@ -56,13 +58,37 @@ export function RegisterReviewStep() {
         />
       )}
 
+      {emailSuggestion && (
+        <FormAlert
+          variant="warning"
+          title="Periksa kembali email Anda"
+          message={`Maksud Anda ${emailSuggestion}? Email dipakai untuk masuk dan reset kata sandi, jadi harus benar.`}
+        >
+          <Button
+            href={review.editDataHref}
+            variant="outline"
+            size="sm"
+            className="mt-3"
+          >
+            Ubah Email
+          </Button>
+        </FormAlert>
+      )}
+
       <AuthFieldset legend="Data pendaftar & mudhohi">
         <SummaryList
           items={[
             { label: "Nama pendaftar", value: account.name },
             {
               label: "Email",
-              value: <span className="break-all">{account.email}</span>,
+              value: (
+                <span className="block text-right">
+                  <span className="break-all">{account.email}</span>
+                  <span className="mt-0.5 block font-body text-xs font-normal text-muted">
+                    Dipakai untuk masuk & reset kata sandi
+                  </span>
+                </span>
+              ),
             },
             { label: "WhatsApp", value: formatPhoneDisplay(account.phone) },
             {

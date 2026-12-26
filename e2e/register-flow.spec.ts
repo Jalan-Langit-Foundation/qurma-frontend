@@ -306,6 +306,25 @@ test.describe("Daftar 3 langkah", () => {
     await expect(page.getByLabel("Nominal Setoran Awal")).toBeVisible();
   });
 
+  test("salah ketik domain email → disarankan & bisa diperbaiki sekali klik", async ({
+    page,
+  }) => {
+    await page.goto("/register?paket=standar");
+    const email = page.getByLabel("Email", { exact: true });
+    const suggestion = page.getByText(/Maksud Anda/).filter({ visible: true });
+    // Ulangi isian sampai form selesai hydrate (sama seperti fillAccount)
+    await expect(async () => {
+      await email.fill("");
+      await email.fill("siti@gmial.com");
+      await expect(suggestion).toContainText("siti@gmail.com", {
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Ya, perbaiki" }).click();
+    await expect(email).toHaveValue("siti@gmail.com");
+    await expect(suggestion).toHaveCount(0);
+  });
+
   test("email sudah terdaftar → kembali ke Isi Data dengan pesan", async ({
     page,
   }) => {

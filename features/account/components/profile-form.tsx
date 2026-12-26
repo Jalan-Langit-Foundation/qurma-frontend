@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmailSuggestion } from "@/components/ui/email-suggestion";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { PhoneInput } from "@/components/ui/phone-input";
@@ -25,12 +26,15 @@ export function ProfileForm({
     control,
     handleSubmit,
     setError,
+    setValue,
     reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues,
   });
+
+  const email = useWatch({ control, name: "email" });
 
   const { feedback, clearFeedback, run } = useActionFeedback({
     setError,
@@ -81,6 +85,15 @@ export function ProfileForm({
           leftIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
           error={errors.email?.message}
           {...register("email")}
+        />
+        <EmailSuggestion
+          email={email ?? ""}
+          onAccept={(value) =>
+            setValue("email", value, {
+              shouldDirty: true,
+              shouldValidate: true,
+            })
+          }
         />
         <Controller
           control={control}
