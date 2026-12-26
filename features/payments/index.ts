@@ -7,8 +7,10 @@ export type {
 export {
   SUBMISSION_STATUS_INFO,
   findPendingTopup,
+  findTopupToFix,
   summarizePendingSubmissions,
   type SubmissionTone,
+  type TopupFixMode,
 } from "./lib/submission-status";
 export type { ValidDepositInput } from "./lib/deposit-input";
 export {

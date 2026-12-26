@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Clock3, Info } from "lucide-react";
 import { MemberContainer, PageHeader } from "@/components/layout";
 import { Button } from "@/components/ui/button";
+import { FormAlert } from "@/components/ui/form-alert";
 import { ROUTES } from "@/config/navigation";
 import { getCurrentSaving } from "@/features/savings/server";
 import { isSavingInProgress } from "@/features/savings";
@@ -11,6 +12,7 @@ import { submitDepositAction } from "../actions";
 import { getPaymentSubmissions } from "../api/payment.api";
 import {
   findPendingTopup,
+  findTopupToFix,
   summarizePendingSubmissions,
 } from "../lib/submission-status";
 import { DepositProofForm } from "./deposit-proof-form";
@@ -25,6 +27,7 @@ export async function AddDepositPage() {
   const submissions = await getPaymentSubmissions(saving.id);
   const pending = summarizePendingSubmissions(submissions);
   const pendingTopup = findPendingTopup(submissions);
+  const toFix = pendingTopup ? null : findTopupToFix(submissions);
 
   const summary = [
     { label: "Saldo terverifikasi", value: formatRupiah(saving.totalPaid) },
@@ -109,7 +112,21 @@ export async function AddDepositPage() {
             </Button>
           </section>
         ) : (
-          <div className="rounded-3xl bg-white p-5 shadow-card sm:p-8">
+          <div className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-card sm:p-8">
+            {toFix?.mode === "update" && (
+              <FormAlert
+                variant="warning"
+                title={`Memperbarui pengajuan ${toFix.submission.code}`}
+                message={`Catatan Finance: ${toFix.submission.note ?? "ada data atau bukti yang perlu diperiksa kembali."} Kiriman ini menggantikan pengajuan tersebut, ID Transaksi tetap sama.`}
+              />
+            )}
+            {toFix?.mode === "resend" && (
+              <FormAlert
+                variant="warning"
+                title="Setoran sebelumnya tidak diterima"
+                message={`Alasan: ${toFix.submission.note ?? "pembayaran tidak dapat dicatat."} Kirim ulang bukti yang benar di bawah ini.`}
+              />
+            )}
             <DepositProofForm
               remaining={saving.remainingAmount}
               qrisPanel={<QrisDetails />}

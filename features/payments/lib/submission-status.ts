@@ -23,7 +23,8 @@ export const SUBMISSION_STATUS_INFO: Record<
   },
   rejected: {
     label: "Tidak Diterima",
-    description: "Pembayaran tidak dapat dicatat. Hubungi CS untuk detail.",
+    description:
+      "Pembayaran tidak dapat dicatat. Lihat alasannya, lalu kirim ulang bukti yang benar.",
     tone: "neutral",
   },
 };
@@ -61,4 +62,22 @@ export function findPendingTopup(
         submission.kind === "topup" && submission.status === "pending",
     ) ?? null
   );
+}
+
+export type TopupFixMode = "update" | "resend";
+
+export function findTopupToFix(
+  submissions: readonly PaymentSubmission[],
+): { submission: PaymentSubmission; mode: TopupFixMode } | null {
+  const latest = [...submissions]
+    .filter((submission) => submission.kind === "topup")
+    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))[0];
+  if (!latest) return null;
+  if (latest.status === "needs_clarification") {
+    return { submission: latest, mode: "update" };
+  }
+  if (latest.status === "rejected") {
+    return { submission: latest, mode: "resend" };
+  }
+  return null;
 }

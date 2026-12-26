@@ -99,10 +99,20 @@ test.describe("Area penabung", () => {
     await deposits.getByRole("link", { name: "Riwayat Pembayaran" }).click();
     await expect(page).toHaveURL("/dashboard#riwayat-pembayaran");
 
+    // Pengajuan yang diminta klarifikasi: ada jalan untuk memperbaruinya
+    await expect(
+      history.getByRole("link", { name: "Perbarui Setoran" }),
+    ).toBeVisible();
+
     await ctaCard.getByRole("link", { name: "Tambah Setoran" }).click();
     await expect(page).toHaveURL("/tabungan/setor");
     await expect(
       page.getByRole("heading", { name: "Tambah Setoran", level: 1 }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByText("Memperbarui pengajuan TRX-20261205-0002")
+        .filter({ visible: true }),
     ).toBeVisible();
 
     await page.getByLabel("Nominal Setoran").fill("300000");
@@ -157,6 +167,24 @@ test.describe("Area penabung", () => {
       }),
     ).toBeVisible();
     await expect(page.getByLabel("Nominal Setoran")).toHaveCount(0);
+
+    // Finance menolak → alasan tampil + bisa kirim ulang
+    await page.request.post(
+      "http://127.0.0.1:8099/api/_test/review-submission",
+      { data: { status: "rejected", note: "Bukti transfer buram." } },
+    );
+    await page.goto("/dashboard");
+    await expect(
+      history.getByText("Bukti transfer buram.").filter({ visible: true }),
+    ).toBeVisible();
+    await history.getByRole("link", { name: "Kirim Ulang Setoran" }).click();
+    await expect(page).toHaveURL("/tabungan/setor");
+    await expect(
+      page
+        .getByText("Setoran sebelumnya tidak diterima")
+        .filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Nominal Setoran")).toBeVisible();
 
     await page.request.post(
       "http://127.0.0.1:8099/api/_test/reset-submissions",

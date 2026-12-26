@@ -41,6 +41,8 @@ const paymentSubmissions = [
   },
 ];
 
+const PAYMENT_SUBMISSIONS_SEED = structuredClone(paymentSubmissions);
+
 const pendingAccounts = new Map();
 const userFor = (token) => {
   const pending = pendingAccounts.get(token);
@@ -139,6 +141,7 @@ const packages = [
 const ok = (data, message = "OK") => ({ success: true, message, data });
 const fail = (message) => ({ success: false, message, errors: null });
 
+/** Token aktif. Setiap login memberi token baru (dipakai banner "muncul lagi tiap login"). */
 const tokens = new Set();
 let loginCount = 0;
 
@@ -253,13 +256,27 @@ const routes = {
     lastSavingRequest = await readJson(req);
     return [201, ok({ saving }, "Tabungan berhasil dibuat")];
   },
-  // Hapus pengajuan top-up pending buatan tes (state mock dipakai bersama)
+  // Kembalikan riwayat pengajuan ke data awal (state mock dipakai bersama)
   "POST /api/_test/reset-submissions": () => {
-    for (let i = paymentSubmissions.length - 1; i >= 0; i--) {
-      if (paymentSubmissions[i].status === "pending")
-        paymentSubmissions.splice(i, 1);
-    }
+    paymentSubmissions.splice(
+      0,
+      paymentSubmissions.length,
+      ...structuredClone(PAYMENT_SUBMISSIONS_SEED),
+    );
     return [200, ok(null)];
+  },
+  // Simulasi Finance memproses Tambah Setoran pending terbaru
+  "POST /api/_test/review-submission": async (req) => {
+    const { status, note } = await readJson(req);
+    const target = paymentSubmissions.find(
+      (s) =>
+        s.kind === "topup" &&
+        (s.status === "pending" || s.status === "needs_clarification"),
+    );
+    if (!target) return [404, fail("Tidak ada pengajuan pending")];
+    target.status = status;
+    target.note = note ?? null;
+    return [200, ok({ submission: target })];
   },
   "GET /api/_test/last-registration": () => [
     200,
@@ -371,6 +388,19 @@ const routes = {
       amount: multipartField(raw, "amount"),
       has_proof: /name="proof"; filename="[^"]+"/.test(raw),
     };
+    // Sama dengan backend: pengajuan yang diminta klarifikasi diperbarui (ID tetap)
+    const clarification = paymentSubmissions.find(
+      (s) => s.kind === "topup" && s.status === "needs_clarification",
+    );
+    if (clarification) {
+      Object.assign(clarification, {
+        method: lastPaymentSubmission.method,
+        amount: Number(lastPaymentSubmission.amount),
+        status: "pending",
+        submitted_at: "2026-12-09T10:00:00+07:00",
+      });
+      return [200, ok({ submission: clarification })];
+    }
     const submission = {
       id: paymentSubmissions.length + 1,
       code: `TRX-20261209-000${paymentSubmissions.length + 1}`,
@@ -379,7 +409,7 @@ const routes = {
       amount: Number(lastPaymentSubmission.amount),
       status: "pending",
       note: null,
-      submitted_at: "2026-12-09T10:00:00+07:00",
+      submitted_at: "2026-12-10T10:00:00+07:00",
     };
     paymentSubmissions.unshift(submission);
     return [201, ok({ submission })];
@@ -424,6 +454,7 @@ const routes = {
 const PUBLIC = new Set([
   "GET /api/program",
   "POST /api/_test/reset-submissions",
+  "POST /api/_test/review-submission",
   "POST /api/auth/login",
   "POST /api/auth/register",
   "POST /api/auth/forgot-password",

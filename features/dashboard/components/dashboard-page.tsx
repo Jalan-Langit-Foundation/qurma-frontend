@@ -3,6 +3,7 @@ import * as React from "react";
 import { MemberContainer } from "@/components/layout";
 import { FormAlert } from "@/components/ui/form-alert";
 import { findPendingTopup } from "@/features/payments";
+import { isSavingInProgress } from "@/features/savings";
 import { getPaymentSubmissions } from "@/features/payments/server";
 import { getExecutionNote } from "@/features/fulfillment/server";
 import { getProgram, getEnrollmentWindow } from "@/features/program/server";
@@ -19,10 +20,6 @@ import { MyPackageCard } from "./my-package-card";
 import { PaymentHistoryCard } from "./payment-history-card";
 import { ProgressGaugeCard } from "./progress-gauge-card";
 
-/**
- * Halaman /dashboard (Ringkasan). Jadwal setoran dan perbandingan paket
- * punya halaman sendiri: /tabungan/jadwal dan /tabungan/paket.
- */
 export async function DashboardPage({
   searchParams,
 }: {
@@ -117,6 +114,7 @@ export async function DashboardPage({
         <PaymentHistoryCard
           data={view.payments}
           highlightCode={justSubmitted ? submittedCode : null}
+          canDeposit={isSavingInProgress(saving.status)}
           className="order-6 md:col-span-2 lg:col-span-3"
         />
       </div>
