@@ -97,6 +97,7 @@ export function buildDashboardView(
       packages,
       ledger?.deposits ?? [],
       member.participantCode ?? null,
+      member.name,
     ),
     plan: buildPlanView(saving, ledger),
     gauge: buildGaugeView(saving, payments.pendingAmount),

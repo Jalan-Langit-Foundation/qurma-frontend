@@ -22,6 +22,7 @@ function makeSaving(overrides: Partial<Saving> = {}): Saving {
     packageName: "Standar",
     qurbanFor: "self",
     mudhohiName: "Budi Santoso",
+    mudhohiConfirmed: false,
     programYear: 2027,
     status: "active",
     targetAmount: 1_900_000,
@@ -303,6 +304,35 @@ describe("buildPackageView", () => {
         null,
       ).mudhohiName,
     ).toBeNull();
+  });
+
+  it("nama mudhohi: bisa diubah selama belum final & tabungan tidak batal", () => {
+    const view = buildPackageView(
+      makeSaving(),
+      FALLBACK_PACKAGES,
+      null,
+      null,
+      "Budi Santoso",
+    );
+    expect(view).toMatchObject({
+      mudhohiConfirmed: false,
+      mudhohiEditable: true,
+      registrantName: "Budi Santoso",
+    });
+    expect(
+      buildPackageView(
+        makeSaving({ status: "cancelled" }),
+        FALLBACK_PACKAGES,
+        null,
+      ).mudhohiEditable,
+    ).toBe(false);
+    expect(
+      buildPackageView(
+        makeSaving({ mudhohiConfirmed: true }),
+        FALLBACK_PACKAGES,
+        null,
+      ).mudhohiConfirmed,
+    ).toBe(true);
   });
 
   it("tanpa rincian setoran (halaman Paket) → deposits null", () => {

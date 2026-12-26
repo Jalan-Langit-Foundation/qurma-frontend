@@ -191,6 +191,52 @@ test.describe("Area penabung", () => {
     );
   });
 
+  test("nama mudhohi bisa diubah sendiri sebelum dikonfirmasi CS", async ({
+    page,
+  }) => {
+    await login(page);
+    // Buka halaman Paket lalu kembali: kartu Paket Saya ada di kedua halaman
+    // dan Next menyimpan halaman sebelumnya tersembunyi di DOM
+    await page
+      .getByRole("link", { name: "Lihat paket lain" })
+      .filter({ visible: true })
+      .click();
+    await expect(page).toHaveURL("/tabungan/paket");
+    await page.goBack();
+    await expect(page).toHaveURL("/dashboard");
+
+    const card = page
+      .getByRole("region", { name: "Paket Saya" })
+      .filter({ visible: true });
+    await card.getByRole("button", { name: "Ubah nama" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Ubah nama mudhohi" });
+    // Pilihan radio yang diklik benar-benar terisi (tidak dikosongkan salinan tersembunyi)
+    const self = dialog.getByRole("radio", { name: /atas nama sendiri/ });
+    await self.check();
+    await expect(self).toBeChecked();
+    await dialog.getByRole("radio", { name: /atas nama orang lain/ }).check();
+    await expect(
+      dialog.getByRole("radio", { name: /atas nama orang lain/ }),
+    ).toBeChecked();
+    await dialog.getByRole("textbox", { name: "Nama Mudhohi" }).fill("");
+    await dialog.getByRole("button", { name: "Simpan Nama" }).click();
+    await expect(dialog.getByText("Nama mudhohi wajib diisi")).toBeVisible();
+
+    await dialog
+      .getByRole("textbox", { name: "Nama Mudhohi" })
+      .fill("Hj. Khadijah");
+    await dialog.getByRole("button", { name: "Simpan Nama" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      card.getByText("Hj. Khadijah", { exact: true }).first(),
+    ).toBeVisible();
+
+    await page.request.post(
+      "http://127.0.0.1:8099/api/_test/reset-submissions",
+    );
+  });
+
   test("halaman member tanpa sesi diarahkan ke login lalu kembali", async ({
     page,
   }) => {

@@ -121,6 +121,11 @@ const saving = {
     report_received: false,
   },
 };
+const SAVING_MUDHOHI_SEED = {
+  qurban_for: saving.qurban_for,
+  mudhohi_name: saving.mudhohi_name,
+  mudhohi_confirmed: false,
+};
 
 const packages = [
   {
@@ -279,6 +284,7 @@ const routes = {
       paymentSubmissions.length,
       ...structuredClone(PAYMENT_SUBMISSIONS_SEED),
     );
+    Object.assign(saving, SAVING_MUDHOHI_SEED);
     return [200, ok(null)];
   },
   // Simulasi Finance memproses Tambah Setoran pending terbaru
@@ -381,6 +387,17 @@ const routes = {
       },
     }),
   ],
+  // Sama dengan backend: bisa diubah selama belum dikonfirmasi final oleh CS
+  "PUT /api/savings/1/mudhohi": async (req) => {
+    if (saving.mudhohi_confirmed) {
+      return [409, fail("Nama mudhohi sudah dikonfirmasi final oleh CS.")];
+    }
+    const body = await readJson(req);
+    saving.qurban_for = body.qurban_for;
+    saving.mudhohi_name =
+      body.qurban_for === "self" ? USER.name : body.mudhohi_name;
+    return [200, ok({ saving }, "Nama mudhohi berhasil diperbarui")];
+  },
   "GET /api/savings/current": (req, token) =>
     pendingAccounts.get(token)?.noSaving
       ? [404, fail("Tabungan tidak ditemukan")]

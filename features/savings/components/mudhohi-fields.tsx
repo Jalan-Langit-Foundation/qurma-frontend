@@ -38,6 +38,11 @@ export function MudhohiFields({
   disabled,
 }: MudhohiFieldsProps) {
   const selfName = registrantName.trim();
+  // Unik per instance: Next menyimpan halaman lain tersembunyi di DOM, dan dua
+  // grup radio dengan name sama saling mengosongkan pilihan.
+  const uid = React.useId();
+  const groupName = `${idPrefix}-${uid}-qurban-for`;
+  const nameInputId = `${idPrefix}-${uid}-mudhohi-name`;
 
   return (
     <div className="space-y-4">
@@ -61,7 +66,7 @@ export function MudhohiFields({
             >
               <input
                 type="radio"
-                name={`${idPrefix}-qurban-for`}
+                name={groupName}
                 value={option.value}
                 checked={active}
                 onChange={() => onQurbanForChange(option.value)}
@@ -83,7 +88,7 @@ export function MudhohiFields({
 
       {qurbanFor === "other" ? (
         <Input
-          id={`${idPrefix}-mudhohi-name`}
+          id={nameInputId}
           type="text"
           label="Nama Mudhohi"
           placeholder="Mis. Siti Aminah"

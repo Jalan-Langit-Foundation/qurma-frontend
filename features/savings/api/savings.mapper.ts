@@ -35,6 +35,7 @@ export function toSaving(dto: SavingSummaryDto): Saving {
     packageName: dto.package.name,
     qurbanFor: dto.qurban_for ?? null,
     mudhohiName: dto.mudhohi_name?.trim() || null,
+    mudhohiConfirmed: dto.mudhohi_confirmed ?? false,
     programYear: dto.program_year,
     status: dto.status,
     targetAmount: dto.target_amount,

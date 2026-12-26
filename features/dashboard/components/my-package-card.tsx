@@ -7,6 +7,7 @@ import { BentoCard } from "@/components/ui/bento-card";
 import { buttonClassName } from "@/components/ui/button-styles";
 import { DetailRow } from "@/components/ui/detail-list";
 import { PACKAGE_PHOTOS } from "@/features/packages";
+import { MudhohiEditor } from "@/features/savings";
 import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DashboardView } from "../lib/dashboard-view";
@@ -113,7 +114,14 @@ export function MyPackageCard({
 
       <dl className="divide-y divide-slate-100">
         {data.mudhohiName && (
-          <Row label="Nama mudhohi" value={data.mudhohiName} />
+          <MudhohiEditor
+            savingId={data.savingId}
+            qurbanFor={data.qurbanFor}
+            mudhohiName={data.mudhohiName}
+            registrantName={data.registrantName}
+            confirmed={data.mudhohiConfirmed}
+            editable={data.mudhohiEditable}
+          />
         )}
         <Row label="Target paket" value={formatRupiah(data.target)} />
         {data.deposits === null ? (

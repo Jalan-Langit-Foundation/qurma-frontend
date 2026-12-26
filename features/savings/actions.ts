@@ -1,12 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/auth/server";
 import { ROUTES } from "@/config/navigation";
 import { isPackageId } from "@/features/packages";
 import { ApiError, toUserMessage } from "@/lib/api/api-error";
 import { ensureEnrollmentOpen, getProgram } from "@/features/program/server";
-import { createSaving } from "./api/savings.api";
+import { createSaving, updateMudhohi } from "./api/savings.api";
 import { mudhohiInputSchema, resolveMudhohiName } from "./lib/mudhohi";
 import { getStartMonthOptions } from "./lib/start-months";
 import { currentYearMonth } from "./lib/year-month";
@@ -89,4 +90,47 @@ export async function createSavingAction(input: {
   const accountActive =
     user.accountStatus === null || user.accountStatus === "active";
   redirect(accountActive ? ROUTES.dashboard : ROUTES.initialDeposit);
+}
+
+export type UpdateMudhohiActionResult =
+  { ok: true } | { ok: false; message: string };
+
+export async function updateMudhohiAction(input: {
+  savingId: number;
+  qurbanFor: string;
+  mudhohiName: string;
+}): Promise<UpdateMudhohiActionResult> {
+  const mudhohi = mudhohiInputSchema.safeParse({
+    qurban_for: input.qurbanFor,
+    mudhohi_name: input.mudhohiName,
+  });
+  if (!mudhohi.success) {
+    return {
+      ok: false,
+      message:
+        mudhohi.error.issues[0]?.message ??
+        "Data atas nama qurban belum sesuai.",
+    };
+  }
+
+  try {
+    await updateMudhohi(input.savingId, {
+      qurbanFor: mudhohi.data.qurban_for,
+      mudhohiName: resolveMudhohiName(
+        mudhohi.data.qurban_for,
+        "",
+        mudhohi.data.mudhohi_name,
+      ),
+    });
+  } catch (error) {
+    const fieldMessage =
+      error instanceof ApiError
+        ? Object.values(error.fieldErrors)[0]
+        : undefined;
+    return { ok: false, message: fieldMessage ?? toUserMessage(error) };
+  }
+
+  revalidatePath(ROUTES.dashboard);
+  revalidatePath(ROUTES.savingPackages);
+  return { ok: true };
 }

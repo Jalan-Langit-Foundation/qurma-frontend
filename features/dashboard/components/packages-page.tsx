@@ -23,7 +23,7 @@ export async function PackagesPage() {
   const member = toMemberMessageDetails(user, saving);
   const suggestion = resolveUpgradeSuggestion(saving, insights, packages);
   const packageView = saving
-    ? buildPackageView(saving, packages, null, user.participantCode)
+    ? buildPackageView(saving, packages, null, user.participantCode, user.name)
     : null;
   const paidOff = saving ? isSavingPaidOff(saving) : false;
 
