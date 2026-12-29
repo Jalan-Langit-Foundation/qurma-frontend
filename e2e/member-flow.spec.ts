@@ -99,10 +99,20 @@ test.describe("Area penabung", () => {
     await deposits.getByRole("link", { name: "Riwayat Pembayaran" }).click();
     await expect(page).toHaveURL("/dashboard#riwayat-pembayaran");
 
+    // Pengajuan yang diminta klarifikasi: ada jalan untuk memperbaruinya
+    await expect(
+      history.getByRole("link", { name: "Perbarui Setoran" }),
+    ).toBeVisible();
+
     await ctaCard.getByRole("link", { name: "Tambah Setoran" }).click();
     await expect(page).toHaveURL("/tabungan/setor");
     await expect(
       page.getByRole("heading", { name: "Tambah Setoran", level: 1 }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByText("Memperbarui pengajuan TRX-20261205-0002")
+        .filter({ visible: true }),
     ).toBeVisible();
 
     await page.getByLabel("Nominal Setoran").fill("300000");
@@ -141,6 +151,90 @@ test.describe("Area penabung", () => {
       amount: "300000",
       has_proof: true,
     });
+
+    // Selama masih ada Tambah Setoran pending, pengajuan baru ditahan
+    const pendingCard = page.getByRole("region", {
+      name: "Setoran Anda sedang diverifikasi",
+    });
+    await expect(pendingCard).toBeVisible();
+    await expect(
+      pendingCard.getByRole("link", { name: "Lihat Status Pengajuan" }),
+    ).toBeVisible();
+    await page.goto("/tabungan/setor");
+    await expect(
+      page.getByRole("heading", {
+        name: "Setoran sebelumnya masih diverifikasi",
+      }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Nominal Setoran")).toHaveCount(0);
+
+    // Finance menolak → alasan tampil + bisa kirim ulang
+    await page.request.post(
+      "http://127.0.0.1:8099/api/_test/review-submission",
+      { data: { status: "rejected", note: "Bukti transfer buram." } },
+    );
+    await page.goto("/dashboard");
+    await expect(
+      history.getByText("Bukti transfer buram.").filter({ visible: true }),
+    ).toBeVisible();
+    await history.getByRole("link", { name: "Kirim Ulang Setoran" }).click();
+    await expect(page).toHaveURL("/tabungan/setor");
+    await expect(
+      page
+        .getByText("Setoran sebelumnya tidak diterima")
+        .filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Nominal Setoran")).toBeVisible();
+
+    await page.request.post(
+      "http://127.0.0.1:8099/api/_test/reset-submissions",
+    );
+  });
+
+  test("nama mudhohi bisa diubah sendiri sebelum dikonfirmasi CS", async ({
+    page,
+  }) => {
+    await login(page);
+    // Buka halaman Paket lalu kembali: kartu Paket Saya ada di kedua halaman
+    // dan Next menyimpan halaman sebelumnya tersembunyi di DOM
+    await page
+      .getByRole("link", { name: "Lihat paket lain" })
+      .filter({ visible: true })
+      .click();
+    await expect(page).toHaveURL("/tabungan/paket");
+    await page.goBack();
+    await expect(page).toHaveURL("/dashboard");
+
+    const card = page
+      .getByRole("region", { name: "Paket Saya" })
+      .filter({ visible: true });
+    await card.getByRole("button", { name: "Ubah nama" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Ubah nama mudhohi" });
+    // Pilihan radio yang diklik benar-benar terisi (tidak dikosongkan salinan tersembunyi)
+    const self = dialog.getByRole("radio", { name: /atas nama sendiri/ });
+    await self.check();
+    await expect(self).toBeChecked();
+    await dialog.getByRole("radio", { name: /atas nama orang lain/ }).check();
+    await expect(
+      dialog.getByRole("radio", { name: /atas nama orang lain/ }),
+    ).toBeChecked();
+    await dialog.getByRole("textbox", { name: "Nama Mudhohi" }).fill("");
+    await dialog.getByRole("button", { name: "Simpan Nama" }).click();
+    await expect(dialog.getByText("Nama mudhohi wajib diisi")).toBeVisible();
+
+    await dialog
+      .getByRole("textbox", { name: "Nama Mudhohi" })
+      .fill("Hj. Khadijah");
+    await dialog.getByRole("button", { name: "Simpan Nama" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      card.getByText("Hj. Khadijah", { exact: true }).first(),
+    ).toBeVisible();
+
+    await page.request.post(
+      "http://127.0.0.1:8099/api/_test/reset-submissions",
+    );
   });
 
   test("halaman member tanpa sesi diarahkan ke login lalu kembali", async ({

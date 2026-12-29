@@ -13,6 +13,8 @@ export interface Saving {
   packageName: string;
   qurbanFor: QurbanFor | null;
   mudhohiName: string | null;
+  /** Sudah dikonfirmasi final oleh CS; peserta tidak bisa mengubah lagi */
+  mudhohiConfirmed: boolean;
   programYear: number;
   status: SavingStatus;
   targetAmount: number;

@@ -1,6 +1,7 @@
 export { ForgotPasswordForm } from "./components/forgot-password-form";
 export { LoginForm } from "./components/login-form";
 export { LogoutDialog } from "./components/logout-button";
+export { SwitchAccountButton } from "./components/switch-account-button";
 export { RegisterForm } from "./components/register-form";
 export { RegisterFlowProvider } from "./components/register-flow/register-flow-provider";
 export { RegisterReviewStep } from "./components/register-flow/register-review-step";

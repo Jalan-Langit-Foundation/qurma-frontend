@@ -31,6 +31,8 @@ export const savingSummaryDtoSchema = z.object({
   package: z.object({ code: z.string(), name: z.string() }),
   qurban_for: z.enum(QURBAN_FOR_VALUES).nullish(),
   mudhohi_name: z.string().nullish(),
+  /** true = nama sudah dikonfirmasi final oleh CS (peserta tidak bisa ubah) */
+  mudhohi_confirmed: z.boolean().nullish(),
   program_year: z.number(),
   status: savingStatusDtoSchema,
   target_amount: apiNumber,

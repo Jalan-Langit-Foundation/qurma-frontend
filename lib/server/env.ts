@@ -1,11 +1,6 @@
 import "server-only";
 import { z } from "zod";
 
-/**
- * Environment khusus server (tidak pernah dikirim ke browser).
- * Variabel publik (NEXT_PUBLIC_*) tetap di config/env.ts.
- */
-
 const isProduction = process.env.NODE_ENV === "production";
 
 const DEV_DEFAULTS = {
@@ -19,6 +14,13 @@ const serverEnvSchema = z.object({
   }),
   API_TIMEOUT_MS: z.coerce.number().int().positive().optional(),
   ADMIN_PANEL_URL: z.url().optional(),
+  BACKEND_PROXY_SECRET: z
+    .string()
+    .min(
+      32,
+      "BACKEND_PROXY_SECRET minimal 32 karakter (sama dengan QURMA_PROXY_SECRET di backend)",
+    )
+    .optional(),
 });
 
 const parsed = serverEnvSchema.safeParse({
@@ -27,6 +29,7 @@ const parsed = serverEnvSchema.safeParse({
     (isProduction ? undefined : DEV_DEFAULTS.API_BASE_URL),
   API_TIMEOUT_MS: process.env.API_TIMEOUT_MS,
   ADMIN_PANEL_URL: process.env.ADMIN_PANEL_URL || undefined,
+  BACKEND_PROXY_SECRET: process.env.BACKEND_PROXY_SECRET || undefined,
 });
 
 if (!parsed.success) {
@@ -40,4 +43,5 @@ export const serverEnv = {
   apiBaseUrl: parsed.data.API_BASE_URL.replace(/\/+$/, ""),
   apiTimeoutMs: parsed.data.API_TIMEOUT_MS ?? 15_000,
   adminPanelUrl: parsed.data.ADMIN_PANEL_URL ?? null,
+  backendProxySecret: parsed.data.BACKEND_PROXY_SECRET ?? null,
 } as const;

@@ -75,6 +75,13 @@ describe("toSaving", () => {
     });
   });
 
+  it("status konfirmasi nama mudhohi oleh CS; backend lama → belum dikonfirmasi", () => {
+    expect(
+      toSaving({ ...baseDto, mudhohi_confirmed: true }).mudhohiConfirmed,
+    ).toBe(true);
+    expect(toSaving(baseDto).mudhohiConfirmed).toBe(false);
+  });
+
   it("kode paket lama/tidak dikenal → packageId null, nama tetap ditampilkan", () => {
     const saving = toSaving({
       ...baseDto,

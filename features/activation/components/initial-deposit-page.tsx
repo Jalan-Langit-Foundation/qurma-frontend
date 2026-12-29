@@ -1,9 +1,11 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/config/navigation";
-import { AuthFrame, RegisterSteps } from "@/features/auth";
+import { AuthFrame, RegisterSteps, SwitchAccountButton } from "@/features/auth";
 import { getCurrentUser } from "@/features/auth/server";
 import { getCurrentSaving } from "@/features/savings/server";
+import { NewSavingForm } from "@/features/savings";
+import { getEnrollmentWindow } from "@/features/program/server";
 import { FormAlert } from "@/components/ui/form-alert";
 import { WhatsappLink } from "@/components/layout";
 import { Clock3 } from "lucide-react";
@@ -17,13 +19,14 @@ import {
 } from "../lib/account-status";
 import { DepositProofForm, QrisDetails } from "@/features/payments";
 import { submitInitialDepositAction } from "../actions";
+import { getActivationStatus } from "../api/activation.api";
 import { ActivationSummary } from "./activation-summary";
 
-/** Langkah 4 dari 4: Konfirmasi Setoran Awal. */
 export async function InitialDepositPage() {
-  const [user, saving] = await Promise.all([
+  const [user, saving, enrollment] = await Promise.all([
     getCurrentUser(),
     getCurrentSaving(),
+    getEnrollmentWindow(),
   ]);
 
   if (isAccountActive(user.accountStatus)) redirect(ROUTES.dashboard);
@@ -32,6 +35,10 @@ export async function InitialDepositPage() {
   }
 
   const resubmit = user.accountStatus !== "unpaid";
+  const replacing = user.accountStatus === "pending_verification";
+  const pendingCode = replacing
+    ? ((await getActivationStatus()).latestSubmission?.code ?? null)
+    : null;
   const profileChangeMessage = WHATSAPP_MESSAGES.profileChange(
     toMemberMessageDetails(user, saving),
   );
@@ -52,6 +59,18 @@ export async function InitialDepositPage() {
         targetAmount={saving?.targetAmount ?? null}
       />
 
+      {replacing && (
+        <FormAlert
+          variant="info"
+          title="Pengajuan sebelumnya akan diganti"
+          message={
+            pendingCode
+              ? `Bukti dan nominal baru menggantikan pengajuan ${pendingCode}. ID Transaksi tetap sama.`
+              : "Bukti dan nominal baru menggantikan pengajuan sebelumnya. ID Transaksi tetap sama."
+          }
+        />
+      )}
+
       {saving ? (
         <DepositProofForm
           remaining={saving.remainingAmount}
@@ -60,11 +79,22 @@ export async function InitialDepositPage() {
           amountLabel="Nominal Setoran Awal"
           successUrlPrefix={`${ROUTES.activationStatus}?terkirim=`}
         />
+      ) : enrollment.state === "open" ? (
+        // Akun jadi tapi tabungan gagal tersimpan (mis. koneksi putus di langkah 3):
+        // peserta memilih paket lagi sendiri, lalu kembali ke langkah ini
+        <div className="space-y-4">
+          <FormAlert
+            variant="warning"
+            title="Pilihan paket belum tersimpan"
+            message="Akun Anda sudah dibuat, tetapi paket qurban belum tercatat. Pilih paket lagi di bawah ini, lalu lanjutkan ke setoran awal."
+          />
+          <NewSavingForm registrantName={user.name} />
+        </div>
       ) : (
         <FormAlert
           variant="info"
           title="Tabungan belum tercatat"
-          message="Akun Anda sudah dibuat, tetapi pilihan paket belum tersimpan. Hubungi CS QURMA agar tabungan Anda dicatat."
+          message="Akun Anda sudah dibuat, tetapi pilihan paket belum tersimpan dan pendaftaran online sedang ditutup. Hubungi CS QURMA agar tabungan Anda dicatat."
         >
           <WhatsappLink
             message={WHATSAPP_MESSAGES.memberQuestion(
@@ -85,7 +115,9 @@ export async function InitialDepositPage() {
           leftIcon={<Clock3 className="h-4 w-4" aria-hidden="true" />}
           className="w-full"
         >
-          Bayar Nanti, Simpan Pendaftaran
+          {replacing
+            ? "Batal, Kembali ke Status"
+            : "Bayar Nanti, Simpan Pendaftaran"}
         </Button>
         <p className="text-center font-body text-xs leading-relaxed text-muted">
           Ada data yang salah?{" "}
@@ -97,6 +129,7 @@ export async function InitialDepositPage() {
           </WhatsappLink>{" "}
           untuk memperbaikinya.
         </p>
+        <SwitchAccountButton email={user.email} />
       </div>
     </AuthFrame>
   );

@@ -66,3 +66,22 @@ export async function createSaving(
     throw error;
   }
 }
+
+export async function updateMudhohi(
+  savingId: number,
+  input: { qurbanFor: "self" | "other"; mudhohiName: string },
+): Promise<Saving> {
+  const data = await authedRequest<unknown>(`/savings/${savingId}/mudhohi`, {
+    method: "PUT",
+    body: {
+      qurban_for: input.qurbanFor,
+      mudhohi_name: input.qurbanFor === "other" ? input.mudhohiName : null,
+    },
+  });
+  const { saving } = parseResponse(
+    savingResponseDtoSchema,
+    data,
+    "PUT /savings/{id}/mudhohi",
+  );
+  return toSaving(saving);
+}

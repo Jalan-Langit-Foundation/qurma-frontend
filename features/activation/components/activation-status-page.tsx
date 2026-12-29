@@ -9,7 +9,7 @@ import { toMemberMessageDetails } from "@/lib/whatsapp/member-details";
 import { WHATSAPP_MESSAGES } from "@/lib/whatsapp/messages";
 import { ROUTES } from "@/config/navigation";
 import { PAYMENT_CHANNELS } from "@/config/payment";
-import { AuthFrame } from "@/features/auth";
+import { AuthFrame, SwitchAccountButton } from "@/features/auth";
 import { SUBMISSION_STATUS_INFO } from "@/features/payments";
 import { getCurrentUser } from "@/features/auth/server";
 import { getCurrentSaving } from "@/features/savings/server";
@@ -69,6 +69,17 @@ export async function ActivationStatusPage({
           variant="success"
           title="Pengajuan setoran awal tersimpan"
           message={`ID Transaksi ${submission.code}. Bila WhatsApp tidak terbuka otomatis, tekan tombol WhatsApp di bawah.`}
+        />
+      )}
+
+      {status === "unpaid" && submission?.status === "rejected" && (
+        <FormAlert
+          variant="warning"
+          title="Setoran awal belum dapat diterima"
+          message={
+            submission.note ??
+            `Silakan kirim ulang bukti setoran awal atau hubungi ${CS_CONTACT.salutation}.`
+          }
         />
       )}
 
@@ -158,11 +169,13 @@ export async function ActivationStatusPage({
               leftIcon={<Upload className="h-4 w-4" aria-hidden="true" />}
               className="w-full"
             >
-              {status === "unpaid"
-                ? "Kirim Setoran Awal"
+              {status === "pending_verification"
+                ? "Ganti Bukti / Perbarui Pengajuan"
                 : status === "needs_clarification"
                   ? "Perbaiki Pengajuan"
-                  : "Ganti Bukti / Perbarui Pengajuan"}
+                  : submission?.status === "rejected"
+                    ? "Kirim Ulang Setoran Awal"
+                    : "Kirim Setoran Awal"}
             </Button>
           )
         )}
@@ -188,6 +201,8 @@ export async function ActivationStatusPage({
           Akun tidak aktif otomatis hanya karena bukti diunggah atau WhatsApp
           terkirim.
         </p>
+
+        {status !== "active" && <SwitchAccountButton email={user.email} />}
       </div>
     </AuthFrame>
   );

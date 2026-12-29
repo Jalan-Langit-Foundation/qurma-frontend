@@ -103,6 +103,14 @@ export const WHATSAPP_MESSAGES = {
       "",
       `Mohon info apa yang perlu saya lengkapi. ${THANKS}`,
     ].join("\n"),
+  paymentRejected: (submissionCode: string) =>
+    [
+      `${GREETING} pengajuan pembayaran ${SAVING_PROGRAM} saya berstatus Tidak Diterima.`,
+      "",
+      `ID Transaksi: ${submissionCode}`,
+      "",
+      `Mohon bantuan penjelasannya sebelum saya kirim ulang. ${THANKS}`,
+    ].join("\n"),
 
   profileChange: (details: MemberMessageDetails) =>
     [

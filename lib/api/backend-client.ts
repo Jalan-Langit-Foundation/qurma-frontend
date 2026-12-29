@@ -4,6 +4,7 @@ import { serverEnv } from "@/lib/server/env";
 import { ApiError, kindFromStatus } from "./api-error";
 import type { ApiBody, FieldErrors } from "./types";
 import { parseRetryAfter } from "./retry-after";
+import { clientIpHeaders } from "./client-ip";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -65,6 +66,9 @@ async function send(
     headers["Content-Type"] = "application/json";
   }
   if (token) headers.Authorization = `Bearer ${token}`;
+  // Rate limit backend dihitung per IP pengunjung, bukan per server Vercel.
+  // Hanya untuk request yang mengubah data (selalu di dalam konteks request).
+  if (method !== "GET") Object.assign(headers, await clientIpHeaders());
 
   try {
     return await fetch(buildUrl(path, query), {

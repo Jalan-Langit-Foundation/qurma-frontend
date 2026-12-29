@@ -6,6 +6,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Lock, Mail, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmailSuggestion } from "@/components/ui/email-suggestion";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -58,6 +59,7 @@ function RegisterFormView({ next }: { next: string | null }) {
 
   const qurbanFor = useWatch({ control, name: "qurban_for" });
   const registrantName = useWatch({ control, name: "name" });
+  const email = useWatch({ control, name: "email" });
 
   const onSubmit = (data: RegisterFormData) => {
     saveAccount(data);
@@ -102,19 +104,31 @@ function RegisterFormView({ next }: { next: string | null }) {
           />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              id="register-email"
-              maxLength={FIELD_LIMITS.email}
-              type="email"
-              inputMode="email"
-              label="Email"
-              placeholder="nama@email.com"
-              disabled={isSubmitting}
-              leftIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
-              error={errors.email?.message}
-              autoComplete="email"
-              {...register("email")}
-            />
+            <div className="min-w-0">
+              <Input
+                id="register-email"
+                maxLength={FIELD_LIMITS.email}
+                type="email"
+                inputMode="email"
+                label="Email"
+                placeholder="nama@email.com"
+                helperText="Dipakai untuk masuk dan reset kata sandi."
+                disabled={isSubmitting}
+                leftIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
+                error={errors.email?.message}
+                autoComplete="email"
+                {...register("email")}
+              />
+              <EmailSuggestion
+                email={email ?? ""}
+                onAccept={(value) =>
+                  setValue("email", value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }
+              />
+            </div>
 
             <Controller
               name="phone"

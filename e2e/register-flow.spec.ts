@@ -217,6 +217,32 @@ test.describe("Daftar 3 langkah", () => {
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/pendaftaran\/status/);
 
+    // Menunggu verifikasi → bukti boleh diganti, ID Transaksi tetap
+    await page
+      .getByRole("link", { name: "Ganti Bukti / Perbarui Pengajuan" })
+      .filter({ visible: true })
+      .click();
+    await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
+    await expect(
+      page.getByRole("heading", { name: "Perbarui setoran awal" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/menggantikan pengajuan TRX-20261208-0001/),
+    ).toBeVisible();
+    await page.getByText("QRIS JLF", { exact: true }).first().click();
+    await page.getByLabel("Nominal Setoran Awal").fill("600000");
+    await page.locator('input[type="file"]').setInputFiles(PROOF_FILE);
+    const replacePopup = page.waitForEvent("popup");
+    await page
+      .getByRole("button", { name: "Buka WhatsApp Teh Ayu & Konfirmasi" })
+      .filter({ visible: true })
+      .click();
+    await (await replacePopup).close();
+    await expect(page).toHaveURL(/\/pendaftaran\/status/);
+    await expect(
+      page.getByText("Rp600.000").filter({ visible: true }).first(),
+    ).toBeVisible();
+
     const res = await page.request.get(`${MOCK_API}/_test/last-registration`);
     const { data } = await res.json();
     expect(data.registration).toMatchObject({
@@ -235,9 +261,68 @@ test.describe("Daftar 3 langkah", () => {
     expect(data.initial_deposit).toEqual({
       saving_id: "1",
       method: "qris",
-      amount: "500000",
+      amount: "600000",
       has_proof: true,
     });
+
+    // Akun belum aktif tetap bisa keluar untuk masuk dengan akun lain
+    await expect(
+      page
+        .getByText("budi@mail.com", { exact: true })
+        .filter({ visible: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Keluar / ganti akun" })
+      .filter({ visible: true })
+      .click();
+    await page.getByRole("button", { name: "Ya, Keluar" }).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test("akun jadi tapi tabungan gagal tersimpan → pilih paket lagi sendiri", async ({
+    page,
+  }) => {
+    await page.goto("/register?paket=standar");
+    await fillAccount(page, "tanpa-tabungan@mail.com");
+    await page
+      .getByRole("button", { name: "Lanjut: Baca & Setujui S&K" })
+      .click();
+    await agreeBoth(page);
+    await page.getByRole("button", { name: "Konfirmasi & Buat Akun" }).click();
+
+    await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
+    await expect(
+      page.getByText("Pilihan paket belum tersimpan").filter({ visible: true }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Nominal Setoran Awal")).toHaveCount(0);
+
+    await page
+      .getByRole("button", { name: "Buat Tabungan" })
+      .filter({ visible: true })
+      .click();
+
+    // Tabungan tersimpan → langsung lanjut setoran awal (akun belum aktif)
+    await expect(page).toHaveURL(/\/pendaftaran\/setoran-awal/);
+    await expect(page.getByLabel("Nominal Setoran Awal")).toBeVisible();
+  });
+
+  test("salah ketik domain email → disarankan & bisa diperbaiki sekali klik", async ({
+    page,
+  }) => {
+    await page.goto("/register?paket=standar");
+    const email = page.getByLabel("Email", { exact: true });
+    const suggestion = page.getByText(/Maksud Anda/).filter({ visible: true });
+    // Ulangi isian sampai form selesai hydrate (sama seperti fillAccount)
+    await expect(async () => {
+      await email.fill("");
+      await email.fill("siti@gmial.com");
+      await expect(suggestion).toContainText("siti@gmail.com", {
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Ya, perbaiki" }).click();
+    await expect(email).toHaveValue("siti@gmail.com");
+    await expect(suggestion).toHaveCount(0);
   });
 
   test("email sudah terdaftar → kembali ke Isi Data dengan pesan", async ({

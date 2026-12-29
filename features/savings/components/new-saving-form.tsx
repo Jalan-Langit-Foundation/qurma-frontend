@@ -122,8 +122,7 @@ function NewSavingFormView({
 
       <p className="font-body text-xs leading-relaxed text-muted sm:text-sm">
         Nominal setoran per bulan dihitung otomatis oleh sistem dan tampil di
-        dashboard setelah tabungan dibuat. Setoran dilakukan langsung ke CS
-        QURMA.
+        dashboard setelah tabungan dibuat.
       </p>
 
       <Button

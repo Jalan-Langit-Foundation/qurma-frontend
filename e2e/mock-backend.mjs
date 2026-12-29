@@ -11,12 +11,17 @@ const USER = {
 };
 const RATE_LIMITED_EMAIL = "batas@mail.com";
 let PASSWORD = "rahasia123";
+/** Daftar dengan email ini → akun jadi, tapi pembuatan tabungan gagal sekali */
+const TANPA_TABUNGAN_EMAIL = "tanpa-tabungan@mail.com";
+
+/** Token yang "dikirim" lewat email lupa kata sandi (e2e) */
 const RESET_TOKEN = "reset-token-e2e";
 let lastRegistration = null;
 let lastSavingRequest = null;
 let lastInitialDeposit = null;
 let lastPaymentSubmission = null;
 
+/** Riwayat pengajuan pembayaran tabungan contoh (akun aktif). */
 const paymentSubmissions = [
   {
     id: 2,
@@ -39,6 +44,8 @@ const paymentSubmissions = [
     submitted_at: "2026-11-05T09:00:00+07:00",
   },
 ];
+// Salinan awal untuk reset antar-tes (state mock dipakai bersama)
+const PAYMENT_SUBMISSIONS_SEED = structuredClone(paymentSubmissions);
 
 /**
  * Akun hasil daftar berstatus pending sampai setoran awal diverifikasi.
@@ -113,6 +120,11 @@ const saving = {
     qurban_done: false,
     report_received: false,
   },
+};
+const SAVING_MUDHOHI_SEED = {
+  qurban_for: saving.qurban_for,
+  mudhohi_name: saving.mudhohi_name,
+  mudhohi_confirmed: false,
 };
 
 const packages = [
@@ -250,12 +262,43 @@ const routes = {
       name: body.name,
       status: "unpaid",
       submission: null,
+      // Simulasi koneksi putus: akun jadi, tabungan gagal sekali
+      noSaving: body.email === TANPA_TABUNGAN_EMAIL,
     });
     return [201, ok({ token, user: userFor(token) })];
   },
-  "POST /api/savings": async (req) => {
+  "POST /api/savings": async (req, token) => {
+    const pending = pendingAccounts.get(token);
+    if (pending?.noSaving && !pending.savingAttempted) {
+      pending.savingAttempted = true;
+      return [503, fail("Server sedang sibuk")];
+    }
+    if (pending) pending.noSaving = false;
     lastSavingRequest = await readJson(req);
     return [201, ok({ saving }, "Tabungan berhasil dibuat")];
+  },
+  // Kembalikan riwayat pengajuan ke data awal (state mock dipakai bersama)
+  "POST /api/_test/reset-submissions": () => {
+    paymentSubmissions.splice(
+      0,
+      paymentSubmissions.length,
+      ...structuredClone(PAYMENT_SUBMISSIONS_SEED),
+    );
+    Object.assign(saving, SAVING_MUDHOHI_SEED);
+    return [200, ok(null)];
+  },
+  // Simulasi Finance memproses Tambah Setoran pending terbaru
+  "POST /api/_test/review-submission": async (req) => {
+    const { status, note } = await readJson(req);
+    const target = paymentSubmissions.find(
+      (s) =>
+        s.kind === "topup" &&
+        (s.status === "pending" || s.status === "needs_clarification"),
+    );
+    if (!target) return [404, fail("Tidak ada pengajuan pending")];
+    target.status = status;
+    target.note = note ?? null;
+    return [200, ok({ submission: target })];
   },
   "GET /api/_test/last-registration": () => [
     200,
@@ -269,6 +312,8 @@ const routes = {
   "POST /api/registration/initial-deposit": async (req, token) => {
     const pending = pendingAccounts.get(token);
     if (!pending) return [409, fail("Akun sudah aktif.")];
+    // Sama dengan backend: selama menunggu verifikasi, pengajuan pending
+    // diganti (ID Transaksi tetap); setelah diverifikasi tidak bisa lagi.
     const raw = await readRaw(req);
     lastInitialDeposit = {
       saving_id: multipartField(raw, "saving_id"),
@@ -279,6 +324,7 @@ const routes = {
     pending.status = "pending_verification";
     pending.submission = {
       id: 1,
+      kind: "initial",
       code: "TRX-20261208-0001",
       method: lastInitialDeposit.method,
       amount: Number(lastInitialDeposit.amount),
@@ -341,18 +387,56 @@ const routes = {
       },
     }),
   ],
-  "GET /api/savings/current": () => [200, ok({ saving })],
+  // Sama dengan backend: bisa diubah selama belum dikonfirmasi final oleh CS
+  "PUT /api/savings/1/mudhohi": async (req) => {
+    if (saving.mudhohi_confirmed) {
+      return [409, fail("Nama mudhohi sudah dikonfirmasi final oleh CS.")];
+    }
+    const body = await readJson(req);
+    saving.qurban_for = body.qurban_for;
+    saving.mudhohi_name =
+      body.qurban_for === "self" ? USER.name : body.mudhohi_name;
+    return [200, ok({ saving }, "Nama mudhohi berhasil diperbarui")];
+  },
+  "GET /api/savings/current": (req, token) =>
+    pendingAccounts.get(token)?.noSaving
+      ? [404, fail("Tabungan tidak ditemukan")]
+      : [200, ok({ saving })],
   "GET /api/savings/1/payment-submissions": () => [
     200,
     ok({ submissions: paymentSubmissions }),
   ],
   "POST /api/savings/1/payment-submissions": async (req) => {
+    // Sama dengan backend: satu Tambah Setoran pending per tabungan
+    if (
+      paymentSubmissions.some(
+        (s) => s.kind === "topup" && s.status === "pending",
+      )
+    ) {
+      return [
+        409,
+        fail("Masih ada pengajuan top-up yang menunggu verifikasi."),
+      ];
+    }
     const raw = await readRaw(req);
     lastPaymentSubmission = {
       method: multipartField(raw, "method"),
       amount: multipartField(raw, "amount"),
       has_proof: /name="proof"; filename="[^"]+"/.test(raw),
     };
+    // Sama dengan backend: pengajuan yang diminta klarifikasi diperbarui (ID tetap)
+    const clarification = paymentSubmissions.find(
+      (s) => s.kind === "topup" && s.status === "needs_clarification",
+    );
+    if (clarification) {
+      Object.assign(clarification, {
+        method: lastPaymentSubmission.method,
+        amount: Number(lastPaymentSubmission.amount),
+        status: "pending",
+        submitted_at: "2026-12-09T10:00:00+07:00",
+      });
+      return [200, ok({ submission: clarification })];
+    }
     const submission = {
       id: paymentSubmissions.length + 1,
       code: `TRX-20261209-000${paymentSubmissions.length + 1}`,
@@ -361,7 +445,7 @@ const routes = {
       amount: Number(lastPaymentSubmission.amount),
       status: "pending",
       note: null,
-      submitted_at: "2026-12-09T10:00:00+07:00",
+      submitted_at: "2026-12-10T10:00:00+07:00",
     };
     paymentSubmissions.unshift(submission);
     return [201, ok({ submission })];
@@ -405,6 +489,8 @@ const routes = {
 
 const PUBLIC = new Set([
   "GET /api/program",
+  "POST /api/_test/reset-submissions",
+  "POST /api/_test/review-submission",
   "POST /api/auth/login",
   "POST /api/auth/register",
   "POST /api/auth/forgot-password",

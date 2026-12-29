@@ -67,6 +67,8 @@ export { useCurrentYearMonth } from "./hooks/use-current-year-month";
 // Komponen
 export { MudhohiFields as MudhohiFieldsInput } from "./components/mudhohi-fields";
 export { DepositTable } from "./components/deposit-table";
+export { NewSavingForm } from "./components/new-saving-form";
+export { MudhohiEditor } from "./components/mudhohi-editor";
 export { InstallmentStatusBadge } from "./components/installment-status-badge";
 export { DepositRecords } from "./components/deposit-records";
 export { JourneyTimeline } from "./components/journey-timeline";
